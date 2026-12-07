@@ -699,8 +699,8 @@
                     <!-- Primary Action Buttons -->
                     <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full">
                       <button id="btnRollDice" type="button" class="btn-game px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 border border-emerald-300/35 flex items-center gap-1.5">
-                        <span>🎲</span>
-                        <span>ارمي النرد</span>
+                        <span id="rollDiceIcon">🎲</span>
+                        <span id="rollDiceLabel">ارمي النرد</span>
                       </button>
 
                       <button id="btnOpenTradeCenter" type="button" class="btn-game px-3 sm:px-4 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm border border-indigo-300/35 shadow-md flex items-center gap-1.5">
@@ -955,10 +955,10 @@
         </div>
       </div>
 
-      <!-- Step 2: Human Partner Review View -->
-      <div id="tradeReviewView" class="hidden space-y-4">
+      <!-- Step 2: Incoming Trade Review & Price Negotiation View (Human-to-Human & Bot-to-Human) -->
+      <div id="tradeReviewView" class="hidden space-y-3">
         <div class="bg-slate-950/85 border border-amber-400/35 rounded-2xl p-4 space-y-3 text-center">
-          <div class="text-3xl">🤝</div>
+          <div id="tradeReviewBadge" class="text-3xl">🤝</div>
           <h4 id="tradeReviewTitle" class="text-base sm:text-lg font-black text-white">عرض صفقة</h4>
           <p id="tradeReviewDesc" class="text-xs sm:text-sm text-slate-300"></p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-right pt-1">
@@ -970,6 +970,19 @@
               <div id="reviewGiveLabel" class="text-[11px] font-bold text-rose-300 mb-1">ستعطي مقابل ذلك:</div>
               <div id="reviewGiveItems" class="text-xs font-extrabold text-white leading-relaxed"></div>
             </div>
+          </div>
+
+          <!-- Inline Price Negotiation Bar (Shown when a Bot makes an offer to a Human) -->
+          <div id="incomingNegPanel" class="hidden text-right bg-slate-900/90 border border-indigo-400/45 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-extrabold text-indigo-300">🔊 تفاوض على الثمن مع الروبوت:</span>
+              <span id="incomingCounterCashLabel" class="text-sm font-black text-amber-300">0 درهم</span>
+            </div>
+            <input id="incomingCounterSlider" type="range" min="0" max="1000" step="10" value="0" class="volume-slider" style="--slider-color:#6366f1; --slider-glow:rgba(99,102,241,0.55); --pct:0%;" />
+            <div id="incomingBotReply" class="hidden text-[11px] font-bold text-amber-200 bg-amber-950/45 border border-amber-400/35 rounded-lg px-2.5 py-1.5"></div>
+            <button id="btnSendPriceCounter" type="button" class="btn-game w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs">
+              💬 اقترح هذا الثمن على الروبوت
+            </button>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -1116,12 +1129,12 @@
         <button id="btnCloseRules" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <ul class="space-y-2 text-xs text-slate-300 leading-relaxed overflow-y-auto pr-1">
-        <li><strong class="text-emerald-300">1. التدرج في الأسعار:</strong> المدن الرخيصة فـ البداية (من 60 درهم) والمدن الفخمة فـ النهاية (حتى 500 درهم: مراكش، الرباط، الدار البيضاء).</li>
-        <li><strong class="text-sky-300">2. محطات القطار والنقل السريع 🚆:</strong> ملي كتنزل فـ محطة قطار يمكنك تسافر لأي محطة أخرى فـ اللوحة! مجاناً بين محطاتك أو بتذكرة بسيطة، والكراء كيتضاعف كل ما ملكتي محطات أكثر (35 → 75 → 150 → 300).</li>
-        <li><strong class="text-yellow-300">3. الكهرباء ⚡ والماء 💧:</strong> اللي نزل عليها كيخلص <strong class="text-white">مجموع النرد × 8 درهم</strong>، وإلا كان المالك عندو <strong class="text-amber-300">الماء والكهرباء معاً</strong> كيخلص <strong class="text-white">مجموع النرد × 20 درهم</strong>!</li>
-        <li><strong class="text-indigo-300">4. ذكاء اصطناعي للتفاوض 🤝:</strong> الروبوت ما كيبيعش بنفس ثمن الشراء، كيرفع الثمن إلا غادي تكمل لون، ويقدر يرفض الفلوس بوحدها ويطالب بأرض مقابل أرض! استعمل شريط السعر (بحال الفوليم 🔊) باش تسهل المفاوضة.</li>
-        <li><strong class="text-rose-300">5. الإنقاذ من الدين 🏦:</strong> إلا طحتي فـ الدين، يمكنك تبيع المنازل/الفنادق (+50%) أو ترهن المدن (+50%) باش تنقذ راسك وتكمل اللعب!</li>
-        <li><strong class="text-amber-300">6. المزاد العلني 🔨:</strong> إلا ما قدّيتيش تشري أرض ولا تخليتي عليها، كتتحط فـ المزاد واللاعبين كاملين كيتنافسو عليها.</li>
+        <li><strong class="text-emerald-300">1. التدرج في الأسعار وحركة عكس عقارب الساعة ↺:</strong> اللعب كيدور عكس عقارب الساعة من الانطلاق (أسفل اليسار) من المدن الرخيصة (60 درهم) حتى المدن الفخمة (500 درهم).</li>
+        <li><strong class="text-cyan-300">2. قاعدة الرقمين المتشابهين 🎲×2:</strong> إلا جبتي نفس الرقم فالنردين كتلعب مرة أخرى! ولكن إلا تكررات <strong class="text-rose-300">3 مرات متتالية</strong> كتمشي مباشرة للحبس 🚔!</li>
+        <li><strong class="text-sky-300">3. محطات القطار والنقل السريع 🚆:</strong> ملي كتنزل فـ محطة قطار يمكنك تسافر لأي محطة أخرى فـ اللوحة! مجاناً بين محطاتك أو بتذكرة بسيطة، والكراء كيتضاعف كل ما ملكتي محطات أكثر (35 → 75 → 150 → 300).</li>
+        <li><strong class="text-yellow-300">4. الكهرباء ⚡ والماء 💧:</strong> اللي نزل عليها كيخلص <strong class="text-white">مجموع النرد × 8 درهم</strong>، وإلا كان المالك عندو <strong class="text-amber-300">الماء والكهرباء معاً</strong> كيخلص <strong class="text-white">مجموع النرد × 20 درهم</strong>!</li>
+        <li><strong class="text-indigo-300">5. ذكاء اصطناعي للتفاوض وعروض الروبوتات 🤝:</strong> الروبوتات حتى هوما كيقدّمو ليك عروض صفقات، وتقدر تتفاوض معاهم غير على الثمن (بشريط الفوليم 🔊) بأسعار واقعية وعادلة!</li>
+        <li><strong class="text-rose-300">6. الإنقاذ من الدين 🏦 والمزاد العلني 🔨:</strong> إلا طحتي فـ الدين بيع المنازل (+50%) أو ارهن المدن (+50%). وإلا ما قدّيتيش تشري أرض كتتحط فـ المزاد العلني.</li>
         <li><strong class="text-purple-300">7. بطاقات الحظ المطورة 🎴:</strong> بطاقة الخروج المجاني من الحبس 🎟️، درع الحماية من الكراء لمرة واحدة 🛡️، الإعصار لتدمير منزل خصم 🌪️، عيد ميلادك 🎂، وصناديق الهدايا 🎁!</li>
       </ul>
       <button id="btnGotRules" type="button" class="btn-game w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">فهمت، يالاه نلعبو!</button>
@@ -1240,52 +1253,53 @@
     const UTILITY_MULTIPLIER_ONE = 8;
     const UTILITY_MULTIPLIER_BOTH = 20;
 
-    // --- 36-Tile Rectangular Board (11 cols x 9 rows, Clockwise from Bottom-Right) ---
+    // --- 36-Tile Rectangular Board (11 cols x 9 rows, COUNTER-CLOCKWISE from Bottom-Left) ---
     // Strictly ordered from cheapest (60 MAD) near Start to most expensive (500 MAD) at End!
+    // Movement: Bottom-Left (9,1) -> Right along bottom -> Up right column -> Left along top -> Down left column.
     const BOARD_TILES = [
-      // Bottom row (row 9, col 11 -> 1) — CHEAPEST ZONE
-      { id: 0,  row: 9, col: 11, type: 'start',      name: 'الانطلاق',      subtitle: '+200 د.م', icon: '🚩', color: '#10b981', desc: 'تاخد +200 درهم كل مرة تفوت ولا تنزل هنا' },
-      { id: 1,  row: 9, col: 10, type: 'property',   groupId: 'desert',   name: 'زاكورة',        color: COLOR_GROUPS.desert.color,   price: 60,  rent: 6,  houseCost: 50 },
-      { id: 2,  row: 9, col: 9,  type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
-      { id: 3,  row: 9, col: 8,  type: 'property',   groupId: 'desert',   name: 'مرزوكة',        color: COLOR_GROUPS.desert.color,   price: 75,  rent: 8,  houseCost: 50 },
-      { id: 4,  row: 9, col: 7,  type: 'tax',        name: 'ضريبة الدخل', subtitle: '-120 د.م', icon: '💸', color: '#dc2626', taxAmount: 120, desc: 'أدّي ضريبة الدخل بقيمة 120 درهم' },
+      // Bottom row (row 9, col 1 -> 11) — CHEAPEST ZONE
+      { id: 0,  row: 9, col: 1,  type: 'start',      name: 'الانطلاق ↺',   subtitle: '+200 د.م', icon: '🚩', color: '#10b981', desc: 'تاخد +200 درهم كل مرة تفوت ولا تنزل هنا (الحركة عكس عقارب الساعة)' },
+      { id: 1,  row: 9, col: 2,  type: 'property',   groupId: 'desert',   name: 'زاكورة',        color: COLOR_GROUPS.desert.color,   price: 60,  rent: 6,  houseCost: 50 },
+      { id: 2,  row: 9, col: 3,  type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
+      { id: 3,  row: 9, col: 4,  type: 'property',   groupId: 'desert',   name: 'مرزوكة',        color: COLOR_GROUPS.desert.color,   price: 75,  rent: 8,  houseCost: 50 },
+      { id: 4,  row: 9, col: 5,  type: 'tax',        name: 'ضريبة الدخل', subtitle: '-120 د.م', icon: '💸', color: '#dc2626', taxAmount: 120, desc: 'أدّي ضريبة الدخل بقيمة 120 درهم' },
       { id: 5,  row: 9, col: 6,  type: 'station',    name: 'محطة طنجة',   subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة قطار البراق — يمكنك السفر منها لأي محطة أخرى!' },
-      { id: 6,  row: 9, col: 5,  type: 'property',   groupId: 'north',    name: 'شفشاون',        color: COLOR_GROUPS.north.color,    price: 100, rent: 10, houseCost: 60 },
-      { id: 7,  row: 9, col: 4,  type: 'property',   groupId: 'north',    name: 'تطوان',         color: COLOR_GROUPS.north.color,    price: 110, rent: 12, houseCost: 60 },
-      { id: 8,  row: 9, col: 3,  type: 'chance',     name: 'مفاجأة',      subtitle: 'بطاقة',    icon: '✨', color: '#a855f7', desc: 'بطاقة مفاجأة (درع، إعصار، هدايا...)' },
-      { id: 9,  row: 9, col: 2,  type: 'property',   groupId: 'north',    name: 'طنجة',          color: COLOR_GROUPS.north.color,    price: 130, rent: 14, houseCost: 65 },
-      { id: 10, row: 9, col: 1,  type: 'jail',       name: 'الحبس',       subtitle: 'زيارة',    icon: '🏛️', color: '#f97316', desc: 'زيارة عادية أو حبس إلا جاك أمر الدخول' },
+      { id: 6,  row: 9, col: 7,  type: 'property',   groupId: 'north',    name: 'شفشاون',        color: COLOR_GROUPS.north.color,    price: 100, rent: 10, houseCost: 60 },
+      { id: 7,  row: 9, col: 8,  type: 'property',   groupId: 'north',    name: 'تطوان',         color: COLOR_GROUPS.north.color,    price: 110, rent: 12, houseCost: 60 },
+      { id: 8,  row: 9, col: 9,  type: 'chance',     name: 'مفاجأة',      subtitle: 'بطاقة',    icon: '✨', color: '#a855f7', desc: 'بطاقة مفاجأة (درع، إعصار، هدايا...)' },
+      { id: 9,  row: 9, col: 10, type: 'property',   groupId: 'north',    name: 'طنجة',          color: COLOR_GROUPS.north.color,    price: 130, rent: 14, houseCost: 65 },
+      { id: 10, row: 9, col: 11, type: 'jail',       name: 'الحبس',       subtitle: 'زيارة',    icon: '🏛️', color: '#f97316', desc: 'زيارة عادية أو حبس إلا جاك أمر الدخول' },
 
-      // Left column (row 8 -> 2, col 1) — LOW-MID ZONE
-      { id: 11, row: 8, col: 1,  type: 'property',   groupId: 'imperial', name: 'إفران',         color: COLOR_GROUPS.imperial.color, price: 150, rent: 16, houseCost: 80 },
-      { id: 12, row: 7, col: 1,  type: 'utility',    utilityKind: 'electric', name: 'شركة الكهرباء', subtitle: '×النرد', icon: '⚡', color: '#eab308', price: 160, desc: 'فاتورة الكهرباء: النرد × 8 (أو × 20 إلا كان المالك عندو الماء والكهرباء)' },
-      { id: 13, row: 6, col: 1,  type: 'property',   groupId: 'imperial', name: 'مكناس',         color: COLOR_GROUPS.imperial.color, price: 170, rent: 18, houseCost: 85 },
-      { id: 14, row: 5, col: 1,  type: 'station',    name: 'محطة فاس',    subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة القطار — تنقل سريع بين المحطات الأربع!' },
-      { id: 15, row: 4, col: 1,  type: 'property',   groupId: 'imperial', name: 'فاس',           color: COLOR_GROUPS.imperial.color, price: 190, rent: 22, houseCost: 90 },
-      { id: 16, row: 3, col: 1,  type: 'property',   groupId: 'coast',    name: 'الجديدة',       color: COLOR_GROUPS.coast.color,    price: 200, rent: 24, houseCost: 100 },
-      { id: 17, row: 2, col: 1,  type: 'property',   groupId: 'coast',    name: 'الصويرة',       color: COLOR_GROUPS.coast.color,    price: 220, rent: 26, houseCost: 105 },
+      // Right column (row 8 -> 2, col 11) — LOW-MID ZONE (moving UP)
+      { id: 11, row: 8, col: 11, type: 'property',   groupId: 'imperial', name: 'إفران',         color: COLOR_GROUPS.imperial.color, price: 150, rent: 16, houseCost: 80 },
+      { id: 12, row: 7, col: 11, type: 'utility',    utilityKind: 'electric', name: 'شركة الكهرباء', subtitle: '×النرد', icon: '⚡', color: '#eab308', price: 160, desc: 'فاتورة الكهرباء: النرد × 8 (أو × 20 إلا كان المالك عندو الماء والكهرباء)' },
+      { id: 13, row: 6, col: 11, type: 'property',   groupId: 'imperial', name: 'مكناس',         color: COLOR_GROUPS.imperial.color, price: 170, rent: 18, houseCost: 85 },
+      { id: 14, row: 5, col: 11, type: 'station',    name: 'محطة فاس',    subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة القطار — تنقل سريع بين المحطات الأربع!' },
+      { id: 15, row: 4, col: 11, type: 'property',   groupId: 'imperial', name: 'فاس',           color: COLOR_GROUPS.imperial.color, price: 190, rent: 22, houseCost: 90 },
+      { id: 16, row: 3, col: 11, type: 'property',   groupId: 'coast',    name: 'الجديدة',       color: COLOR_GROUPS.coast.color,    price: 200, rent: 24, houseCost: 100 },
+      { id: 17, row: 2, col: 11, type: 'property',   groupId: 'coast',    name: 'الصويرة',       color: COLOR_GROUPS.coast.color,    price: 220, rent: 26, houseCost: 105 },
 
-      // Top row (row 1, col 1 -> 11) — MID-HIGH ZONE
-      { id: 18, row: 1, col: 1,  type: 'rest',       name: 'استراحة',     subtitle: '+50 د.م',  icon: '🍵', color: '#14b8a6', desc: 'استراحة أتاي بالنعناع! خود +50 درهم' },
-      { id: 19, row: 1, col: 2,  type: 'property',   groupId: 'souss',    name: 'تيزنيت',        color: COLOR_GROUPS.souss.color,    price: 240, rent: 28, houseCost: 120 },
-      { id: 20, row: 1, col: 3,  type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🧧', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
-      { id: 21, row: 1, col: 4,  type: 'property',   groupId: 'souss',    name: 'تارودانت',      color: COLOR_GROUPS.souss.color,    price: 260, rent: 30, houseCost: 125 },
-      { id: 22, row: 1, col: 5,  type: 'property',   groupId: 'souss',    name: 'أكادير',        color: COLOR_GROUPS.souss.color,    price: 280, rent: 34, houseCost: 135 },
+      // Top row (row 1, col 11 -> 1) — MID-HIGH ZONE (moving LEFT)
+      { id: 18, row: 1, col: 11, type: 'rest',       name: 'استراحة',     subtitle: '+50 د.م',  icon: '🍵', color: '#14b8a6', desc: 'استراحة أتاي بالنعناع! خود +50 درهم' },
+      { id: 19, row: 1, col: 10, type: 'property',   groupId: 'souss',    name: 'تيزنيت',        color: COLOR_GROUPS.souss.color,    price: 240, rent: 28, houseCost: 120 },
+      { id: 20, row: 1, col: 9,  type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🧧', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
+      { id: 21, row: 1, col: 8,  type: 'property',   groupId: 'souss',    name: 'تارودانت',      color: COLOR_GROUPS.souss.color,    price: 260, rent: 30, houseCost: 125 },
+      { id: 22, row: 1, col: 7,  type: 'property',   groupId: 'souss',    name: 'أكادير',        color: COLOR_GROUPS.souss.color,    price: 280, rent: 34, houseCost: 135 },
       { id: 23, row: 1, col: 6,  type: 'station',    name: 'محطة مراكش',  subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة قطار مراكش — تنقل فوري عبر الشبكة!' },
-      { id: 24, row: 1, col: 7,  type: 'property',   groupId: 'oasis',    name: 'تنغير',         color: COLOR_GROUPS.oasis.color,    price: 300, rent: 36, houseCost: 150 },
-      { id: 25, row: 1, col: 8,  type: 'property',   groupId: 'oasis',    name: 'ورزازات',       color: COLOR_GROUPS.oasis.color,    price: 320, rent: 40, houseCost: 155 },
-      { id: 26, row: 1, col: 9,  type: 'utility',    utilityKind: 'water', name: 'شركة الماء',   subtitle: '×النرد', icon: '💧', color: '#06b6d4', price: 160, desc: 'فاتورة الماء: النرد × 8 (أو × 20 إلا كان المالك عندو الماء والكهرباء)' },
-      { id: 27, row: 1, col: 10, type: 'property',   groupId: 'orient',   name: 'الحسيمة',       color: COLOR_GROUPS.orient.color,   price: 340, rent: 44, houseCost: 170 },
-      { id: 28, row: 1, col: 11, type: 'go_to_jail', name: 'للحبس',       subtitle: 'مخالفة',   icon: '🚔', color: '#dc2626', desc: 'تجاوزت السرعة! توجه مباشرة للحبس' },
+      { id: 24, row: 1, col: 5,  type: 'property',   groupId: 'oasis',    name: 'تنغير',         color: COLOR_GROUPS.oasis.color,    price: 300, rent: 36, houseCost: 150 },
+      { id: 25, row: 1, col: 4,  type: 'property',   groupId: 'oasis',    name: 'ورزازات',       color: COLOR_GROUPS.oasis.color,    price: 320, rent: 40, houseCost: 155 },
+      { id: 26, row: 1, col: 3,  type: 'utility',    utilityKind: 'water', name: 'شركة الماء',   subtitle: '×النرد', icon: '💧', color: '#06b6d4', price: 160, desc: 'فاتورة الماء: النرد × 8 (أو × 20 إلا كان المالك عندو الماء والكهرباء)' },
+      { id: 27, row: 1, col: 2,  type: 'property',   groupId: 'orient',   name: 'الحسيمة',       color: COLOR_GROUPS.orient.color,   price: 340, rent: 44, houseCost: 170 },
+      { id: 28, row: 1, col: 1,  type: 'go_to_jail', name: 'للحبس',       subtitle: 'مخالفة',   icon: '🚔', color: '#dc2626', desc: 'تجاوزت السرعة! توجه مباشرة للحبس' },
 
-      // Right column (row 2 -> 8, col 11) — MOST EXPENSIVE LUXURY ZONE
-      { id: 29, row: 2, col: 11, type: 'property',   groupId: 'orient',   name: 'وجدة',          color: COLOR_GROUPS.orient.color,   price: 360, rent: 48, houseCost: 180 },
-      { id: 30, row: 3, col: 11, type: 'chance',     name: 'مفاجأة',      subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
-      { id: 31, row: 4, col: 11, type: 'tax',        name: 'ضريبة الفخامة', subtitle: '-200 د.م', icon: '🧾', color: '#dc2626', taxAmount: 200, desc: 'أدّي ضريبة الفخامة بقيمة 200 درهم' },
-      { id: 32, row: 5, col: 11, type: 'station',    name: 'محطة كازا',   subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة الدار البيضاء — سافر لأي محطة أخرى!' },
-      { id: 33, row: 6, col: 11, type: 'property',   groupId: 'royal',    name: 'مراكش',         color: COLOR_GROUPS.royal.color,    price: 400, rent: 56, houseCost: 210 },
-      { id: 34, row: 7, col: 11, type: 'property',   groupId: 'royal',    name: 'الرباط',        color: COLOR_GROUPS.royal.color,    price: 440, rent: 64, houseCost: 230 },
-      { id: 35, row: 8, col: 11, type: 'property',   groupId: 'royal',    name: 'الدار البيضاء', color: COLOR_GROUPS.royal.color,    price: 500, rent: 75, houseCost: 260 }
+      // Left column (row 2 -> 8, col 1) — MOST EXPENSIVE LUXURY ZONE (moving DOWN)
+      { id: 29, row: 2, col: 1,  type: 'property',   groupId: 'orient',   name: 'وجدة',          color: COLOR_GROUPS.orient.color,   price: 360, rent: 48, houseCost: 180 },
+      { id: 30, row: 3, col: 1,  type: 'chance',     name: 'مفاجأة',      subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
+      { id: 31, row: 4, col: 1,  type: 'tax',        name: 'ضريبة الفخامة', subtitle: '-200 د.م', icon: '🧾', color: '#dc2626', taxAmount: 200, desc: 'أدّي ضريبة الفخامة بقيمة 200 درهم' },
+      { id: 32, row: 5, col: 1,  type: 'station',    name: 'محطة كازا',   subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة الدار البيضاء — سافر لأي محطة أخرى!' },
+      { id: 33, row: 6, col: 1,  type: 'property',   groupId: 'royal',    name: 'مراكش',         color: COLOR_GROUPS.royal.color,    price: 400, rent: 56, houseCost: 210 },
+      { id: 34, row: 7, col: 1,  type: 'property',   groupId: 'royal',    name: 'الرباط',        color: COLOR_GROUPS.royal.color,    price: 440, rent: 64, houseCost: 230 },
+      { id: 35, row: 8, col: 1,  type: 'property',   groupId: 'royal',    name: 'الدار البيضاء', color: COLOR_GROUPS.royal.color,    price: 500, rent: 75, houseCost: 260 }
     ];
 
     const STATION_TILE_IDS = BOARD_TILES.filter(t => t.type === 'station').map(t => t.id);
@@ -1420,6 +1434,8 @@
       expandedPlayerId: 0,
       round: 1,
       hasRolled: false,
+      doublesCount: 0,
+      extraRollPending: false,
       hasUsedTrainThisTurn: false,
       auctionedTileThisTurn: null,
       lastDiceTotal: 7,
@@ -1433,8 +1449,10 @@
       startingCash: 1500,
       setupConfigs: DEFAULT_PLAYER_CONFIGS.map(c => ({ ...c })),
       botTimer: null,
+      botLastOfferRound: {},
       inAuction: false,
       inDebtModal: false,
+      inBotOffer: false,
       trade: {
         open: false,
         targetId: null,
@@ -1443,7 +1461,9 @@
         offerCash: 0,
         requestCash: 0,
         pendingOffer: null,
-        lastAICounter: null
+        lastAICounter: null,
+        incomingBotMaxCash: 0,
+        incomingResolve: null
       }
     };
 
@@ -1457,6 +1477,8 @@
       actionButtonsArea: document.getElementById('actionButtonsArea'),
       gameLog: document.getElementById('gameLog'),
       btnRollDice: document.getElementById('btnRollDice'),
+      rollDiceIcon: document.getElementById('rollDiceIcon'),
+      rollDiceLabel: document.getElementById('rollDiceLabel'),
       btnOpenTradeCenter: document.getElementById('btnOpenTradeCenter'),
       btnEndTurn: document.getElementById('btnEndTurn'),
       dieCube1: document.getElementById('dieCube1'),
@@ -1519,12 +1541,18 @@
       aiCounterActions: document.getElementById('aiCounterActions'),
       btnAcceptAICounter: document.getElementById('btnAcceptAICounter'),
       btnApplyAICounter: document.getElementById('btnApplyAICounter'),
+      tradeReviewBadge: document.getElementById('tradeReviewBadge'),
       tradeReviewTitle: document.getElementById('tradeReviewTitle'),
       tradeReviewDesc: document.getElementById('tradeReviewDesc'),
       reviewGainLabel: document.getElementById('reviewGainLabel'),
       reviewGainItems: document.getElementById('reviewGainItems'),
       reviewGiveLabel: document.getElementById('reviewGiveLabel'),
       reviewGiveItems: document.getElementById('reviewGiveItems'),
+      incomingNegPanel: document.getElementById('incomingNegPanel'),
+      incomingCounterSlider: document.getElementById('incomingCounterSlider'),
+      incomingCounterCashLabel: document.getElementById('incomingCounterCashLabel'),
+      incomingBotReply: document.getElementById('incomingBotReply'),
+      btnSendPriceCounter: document.getElementById('btnSendPriceCounter'),
       btnAcceptTrade: document.getElementById('btnAcceptTrade'),
       btnRejectTrade: document.getElementById('btnRejectTrade'),
       // Auction DOM
@@ -2468,7 +2496,7 @@
 
       const automated = isAutomated(current);
       const otherActiveCount = state.players.filter(p => !p.bankrupt && p.id !== current.id).length;
-      const busy = state.isAnimating || state.inAuction || state.inDebtModal;
+      const busy = state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer;
 
       if (state.gameOver) {
         dom.currentTurnBadge.textContent = 'انتهت اللعبة';
@@ -2476,13 +2504,29 @@
         dom.btnRollDice.disabled = true;
         dom.btnEndTurn.disabled = true;
         dom.btnOpenTradeCenter.disabled = true;
+        dom.rollDiceLabel.textContent = 'ارمي النرد';
       } else {
         dom.currentTurnBadge.textContent = `دور: ${current.name}`;
+        const canRoll = !automated && (!state.hasRolled || state.extraRollPending) && !busy && !current.bankrupt;
+        const canEnd = !automated && state.hasRolled && !state.extraRollPending && !busy && !current.bankrupt;
+
+        if (state.extraRollPending && !automated) {
+          dom.rollDiceIcon.textContent = '🎲✨';
+          dom.rollDiceLabel.textContent = `العب مرة أخرى! (${state.doublesCount}/3)`;
+          dom.btnRollDice.className = 'btn-game px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-l from-amber-400 via-amber-500 to-orange-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/35 border border-amber-200/60 flex items-center gap-1.5';
+        } else {
+          dom.rollDiceIcon.textContent = '🎲';
+          dom.rollDiceLabel.textContent = 'ارمي النرد';
+          dom.btnRollDice.className = 'btn-game px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 border border-emerald-300/35 flex items-center gap-1.5';
+        }
+
         dom.mobStatusHint.textContent = automated
           ? 'الذكاء الاصطناعي كيلعب...'
-          : (state.hasRolled ? 'اشري/سافر ولا سالي الدور' : 'ارمي النرد');
-        dom.btnRollDice.disabled = automated || state.hasRolled || busy || current.bankrupt;
-        dom.btnEndTurn.disabled = automated || !state.hasRolled || busy || current.bankrupt;
+          : state.extraRollPending
+            ? 'رقمين متشابهين! عاود الرمي'
+            : (state.hasRolled ? 'اشري/سافر ولا سالي الدور' : 'ارمي النرد');
+        dom.btnRollDice.disabled = !canRoll;
+        dom.btnEndTurn.disabled = !canEnd;
         dom.btnOpenTradeCenter.disabled = automated || busy || current.bankrupt || otherActiveCount === 0;
       }
 
@@ -2494,7 +2538,7 @@
       if (state.gameOver || !current || current.bankrupt) return;
 
       const automated = isAutomated(current);
-      const busy = state.isAnimating || state.inAuction || state.inDebtModal;
+      const busy = state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer;
       if (automated || busy) return;
 
       // 1. Jail options before rolling
@@ -2832,11 +2876,19 @@
       renderTradeBuilder();
     }
 
-    function closeTradeModal() {
+    function closeTradeModal(resolvedResult = false) {
       state.trade.open = false;
       state.trade.pendingOffer = null;
       state.trade.lastAICounter = null;
+      state.inBotOffer = false;
+      dom.incomingNegPanel.classList.add('hidden');
+      dom.incomingBotReply.classList.add('hidden');
       dom.tradeModal.classList.add('hidden');
+      if (typeof state.trade.incomingResolve === 'function') {
+        const fn = state.trade.incomingResolve;
+        state.trade.incomingResolve = null;
+        fn(resolvedResult);
+      }
     }
 
     function renderTradeBuilder() {
@@ -2976,11 +3028,11 @@
     }
 
     /**
-     * Deep Offline Negotiation AI:
-     * - Never sells at purchase price (minimum 1.5x-1.85x markup depending on wealth/scarcity)
-     * - Massively spikes price (2.5x-3.1x) if the opponent would finish a color series, both utilities, or 3+ stations
-     * - Refuses cash-only offers when it wants land instead, and actively argues back with a specific land-swap counter-offer!
-     * - Generates actionable counter-offers right inside the Trade Modal.
+     * Recalibrated Offline Negotiation AI:
+     * - Fair, realistic city-for-city pricing (no inflated 3x-4x demands!)
+     * - Never sells at purchase price on cash-only deals (reasonable 1.25x-1.35x markup, +35-40% if finishing opponent's set)
+     * - Doesn't always refuse: actively negotiates JUST WITH PRICE when close or on swaps!
+     * - Only insists on a land swap when the human owns a synergistic land the bot genuinely needs.
      */
     function evaluateOfflineAITrade(offer) {
       const { fromPlayer, toPlayer, offerCities, requestCities, offerCash, requestCash } = offer;
@@ -2991,16 +3043,16 @@
         if (!tile) return 0;
         let v = tile.price;
         if (prop) {
-          if (prop.mortgaged) v *= 0.65;
-          if (prop.level >= 1) v += tile.houseCost * 1.1;
-          if (prop.level >= 2) v += tile.houseCost * 1.1;
-          if (prop.level >= 3) v += tile.houseCost * 1.5;
+          if (prop.mortgaged) v *= 0.55;
+          if (prop.level >= 1) v += tile.houseCost * 0.85;
+          if (prop.level >= 2) v += tile.houseCost * 0.85;
+          if (prop.level >= 3) v += tile.houseCost * 1.1;
         }
         return v;
       }
 
-      // Guard: Bot refuses giving away liquidity if cash is low and not receiving a completing city
-      if (requestCash > 0 && toPlayer.cash - requestCash < 180 && offerCities.length === 0) {
+      // Guard: Bot protects minimum liquidity if asked for cash without receiving land
+      if (requestCash > 0 && toPlayer.cash - requestCash < 140 && offerCities.length === 0) {
         return {
           accepted: false,
           tone: 'refuse',
@@ -3009,20 +3061,23 @@
         };
       }
 
-      // Analyze strategic threats & gains
+      const isCitySwap = offerCities.length > 0 && requestCities.length > 0;
+      const isCashOnlyPurchase = requestCities.length > 0 && offerCities.length === 0;
+      const botNeedsMoney = toPlayer.cash < 260;
+
       let buyerCompletesSeries = false;
       let breaksBotCompleteSet = false;
-      let botNeedsMoney = toPlayer.cash < 260;
 
-      // Value of what BOT GIVES AWAY (always includes market scarcity markup — never sells at purchase price!)
-      let botAskingValue = requestCash * 1.05;
+      // 1. Fairly value what BOT GIVES AWAY (additive factors + sane cap!)
+      let botAskingValue = requestCash;
       requestCities.forEach(tId => {
         const tile = BOARD_TILES[tId];
-        let val = assetBaseValue(tId);
+        const base = assetBaseValue(tId);
 
-        // 1. Base markup: never sell a land for the same price bought!
-        const scarcityMarkup = botNeedsMoney ? 1.38 : (toPlayer.cash > 700 ? 1.78 : 1.58);
-        val *= scarcityMarkup;
+        // Fair city-swap margin (~1.08-1.15) vs cash-only market markup (~1.22-1.32)
+        let factor = isCitySwap
+          ? (botNeedsMoney ? 1.05 : 1.12)
+          : (botNeedsMoney ? 1.18 : (toPlayer.cash > 750 ? 1.34 : 1.26));
 
         if (tile.type === 'property') {
           const botProg = getGroupProgress(toPlayer.id, tile.groupId);
@@ -3031,44 +3086,46 @@
 
           if (botProg.complete) {
             breaksBotCompleteSet = true;
-            val *= 2.1; // Huge protection on bot's own complete monopoly!
+            factor += 0.72;
           } else if (botProg.owned >= 2) {
-            val *= 1.35;
+            factor += 0.16;
           }
 
           if (buyerProg.owned + reqInGroup >= buyerProg.total) {
             buyerCompletesSeries = true;
-            val *= 1.65; // Steep monopoly-completion premium!
+            factor += 0.36; // Meaningful monopoly premium without absurd prices
           } else if (buyerProg.owned >= 1) {
-            val *= 1.22;
+            factor += 0.10;
           }
         } else if (tile.type === 'station') {
           const buyerSt = countOwnedStations(fromPlayer.id, false);
           const reqSt = requestCities.filter(id => BOARD_TILES[id].type === 'station').length;
           if (buyerSt + reqSt >= 3) {
             buyerCompletesSeries = true;
-            val *= 1.55;
+            factor += 0.30;
           } else if (countOwnedStations(toPlayer.id, false) >= 2) {
-            val *= 1.35;
+            factor += 0.14;
           }
         } else if (tile.type === 'utility') {
           const buyerUt = countOwnedUtilities(fromPlayer.id, false);
           const reqUt = requestCities.filter(id => BOARD_TILES[id].type === 'utility').length;
           if (buyerUt + reqUt >= 2) {
             buyerCompletesSeries = true;
-            val *= 1.75; // Completing Electricity + Water (20x dice!)
+            factor += 0.42;
           } else if (countOwnedUtilities(toPlayer.id, false) >= 2) {
             breaksBotCompleteSet = true;
-            val *= 1.9;
+            factor += 0.65;
           }
         }
 
-        botAskingValue += val;
+        // Hard sanity cap so AI never asks for absurd multiples of city value
+        const cap = breaksBotCompleteSet ? 2.15 : 1.78;
+        botAskingValue += base * Math.min(cap, factor);
       });
 
-      // Value of what BOT RECEIVES
+      // 2. Fairly value what BOT RECEIVES (full value for cities + bonus if synergistic)
       let botCompletesSeries = false;
-      let botOfferValue = offerCash;
+      let offerCitiesValue = 0;
       offerCities.forEach(tId => {
         const tile = BOARD_TILES[tId];
         let val = assetBaseValue(tId);
@@ -3077,184 +3134,327 @@
           const offInGroup = offerCities.filter(id => BOARD_TILES[id].groupId === tile.groupId).length;
           if (botProg.owned + offInGroup >= botProg.total) {
             botCompletesSeries = true;
-            val *= 1.75; // Bot really loves completing its own set!
+            val *= 1.48;
           } else if (botProg.owned >= 1) {
-            val *= 1.28;
-          } else {
-            val *= 0.98;
+            val *= 1.22;
           }
         } else if (tile.type === 'station') {
-          val *= countOwnedStations(toPlayer.id, false) >= 1 ? 1.3 : 1.05;
+          val *= countOwnedStations(toPlayer.id, false) >= 1 ? 1.20 : 1.02;
         } else if (tile.type === 'utility') {
           const botUt = countOwnedUtilities(toPlayer.id, false);
-          if (botUt >= 1) { botCompletesSeries = true; val *= 1.65; }
-          else val *= 1.05;
+          if (botUt >= 1) { botCompletesSeries = true; val *= 1.45; }
+          else val *= 1.02;
         }
-        botOfferValue += val;
+        offerCitiesValue += val;
       });
 
-      // Pure gift to bot
+      const botOfferValue = offerCash + offerCitiesValue;
+
       if (botAskingValue === 0 && botOfferValue > 0) {
         return { accepted: true, tone: 'accept', reason: 'عرض كريم بزاف! قبلت الصفقة فوراً.', counterOffer: null };
       }
 
-      // Helper: Pick a land owned by the human that the AI wants to argue for!
-      function findDesiredHumanLand() {
-        const humanProps = getOrderedPlayerProperties(fromPlayer.id)
-          .filter(({ tile, info }) => !offerCities.includes(tile.id) && info.level === 0);
-        if (humanProps.length === 0) return null;
+      // Accept smoothly if offer meets >= 96% of fair asking value!
+      if (botOfferValue >= botAskingValue * 0.96) {
+        return {
+          accepted: true,
+          tone: 'accept',
+          reason: botCompletesSeries
+            ? 'صفقة ممتازة لينا بجوج! هاد الأرض كتكمّل ليا المجموعة — موافق!'
+            : 'ثمن واقعي وعرض عادل — موافق على الصفقة!',
+          counterOffer: null
+        };
+      }
 
+      // Helper: find a genuinely synergistic land from the human (only when it really helps the bot!)
+      function findSynergisticHumanLand() {
+        const humanProps = getOrderedPlayerProperties(fromPlayer.id)
+          .filter(({ tile, info }) => !offerCities.includes(tile.id) && info.level === 0 && !info.mortgaged);
         let best = null;
-        let bestScore = -1;
-        humanProps.forEach(({ tile, info }) => {
-          let score = tile.price;
+        let bestSynergy = 0;
+        humanProps.forEach(({ tile }) => {
+          let syn = 0;
           if (tile.type === 'property') {
             const botProg = getGroupProgress(toPlayer.id, tile.groupId);
-            if (botProg.owned === botProg.total - 1) score += 600; // Completes bot's series!
-            else if (botProg.owned >= 1) score += 260;
+            if (botProg.owned === botProg.total - 1) syn = 3;
+            else if (botProg.owned >= 1) syn = 2;
           } else if (tile.type === 'utility' && countOwnedUtilities(toPlayer.id, false) >= 1) {
-            score += 450;
+            syn = 3;
           } else if (tile.type === 'station' && countOwnedStations(toPlayer.id, false) >= 1) {
-            score += 240;
+            syn = 2;
           }
-          if (info.mortgaged) score -= 120;
-          if (score > bestScore) { bestScore = score; best = tile; }
+          if (syn > bestSynergy) { bestSynergy = syn; best = tile; }
         });
-        return best;
+        return bestSynergy >= 2 ? best : null;
       }
 
       const maxHumanStepCash = Math.floor(Math.max(0, fromPlayer.cash) / 10) * 10;
+      const synergisticLand = findSynergisticHumanLand();
 
-      // RULE A: Bot refuses breaking its own complete set unless getting a complete set back or huge payment
-      if (breaksBotCompleteSet && !botCompletesSeries && botOfferValue < botAskingValue * 1.15) {
-        const desired = findDesiredHumanLand();
-        if (desired) {
-          const extraCash = Math.max(0, Math.ceil((botAskingValue - assetBaseValue(desired.id) * 1.3) / 10) * 10);
+      // RULE A: Breaking bot's own complete set -> ask for synergistic land or fair high price
+      if (breaksBotCompleteSet && !botCompletesSeries) {
+        if (synergisticLand) {
+          const extraCash = Math.max(0, Math.ceil((botAskingValue - assetBaseValue(synergisticLand.id) * 1.25) / 10) * 10);
           const cappedCash = Math.min(maxHumanStepCash, extraCash);
           return {
             accepted: false,
             tone: 'argue',
-            reason: `هاد الأرض جزء من مجموعة مكتملة عندي! مستحيل نضيعها غير بالفلوس. عطيني "${desired.name}"${cappedCash > 0 ? ` وزيد ${cappedCash} درهم` : ''} باش نتفاهمو!`,
+            reason: `هاد الأرض داخل مجموعة مكتملة عندي! عطيني "${synergisticLand.name}"${cappedCash > 0 ? ` وزيد ${cappedCash} درهم` : ''} باش نتبادلو!`,
             counterOffer: {
-              offerCities: [...offerCities, desired.id],
+              offerCities: [...offerCities, synergisticLand.id],
               requestCities: [...requestCities],
               offerCash: cappedCash,
               requestCash: 0
             }
           };
         }
-        return {
-          accepted: false,
-          tone: 'refuse',
-          reason: 'هاد العقار داخل فـ مجموعة مكتملة عندي، ما يمكنش نبيعو أبداً بهاد الثمن!',
-          counterOffer: null
-        };
-      }
-
-      // RULE B: Refusing CASH-ONLY offers and arguing for LAND!
-      const isCashOnlyPurchase = requestCities.length > 0 && offerCities.length === 0;
-      if (isCashOnlyPurchase) {
-        const desiredLand = findDesiredHumanLand();
-        const wantsLandInstead =
-          !botNeedsMoney &&
-          (buyerCompletesSeries || toPlayer.cash >= 360) &&
-          botOfferValue < botAskingValue * 1.35;
-
-        if (wantsLandInstead && desiredLand) {
-          const landWorth = assetBaseValue(desiredLand.id) * (
-            desiredLand.type === 'property' && getGroupProgress(toPlayer.id, desiredLand.groupId).owned > 0 ? 1.45 : 1.1
-          );
-          const gapCash = Math.max(0, Math.ceil((botAskingValue - landWorth) / 10) * 10);
-          const finalCounterCash = Math.min(maxHumanStepCash, gapCash);
-          const seriesHint = buyerCompletesSeries ? ' وخصوصاً أنها غادي تكمل ليك السلسلة ديالك!' : ' حيث عندي سيولة كافية.';
-
-          return {
-            accepted: false,
-            tone: 'argue',
-            reason: `لا! ما كنقبلش الفلوس بوحدها${seriesHint} أنا بغيت أرض مقابل أرض: عطيني "${desiredLand.name}"${finalCounterCash > 0 ? ` + ${finalCounterCash} درهم` : ''} مقابل عرضك!`,
-            counterOffer: {
-              offerCities: [desiredLand.id],
-              requestCities: [...requestCities],
-              offerCash: finalCounterCash,
-              requestCash: 0
-            }
-          };
-        }
-
-        // If buyer doesn't have land (or bot needs cash), still reject if below asking value and propose realistic higher cash price!
-        if (botOfferValue < botAskingValue) {
-          const fairCash = Math.ceil(botAskingValue / 10) * 10;
-          const canAffordCounter = fromPlayer.cash >= fairCash;
-          const msg = buyerCompletesSeries
-            ? `مستحيل نبيعها بثمن الشراء! هاد الأرض غادي تكمل ليك المجموعة اللونية وتخليك تبني. الثمن الحقيقي عندي هو ${fairCash} درهم على الأقل!`
-            : `هاد العرض رخيص بزاف مقارنة بقيمة السوق! ما غاديش نبيع بنفس الثمن اللي شريت بيه — خاصك تطلع العرض لـ ${fairCash} درهم${desiredLand ? ` أو تدخل "${desiredLand.name}" فـ الصفقة` : ''}.`;
-
+        const highCash = Math.ceil((botAskingValue - offerCitiesValue) / 10) * 10;
+        if (highCash <= maxHumanStepCash && highCash > 0) {
           return {
             accepted: false,
             tone: 'counter',
-            reason: msg,
-            counterOffer: canAffordCounter
-              ? { offerCities: [], requestCities: [...requestCities], offerCash: Math.min(maxHumanStepCash, fairCash), requestCash: 0 }
-              : (desiredLand
-                  ? { offerCities: [desiredLand.id], requestCities: [...requestCities], offerCash: Math.min(maxHumanStepCash, Math.max(0, Math.ceil((botAskingValue - assetBaseValue(desiredLand.id)) / 10) * 10)), requestCash: 0 }
-                  : null)
+            reason: `هاد الأرض من مجموعة مكتملة عندي، ولكن إلا طلعتي الثمن لـ ${highCash} درهم نقدر نتنازل عليها.`,
+            counterOffer: { offerCities: [...offerCities], requestCities: [...requestCities], offerCash: highCash, requestCash: 0 }
           };
         }
-      }
-
-      // RULE C: General deal evaluation (mixed land + cash)
-      if (botOfferValue >= botAskingValue) {
         return {
-          accepted: true,
-          tone: 'accept',
-          reason: botCompletesSeries
-            ? 'صفقة ذكية ومربحة ليا! هاد الأرض كتعاونّي نكمل المجموعة ديالي — موافق!'
-            : 'بعد حساب قيمة السوق والمجموعات، هاد العرض عادل ومقنع — موافق على الصفقة!',
+          accepted: false,
+          tone: 'refuse',
+          reason: 'هاد العقار جزء من مجموعة مكتملة عندي وما يمكنش نفرط فيه بهاد الثمن.',
           counterOffer: null
         };
       }
 
-      // Close enough? Propose a smart counter-offer!
-      const deficit = Math.ceil((botAskingValue - botOfferValue) / 10) * 10;
-      const desired = findDesiredHumanLand();
-
-      if (buyerCompletesSeries && desired && offerCash + deficit > fromPlayer.cash) {
+      // RULE B: Cash-only offer when human owns a land the bot specifically wants for a set
+      if (isCashOnlyPurchase && synergisticLand && !botNeedsMoney && (buyerCompletesSeries || toPlayer.cash >= 620)) {
+        const landWorth = assetBaseValue(synergisticLand.id) * 1.22;
+        const gapCash = Math.max(0, Math.ceil((botAskingValue - landWorth) / 10) * 10);
+        const finalCounterCash = Math.min(maxHumanStepCash, gapCash);
         return {
           accepted: false,
           tone: 'argue',
-          reason: `هاد الصفقة كتعطيك مجموعة كاملة، خاصني مقابل أقوى! زيد ليا "${desired.name}" فـ العرض ونتفاهمو.`,
+          reason: `ما محتاجش غير الفلوس — أنا عيني على "${synergisticLand.name}"! عطيني "${synergisticLand.name}"${finalCounterCash > 0 ? ` + ${finalCounterCash} درهم` : ''} ونتفاهمو!`,
           counterOffer: {
-            offerCities: [...offerCities, desired.id],
+            offerCities: [synergisticLand.id],
             requestCities: [...requestCities],
-            offerCash,
-            requestCash
-          }
-        };
-      }
-
-      const suggestedCash = offerCash + deficit;
-      if (suggestedCash <= fromPlayer.cash && requestCash === 0) {
-        return {
-          accepted: false,
-          tone: 'counter',
-          reason: buyerCompletesSeries
-            ? `راك قريب تكمل السلسلة ديالك، ما نقدرش نفرط فيها بهاد الثمن! طلع الفلوس لـ ${suggestedCash} درهم وغادي نوافق.`
-            : `القيمة المعروضة مازال ناقصة بـ ${deficit} درهم تقريباً. زيد الفلوس لـ ${suggestedCash} درهم باش نتفاهمو!`,
-          counterOffer: {
-            offerCities: [...offerCities],
-            requestCities: [...requestCities],
-            offerCash: suggestedCash,
+            offerCash: finalCounterCash,
             requestCash: 0
           }
         };
       }
 
+      // RULE C: PRICE-ONLY NEGOTIATION (Don't just refuse — negotiate cleanly on price!)
+      const netNeededFromHuman = Math.ceil((botAskingValue - offerCitiesValue) / 10) * 10;
+
+      // Case C1: Bot wants human to pay a fairer cash amount (keeping exact same cities!)
+      if (netNeededFromHuman >= 0) {
+        const counterOfferCash = Math.max(0, netNeededFromHuman);
+        if (counterOfferCash <= maxHumanStepCash) {
+          const reason = buyerCompletesSeries
+            ? `نتفاهمو غير على الثمن! هاد الأرض غادي تكمل ليك المجموعة، طلع المبلغ لـ ${counterOfferCash} درهم وغادي نوافق فوراً.`
+            : isCitySwap
+              ? `التبادل بين المدن معقول! غير زيدني ${counterOfferCash} درهم فرق القيمة ونتفاهمو دابا.`
+              : `نتفاهمو على الثمن! عرضك قريب، طلع السعر لـ ${counterOfferCash} درهم ومرحبا بك!`;
+          return {
+            accepted: false,
+            tone: 'counter',
+            reason,
+            counterOffer: {
+              offerCities: [...offerCities],
+              requestCities: [...requestCities],
+              offerCash: counterOfferCash,
+              requestCash: 0
+            }
+          };
+        }
+      } else {
+        // Case C2: Human offered a valuable city and asked too much cash from bot -> Bot counters with less cash!
+        const maxBotCanGive = Math.min(Math.floor(Math.max(0, toPlayer.cash - 120) / 10) * 10, Math.floor(Math.abs(netNeededFromHuman) / 10) * 10);
+        if (maxBotCanGive >= 0) {
+          return {
+            accepted: false,
+            tone: 'counter',
+            reason: `موافق على تبادل الأراضي، غير المبلغ اللي طلبتي شوية طالع — نقدر نعطيك ${maxBotCanGive} درهم فقط، واش متافق؟`,
+            counterOffer: {
+              offerCities: [...offerCities],
+              requestCities: [...requestCities],
+              offerCash: 0,
+              requestCash: maxBotCanGive
+            }
+          };
+        }
+      }
+
       return {
         accepted: false,
         tone: 'refuse',
-        reason: `الصفقة ماشي فـ صالحي! خاصك تزيد قيمة أكبر (أرض إضافية أو مبلغ يوصل لـ ${Math.ceil(botAskingValue)} درهم).`,
+        reason: `الرصيد ما يكفيش باش نغطيو الفرق (خاص تقريباً ${Math.max(0, netNeededFromHuman)} درهم)، زيد مدينة أخرى فـ الصفقة.`,
         counterOffer: null
       };
+    }
+
+    // =========================================================================
+    // PROACTIVE BOT TRADE OFFERS (Bot -> Human with Price Negotiation, & Bot -> Bot!)
+    // =========================================================================
+    async function automatedConsiderMakingTrade(bot) {
+      if (!bot || bot.bankrupt || state.gameOver || state.inAuction || state.inDebtModal || state.trade.open) return;
+      if (state.round < 2) return;
+      const lastOfferRd = state.botLastOfferRound[bot.id] || 0;
+      if (state.round - lastOfferRd < 2) return;
+      if (bot.cash < 220) return;
+
+      // Find the most strategic target property owned by another active player
+      let bestTarget = null;
+      let bestPriority = 0;
+
+      const others = state.players.filter(p => !p.bankrupt && p.id !== bot.id);
+      for (const owner of others) {
+        const ownerProps = getOrderedPlayerProperties(owner.id);
+        for (const { tile, info } of ownerProps) {
+          if (info.level > 0) continue; // Don't try to buy built properties
+          let priority = 0;
+          let completesBotSet = false;
+
+          if (tile.type === 'property') {
+            const ownerProg = getGroupProgress(owner.id, tile.groupId);
+            if (ownerProg.complete) continue; // Unlikely to sell complete set
+            const botProg = getGroupProgress(bot.id, tile.groupId);
+            if (botProg.owned === botProg.total - 1) {
+              priority = 100 + tile.price * 0.1;
+              completesBotSet = true;
+            } else if (botProg.owned >= 1) {
+              priority = 55;
+            }
+          } else if (tile.type === 'utility') {
+            if (countOwnedUtilities(owner.id, false) >= 2) continue;
+            if (countOwnedUtilities(bot.id, false) === 1) {
+              priority = 92;
+              completesBotSet = true;
+            }
+          } else if (tile.type === 'station') {
+            const botSt = countOwnedStations(bot.id, false);
+            if (botSt >= 1 && countOwnedStations(owner.id, false) <= 1) {
+              priority = 60 + botSt * 10;
+            }
+          }
+
+          if (priority > bestPriority) {
+            bestPriority = priority;
+            bestTarget = { owner, tile, completesBotSet };
+          }
+        }
+      }
+
+      if (!bestTarget || bestPriority < 55) return;
+
+      const { owner, tile: wantedTile, completesBotSet } = bestTarget;
+
+      // Check if bot has a spare unbuilt city that helps the owner (win-win swap!)
+      const botSpares = getOrderedPlayerProperties(bot.id).filter(({ tile, info }) => {
+        if (info.level > 0 || info.mortgaged) return false;
+        if (tile.type === 'property') {
+          const botProg = getGroupProgress(bot.id, tile.groupId);
+          if (botProg.complete || botProg.owned >= botProg.total - 1) return false;
+          const ownerProg = getGroupProgress(owner.id, tile.groupId);
+          return ownerProg.owned >= 1;
+        }
+        return false;
+      });
+
+      let offerCities = [];
+      let offerCash = 0;
+      let maxWillingCash = 0;
+
+      if (botSpares.length > 0) {
+        const spare = botSpares[0].tile;
+        offerCities = [spare.id];
+        const diff = Math.max(0, wantedTile.price - spare.price);
+        offerCash = Math.min(
+          Math.floor(Math.max(0, bot.cash - 150) / 10) * 10,
+          Math.ceil((diff + (completesBotSet ? 40 : 20)) / 10) * 10
+        );
+        maxWillingCash = Math.min(
+          Math.floor(Math.max(0, bot.cash - 120) / 10) * 10,
+          Math.ceil((diff + wantedTile.price * (completesBotSet ? 0.45 : 0.25)) / 10) * 10
+        );
+      } else {
+        const initialMult = completesBotSet ? 1.32 : 1.22;
+        const maxMult = completesBotSet ? 1.65 : 1.42;
+        offerCash = Math.ceil((wantedTile.price * initialMult) / 10) * 10;
+        maxWillingCash = Math.ceil((wantedTile.price * maxMult) / 10) * 10;
+        const maxBudget = Math.floor(Math.max(0, bot.cash - 150) / 10) * 10;
+        if (maxBudget < offerCash) return;
+        maxWillingCash = Math.min(maxBudget, maxWillingCash);
+      }
+
+      const offer = {
+        fromPlayer: bot,
+        toPlayer: owner,
+        offerCities,
+        requestCities: [wantedTile.id],
+        offerCash,
+        requestCash: 0
+      };
+
+      state.botLastOfferRound[bot.id] = state.round;
+
+      // Case 1: Target is another Bot (or Auto-Play) -> Offline AI-to-AI negotiation!
+      if (isAutomated(owner)) {
+        const decision = evaluateOfflineAITrade(offer);
+        if (decision.accepted) {
+          executeTrade(offer);
+        } else if (
+          decision.tone === 'counter' &&
+          decision.counterOffer &&
+          decision.counterOffer.offerCities.length === offerCities.length &&
+          decision.counterOffer.offerCash <= maxWillingCash &&
+          bot.cash - decision.counterOffer.offerCash >= 130
+        ) {
+          executeTrade({ fromPlayer: bot, toPlayer: owner, ...decision.counterOffer });
+        }
+        return;
+      }
+
+      // Case 2: Target is an active Human -> Present interactive offer with Price Negotiation!
+      await presentBotOfferToHuman(offer, maxWillingCash);
+    }
+
+    function presentBotOfferToHuman(offer, botMaxCash) {
+      return new Promise(resolve => {
+        state.inBotOffer = true;
+        state.trade.open = true;
+        state.trade.pendingOffer = offer;
+        state.trade.incomingBotMaxCash = Math.max(offer.offerCash, botMaxCash);
+        state.trade.incomingResolve = resolve;
+
+        const { fromPlayer: bot, toPlayer: human } = offer;
+        const maxPossible = Math.max(offer.offerCash + 100, Math.floor(Math.max(0, bot.cash - 80) / 10) * 10);
+
+        const refreshIncomingUI = () => {
+          dom.tradeReviewBadge.textContent = bot.token;
+          dom.tradeReviewTitle.textContent = `🤖 عرض صفقة من ${bot.name} إلى ${human.name}`;
+          dom.tradeReviewDesc.textContent = `${bot.name} بغى يشري/يبادل معاك! تقدر تقبل، ترفض، ولا تتفاوض معاه غير على الثمن.`;
+          dom.reviewGainLabel.textContent = `✅ ${human.name} غادي ياخد:`;
+          dom.reviewGainItems.textContent = formatTradeBundle(offer.offerCities, offer.offerCash);
+          dom.reviewGiveLabel.textContent = `📤 ${human.name} غادي يعطي:`;
+          dom.reviewGiveItems.textContent = formatTradeBundle(offer.requestCities, offer.requestCash);
+
+          dom.incomingCounterSlider.min = String(offer.offerCash);
+          dom.incomingCounterSlider.max = String(Math.max(offer.offerCash, maxPossible));
+          dom.incomingCounterSlider.value = String(offer.offerCash);
+          updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
+        };
+
+        dom.incomingBotReply.classList.add('hidden');
+        dom.incomingNegPanel.classList.remove('hidden');
+        dom.tradeBuilderView.classList.add('hidden');
+        dom.tradeReviewView.classList.remove('hidden');
+        dom.tradeModal.classList.remove('hidden');
+        refreshIncomingUI();
+        SoundFX.chance();
+        addLog(`📩 ${bot.name} قدّم عرض صفقة لـ ${human.name}: (${formatTradeBundle(offer.offerCities, offer.offerCash)}) مقابل (${formatTradeBundle(offer.requestCities, offer.requestCash)}).`, 'trade');
+        renderPlayersAndControls();
+      });
     }
 
     function executeTrade(offer) {
@@ -3283,7 +3483,7 @@
       );
       dom.centerPrompt.textContent = `🤝 تمت صفقة ناجحة بين ${fromPlayer.name} و ${toPlayer.name}!`;
 
-      closeTradeModal();
+      closeTradeModal(true);
       renderPlayersAndControls();
       renderBoardHighlights();
       renderInspector();
@@ -3333,13 +3533,17 @@
         dom.aiNegAvatar.textContent = toPlayer.token;
         dom.aiNegTitle.textContent = decision.tone === 'argue'
           ? `🗣️ ${toPlayer.name} كيناقشك ويطالب بأرض:`
-          : `🤔 ${toPlayer.name} رفض العرض الأول:`;
+          : decision.tone === 'counter'
+            ? `💬 ${toPlayer.name} كيتفاوض معاك على الثمن:`
+            : `🤔 ${toPlayer.name} رفض العرض:`;
         dom.aiNegMessage.textContent = decision.reason;
 
         dom.aiNegotiationBox.className = `rounded-2xl p-3 border text-xs space-y-2 ${
           decision.tone === 'argue'
             ? 'bg-amber-950/55 border-amber-400/60'
-            : 'bg-rose-950/50 border-rose-400/50'
+            : decision.tone === 'counter'
+              ? 'bg-indigo-950/60 border-indigo-400/60'
+              : 'bg-rose-950/50 border-rose-400/50'
         }`;
         dom.aiNegotiationBox.classList.remove('hidden');
 
@@ -3347,7 +3551,10 @@
           const c = state.trade.lastAICounter;
           const canAcceptDirectly = fromPlayer.cash >= c.offerCash && toPlayer.cash >= c.requestCash;
           dom.btnAcceptAICounter.disabled = !canAcceptDirectly;
-          dom.btnAcceptAICounter.textContent = `✅ قبول (${formatTradeBundle(c.offerCities, c.offerCash)})`;
+          const labelPart = c.requestCash > 0
+            ? `مقابل ${formatTradeBundle(c.requestCities, c.requestCash)}`
+            : formatTradeBundle(c.offerCities, c.offerCash);
+          dom.btnAcceptAICounter.textContent = `✅ قبول (${labelPart})`;
           dom.aiCounterActions.classList.remove('hidden');
         } else {
           dom.aiCounterActions.classList.add('hidden');
@@ -3357,8 +3564,10 @@
         return;
       }
 
-      // Active Human target -> Review View
+      // Active Human target -> Review View (Human-to-Human)
       state.trade.pendingOffer = offer;
+      dom.tradeReviewBadge.textContent = '🤝';
+      dom.incomingNegPanel.classList.add('hidden');
       dom.tradeReviewTitle.textContent = `عرض صفقة موجه لـ ${toPlayer.token} ${toPlayer.name}`;
       dom.tradeReviewDesc.textContent = `${fromPlayer.name} كيقترح عليك هاد الصفقة. واش موافق؟`;
       dom.reviewGainLabel.textContent = `✅ ${toPlayer.name} غادي ياخد:`;
@@ -4140,11 +4349,12 @@
     }
 
     // =========================================================================
-    // TURN ENGINE (BUG-FIXED: Bot bankruptcy NEVER freezes the game!)
+    // TURN ENGINE (Doubles Roll-Again + 3 Doubles -> Jail + Bug-Free Bot Flow)
     // =========================================================================
     async function rollDiceForCurrentPlayer() {
       const player = getCurrentPlayer();
-      if (!player || state.hasRolled || state.isAnimating || state.inAuction || state.inDebtModal || state.gameOver) return;
+      const canRollNow = !state.hasRolled || state.extraRollPending;
+      if (!player || !canRollNow || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
 
       // Failsafe: if current player is somehow already bankrupt, advance cleanly!
       if (player.bankrupt) {
@@ -4152,8 +4362,18 @@
         return;
       }
 
+      // If rolling a bonus doubles roll while standing on an unbought land -> auction it first!
+      if (state.extraRollPending && !isAutomated(player)) {
+        const prevTile = BOARD_TILES[player.position];
+        if (isBuyableTile(prevTile) && !state.tileOwnership[prevTile.id] && state.auctionedTileThisTurn !== prevTile.id) {
+          await runAuction(prevTile, player.id);
+          if (state.gameOver || player.bankrupt) return;
+        }
+      }
+
       state.isAnimating = true;
       state.hasRolled = true;
+      state.extraRollPending = false;
       state.hasUsedTrainThisTurn = false;
       state.auctionedTileThisTurn = null;
       renderPlayersAndControls();
@@ -4180,7 +4400,8 @@
           }
         }
 
-        // Still in jail? Roll for doubles
+        // Still in jail? Roll for doubles to escape
+        let escapedJailViaRoll = false;
         if (player.inJail) {
           dom.centerPrompt.textContent = `⛓️ ${player.name} كيحاول يجيب رقمين متشابهين...`;
           const jailRoll = await animateDiceRoll3D(automated);
@@ -4188,6 +4409,7 @@
           if (jailRoll.d1 === jailRoll.d2 || player.jailTurns >= 2) {
             player.inJail = false;
             player.jailTurns = 0;
+            escapedJailViaRoll = true;
             addLog(`🔓 ${player.name} خرج من الحبس (${jailRoll.d1 === jailRoll.d2 ? 'رقمين متشابهين' : 'انتهت المدة'})!`, 'money');
           } else {
             addLog(`🔒 ${player.name} باقي فـ الحبس (جاب ${jailRoll.d1} و ${jailRoll.d2}).`, 'warn');
@@ -4200,9 +4422,40 @@
         dom.centerPrompt.textContent = `🎲 ${player.name} كيرمي النرد 3D...`;
         const { d1, d2, total } = await animateDiceRoll3D(automated);
         state.lastDiceTotal = total;
-        addLog(`🎲 ${player.name} رمى النرد وجاب ${d1} + ${d2} = ${total}.`, 'info');
+        const isDoubles = d1 === d2 && !escapedJailViaRoll;
 
-        // 3D Hopping Movement around 36-tile perimeter
+        if (isDoubles) {
+          state.doublesCount += 1;
+          addLog(`🎲✨ ${player.name} جاب رقمين متشابهين (${d1} + ${d2} = ${total})! [${state.doublesCount}/3]`, 'money');
+
+          // 3 Consecutive Doubles -> Go straight to Jail!
+          if (state.doublesCount >= 3) {
+            player.position = JAIL_TILE_ID;
+            player.inJail = true;
+            player.jailTurns = 0;
+            state.doublesCount = 0;
+            state.extraRollPending = false;
+            SoundFX.rent();
+            dom.centerPrompt.textContent = `🚔 ${player.name} جاب المتشابهين 3 مرات ومشى للحبس!`;
+            addLog(`🚔 مخالفة سرعة! ${player.name} جاب رقمين متشابهين 3 مرات متتالية ودخل مباشرة للحبس!`, 'danger');
+            renderBoardHighlights();
+            renderPlayersAndControls();
+            if (!automated) {
+              await showEventModal({
+                icon: '🚔',
+                title: '3 مرات أرقام متشابهة — للحبس!',
+                message: `${player.name}، جبتي رقمين متشابهين 3 مرات متتالية! حسب قواعد مونوبولي، تمشي مباشرة لخانة الحبس.`,
+                extra: 'ينتهي دورك الآن'
+              });
+            }
+            return;
+          }
+        } else {
+          state.doublesCount = 0;
+          addLog(`🎲 ${player.name} رمى النرد وجاب ${d1} + ${d2} = ${total}.`, 'info');
+        }
+
+        // 3D Hopping Movement around 36-tile counter-clockwise perimeter
         const stepDelay = automated ? 90 : 125;
         for (let s = 0; s < total; s++) {
           const nextPos = (player.position + 1) % BOARD_TILES.length;
@@ -4226,6 +4479,12 @@
         if (isAutomated(player) && !player.bankrupt && !state.gameOver) {
           await automatedTryUpgradeAndUnmortgage(player);
         }
+
+        // Grant extra roll if rolled doubles (< 3) and didn't go to jail or bankrupt!
+        if (isDoubles && !player.inJail && !player.bankrupt && !state.gameOver) {
+          state.extraRollPending = true;
+          dom.centerPrompt.textContent = `🎲✨ رقمين متشابهين (${d1} و ${d2})! ${player.name} عندو فرصة يلعب مرة أخرى!`;
+        }
       } catch (err) {
         console.error('Turn error recovered safely:', err);
       } finally {
@@ -4247,7 +4506,7 @@
 
     function maybeTriggerAutomatedTurn() {
       clearTimeout(state.botTimer);
-      if (state.gameOver || state.isAnimating || state.inAuction || state.inDebtModal) return;
+      if (state.gameOver || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer) return;
 
       const current = getCurrentPlayer();
       if (!current) return;
@@ -4260,12 +4519,27 @@
 
       if (!isAutomated(current)) return;
 
-      if (!state.hasRolled) {
-        state.botTimer = setTimeout(() => rollDiceForCurrentPlayer(), 480);
+      if (!state.hasRolled || state.extraRollPending) {
+        state.botTimer = setTimeout(async () => {
+          const active = getCurrentPlayer();
+          if (!active || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
+          if (active.bankrupt) { advanceToNextAlivePlayer(); return; }
+          if (!isAutomated(active)) return;
+          // If playing again after doubles, resolve unbought tile before rolling again
+          if (state.extraRollPending) {
+            const tile = BOARD_TILES[active.position];
+            if (isBuyableTile(tile) && !state.tileOwnership[tile.id] && state.auctionedTileThisTurn !== tile.id) {
+              await automatedTryBuyOrAuction(active, tile);
+            }
+          }
+          if (!active.bankrupt && !state.gameOver && isAutomated(getCurrentPlayer())) {
+            rollDiceForCurrentPlayer();
+          }
+        }, 520);
       } else {
         state.botTimer = setTimeout(async () => {
           const active = getCurrentPlayer();
-          if (!active || state.isAnimating || state.inAuction || state.inDebtModal || state.gameOver) return;
+          if (!active || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
           if (active.bankrupt) {
             advanceToNextAlivePlayer();
             return;
@@ -4273,11 +4547,15 @@
           if (!isAutomated(active)) return;
 
           const tile = BOARD_TILES[active.position];
-          if (isBuyableTile(tile) && !state.tileOwnership[tile.id]) {
+          if (isBuyableTile(tile) && !state.tileOwnership[tile.id] && state.auctionedTileThisTurn !== tile.id) {
             await automatedTryBuyOrAuction(active, tile);
           }
           if (!active.bankrupt && !state.gameOver) {
             await automatedTryUpgradeAndUnmortgage(active);
+          }
+          // Bots can proactively propose strategic deals (with price negotiation!)
+          if (!active.bankrupt && !state.gameOver) {
+            await automatedConsiderMakingTrade(active);
           }
           const stillCurr = getCurrentPlayer();
           if (!state.gameOver && (stillCurr?.bankrupt || isAutomated(stillCurr))) {
@@ -4288,7 +4566,7 @@
     }
 
     async function endCurrentTurn() {
-      if (state.isAnimating || state.inAuction || state.inDebtModal || state.gameOver) return;
+      if (state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver || state.extraRollPending) return;
       const current = getCurrentPlayer();
 
       // If human ended turn on an unowned land without buying -> put it to auction!
@@ -4305,7 +4583,7 @@
     function advanceToNextAlivePlayer() {
       if (state.gameOver) return;
       clearTimeout(state.botTimer);
-      if (state.trade.open) closeTradeModal();
+      if (state.trade.open) closeTradeModal(false);
 
       const alive = state.players.filter(p => !p.bankrupt);
       if (alive.length <= 1) {
@@ -4327,6 +4605,8 @@
 
       state.currentPlayerIndex = nextIdx;
       state.hasRolled = false;
+      state.doublesCount = 0;
+      state.extraRollPending = false;
       state.hasUsedTrainThisTurn = false;
       state.auctionedTileThisTurn = null;
 
@@ -4427,12 +4707,16 @@
       state.expandedPlayerId = 0;
       state.round = 1;
       state.hasRolled = false;
+      state.doublesCount = 0;
+      state.extraRollPending = false;
       state.hasUsedTrainThisTurn = false;
       state.auctionedTileThisTurn = null;
       state.lastDiceTotal = 7;
       state.isAnimating = false;
       state.inAuction = false;
       state.inDebtModal = false;
+      state.inBotOffer = false;
+      state.botLastOfferRound = {};
       state.gameOver = false;
       state.selectedTileId = 0;
       state.tileOwnership = {};
@@ -4539,6 +4823,39 @@
         renderTradeBuilder();
       });
 
+      dom.incomingCounterSlider.addEventListener('input', () => {
+        updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
+      });
+
+      dom.btnSendPriceCounter.addEventListener('click', () => {
+        const offer = state.trade.pendingOffer;
+        if (!offer || !state.inBotOffer) return;
+        SoundFX.click();
+
+        const askedCash = Math.max(0, Number(dom.incomingCounterSlider.value) || 0);
+        const bot = offer.fromPlayer;
+        const maxBotCash = state.trade.incomingBotMaxCash;
+
+        if (askedCash <= maxBotCash && bot.cash >= askedCash) {
+          offer.offerCash = askedCash;
+          addLog(`💬 ${bot.name} وافق على الثمن الجديد (${askedCash} درهم) وتمت الصفقة!`, 'trade');
+          executeTrade(offer);
+        } else if (askedCash <= Math.round(maxBotCash * 1.25) && maxBotCash > offer.offerCash && bot.cash >= maxBotCash) {
+          // Bot meets halfway / offers its maximum fair price!
+          const compromise = Math.min(bot.cash, Math.max(offer.offerCash + 10, Math.floor(((offer.offerCash + maxBotCash) / 2) / 10) * 10));
+          offer.offerCash = compromise;
+          dom.reviewGainItems.textContent = formatTradeBundle(offer.offerCities, offer.offerCash);
+          dom.incomingCounterSlider.min = String(offer.offerCash);
+          dom.incomingCounterSlider.value = String(offer.offerCash);
+          updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
+          dom.incomingBotReply.textContent = `🤖 ${bot.name}: ${askedCash} درهم شوية طالع، نقدر نطلع الثمن لـ ${compromise} درهم — واش موافق؟`;
+          dom.incomingBotReply.classList.remove('hidden');
+        } else {
+          dom.incomingBotReply.textContent = `🤖 ${bot.name}: لا، ${askedCash} درهم غالي بزاف! آخر ثمن عندي هو ${maxBotCash} درهم.`;
+          dom.incomingBotReply.classList.remove('hidden');
+        }
+      });
+
       dom.btnAcceptTrade.addEventListener('click', () => {
         if (state.trade.pendingOffer) executeTrade(state.trade.pendingOffer);
       });
@@ -4548,7 +4865,7 @@
         if (state.trade.pendingOffer) {
           addLog(`❌ ${state.trade.pendingOffer.toPlayer.name} رفض عرض الصفقة من ${state.trade.pendingOffer.fromPlayer.name}.`, 'warn');
         }
-        closeTradeModal();
+        closeTradeModal(false);
       });
 
       dom.btnNewSetup.addEventListener('click', () => {
