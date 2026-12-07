@@ -740,11 +740,11 @@
         </div>
       </section>
 
-      <!-- Secondary Column: MERGED Players Capital & Ordered Belongings + Compact Log (4 cols) -->
-      <aside class="lg:col-span-4 flex flex-col min-h-0 gap-2">
+      <!-- Secondary Column: Full-Height Unified Players Capital & Ordered Belongings Hub (4 cols) -->
+      <aside class="lg:col-span-4 flex flex-col min-h-0">
 
-        <!-- Unified Player Capital & Ordered Belongings Hub -->
-        <div class="flex-1 min-h-[340px] lg:min-h-0 bg-slate-900/85 backdrop-blur-md border border-slate-700/65 rounded-2xl p-3 shadow-xl flex flex-col">
+        <!-- Unified Player Capital & Ordered Belongings Hub (Full Height) -->
+        <div class="flex-1 min-h-[420px] lg:min-h-0 bg-slate-900/85 backdrop-blur-md border border-slate-700/65 rounded-2xl p-3 shadow-xl flex flex-col">
           <div class="flex items-center justify-between mb-2 gap-2 shrink-0">
             <div class="flex items-center gap-1.5 min-w-0">
               <span>💼</span>
@@ -761,28 +761,12 @@
           </div>
 
           <p class="text-[10px] text-slate-400 mb-2 shrink-0">
-            اضغط على أي لاعب لعرض مدنه المرتبة حسب اللون، والبناء أو البيع أو الرهن مباشرة من هنا.
+            اضغط على أي لاعب لعرض مدنه المرتبة مع قيمتها والكراء، والبناء أو البيع أو الرهن مباشرة.
           </p>
 
           <!-- Unified Scrollable Player Portfolio Cards -->
           <div id="playersList" class="flex-1 min-h-0 overflow-y-auto space-y-2 pl-0.5">
             <!-- Rendered dynamically with merged Capital + Ordered Cities + Build/Sell/Mortgage controls -->
-          </div>
-        </div>
-
-        <!-- Compact Turn & Deal Log -->
-        <div class="shrink-0 h-40 lg:h-44 bg-slate-900/85 backdrop-blur-md border border-slate-700/65 rounded-2xl p-2.5 shadow-xl flex flex-col">
-          <div class="flex items-center justify-between mb-1.5 shrink-0">
-            <h2 class="text-xs font-extrabold text-slate-200 flex items-center gap-1.5">
-              <span>📋</span>
-              <span>سجل الأحداث، المزادات والصفقات</span>
-            </h2>
-            <button id="btnClearLog" type="button" class="text-[10px] text-slate-400 hover:text-amber-300 transition font-bold">
-              مسح
-            </button>
-          </div>
-          <div id="gameLog" class="flex-1 min-h-0 overflow-y-auto space-y-1 pl-1 text-[11px]">
-            <!-- Log entries -->
           </div>
         </div>
 
@@ -956,19 +940,41 @@
       </div>
 
       <!-- Step 2: Incoming Trade Review & Price Negotiation View (Human-to-Human & Bot-to-Human) -->
-      <div id="tradeReviewView" class="hidden space-y-3">
-        <div class="bg-slate-950/85 border border-amber-400/35 rounded-2xl p-4 space-y-3 text-center">
-          <div id="tradeReviewBadge" class="text-3xl">🤝</div>
-          <h4 id="tradeReviewTitle" class="text-base sm:text-lg font-black text-white">عرض صفقة</h4>
-          <p id="tradeReviewDesc" class="text-xs sm:text-sm text-slate-300"></p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-right pt-1">
-            <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-3">
-              <div id="reviewGainLabel" class="text-[11px] font-bold text-emerald-300 mb-1">ستحصل على:</div>
-              <div id="reviewGainItems" class="text-xs font-extrabold text-white leading-relaxed"></div>
+      <div id="tradeReviewView" class="hidden space-y-3 overflow-y-auto flex-1 pr-0.5">
+        <div class="bg-slate-950/85 border border-amber-400/35 rounded-2xl p-3.5 space-y-3 text-center">
+          <div class="flex items-center justify-center gap-2">
+            <div id="tradeReviewBadge" class="text-2xl">🤝</div>
+            <h4 id="tradeReviewTitle" class="text-base sm:text-lg font-black text-white">عرض صفقة</h4>
+          </div>
+          <p id="tradeReviewDesc" class="text-xs text-slate-300"></p>
+
+          <!-- Proposed Deal Cards WITH Property Values & Total Comparison -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-right pt-0.5">
+            <div class="bg-emerald-950/40 border border-emerald-500/35 rounded-xl p-2.5 space-y-1.5">
+              <div id="reviewGainLabel" class="text-[11px] font-black text-emerald-300">ستحصل على:</div>
+              <div id="reviewGainItems" class="space-y-1"></div>
             </div>
-            <div class="bg-rose-950/40 border border-rose-500/30 rounded-xl p-3">
-              <div id="reviewGiveLabel" class="text-[11px] font-bold text-rose-300 mb-1">ستعطي مقابل ذلك:</div>
-              <div id="reviewGiveItems" class="text-xs font-extrabold text-white leading-relaxed"></div>
+            <div class="bg-rose-950/40 border border-rose-500/35 rounded-xl p-2.5 space-y-1.5">
+              <div id="reviewGiveLabel" class="text-[11px] font-black text-rose-300">ستعطي مقابل ذلك:</div>
+              <div id="reviewGiveItems" class="space-y-1"></div>
+            </div>
+          </div>
+
+          <!-- Full Ordered Holdings of Both Players (With Values) so Player Can Negotiate Smartly -->
+          <div id="reviewPlayersHoldings" class="text-right bg-slate-900/80 border border-slate-700/75 rounded-xl p-2.5 space-y-2">
+            <div class="text-[11px] font-black text-amber-300 flex items-center gap-1.5">
+              <span>📊</span>
+              <span>ممتلكات الطرفين وقيمتها (للمساعدة في التفاوض):</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 space-y-1">
+                <div id="reviewPartnerHoldingsTitle" class="text-[10.5px] font-extrabold text-sky-300">ممتلكات الشريك:</div>
+                <div id="reviewPartnerHoldingsList" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto"></div>
+              </div>
+              <div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 space-y-1">
+                <div id="reviewMyHoldingsTitle" class="text-[10.5px] font-extrabold text-emerald-300">ممتلكاتك:</div>
+                <div id="reviewMyHoldingsList" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto"></div>
+              </div>
             </div>
           </div>
 
@@ -985,7 +991,7 @@
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-2 gap-2.5 shrink-0">
           <button id="btnAcceptTrade" type="button" class="btn-game py-3 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">✅ قبول الصفقة</button>
           <button id="btnRejectTrade" type="button" class="btn-game py-3 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">❌ رفض الصفقة</button>
         </div>
@@ -1475,7 +1481,6 @@
       activePlayersCount: document.getElementById('activePlayersCount'),
       currentTurnBadge: document.getElementById('currentTurnBadge'),
       actionButtonsArea: document.getElementById('actionButtonsArea'),
-      gameLog: document.getElementById('gameLog'),
       btnRollDice: document.getElementById('btnRollDice'),
       rollDiceIcon: document.getElementById('rollDiceIcon'),
       rollDiceLabel: document.getElementById('rollDiceLabel'),
@@ -1506,7 +1511,6 @@
       btnCamera3D: document.getElementById('btnCamera3D'),
       cameraLabel: document.getElementById('cameraLabel'),
       btnNewSetup: document.getElementById('btnNewSetup'),
-      btnClearLog: document.getElementById('btnClearLog'),
       eventModal: document.getElementById('eventModal'),
       eventIcon: document.getElementById('eventIcon'),
       eventTitle: document.getElementById('eventTitle'),
@@ -1548,6 +1552,10 @@
       reviewGainItems: document.getElementById('reviewGainItems'),
       reviewGiveLabel: document.getElementById('reviewGiveLabel'),
       reviewGiveItems: document.getElementById('reviewGiveItems'),
+      reviewPartnerHoldingsTitle: document.getElementById('reviewPartnerHoldingsTitle'),
+      reviewPartnerHoldingsList: document.getElementById('reviewPartnerHoldingsList'),
+      reviewMyHoldingsTitle: document.getElementById('reviewMyHoldingsTitle'),
+      reviewMyHoldingsList: document.getElementById('reviewMyHoldingsList'),
       incomingNegPanel: document.getElementById('incomingNegPanel'),
       incomingCounterSlider: document.getElementById('incomingCounterSlider'),
       incomingCounterCashLabel: document.getElementById('incomingCounterCashLabel'),
@@ -1740,26 +1748,8 @@
       return getOrderedPlayerProperties(playerId).some(({ info }) => info.level > 0 || !info.mortgaged);
     }
 
-    // --- Logging ---
-    function addLog(text, type = 'info') {
-      const entry = document.createElement('div');
-      const colorMap = {
-        info:   'bg-slate-800/75 border-slate-700/60 text-slate-200',
-        money:  'bg-emerald-950/55 border-emerald-700/40 text-emerald-200',
-        trade:  'bg-indigo-950/60 border-indigo-500/45 text-indigo-200',
-        train:  'bg-sky-950/60 border-sky-500/45 text-sky-200',
-        warn:   'bg-amber-950/55 border-amber-700/40 text-amber-200',
-        danger: 'bg-rose-950/55 border-rose-700/40 text-rose-200'
-      };
-      const timeStr = new Date().toLocaleTimeString('ar-MA', { hour: '2-digit', minute: '2-digit' });
-      entry.className = `border rounded-xl px-2 py-1 flex items-start justify-between gap-2 ${colorMap[type] || colorMap.info}`;
-      entry.innerHTML = `<span class="leading-snug">${text}</span><span class="text-[9px] text-slate-400 shrink-0 mt-0.5">${timeStr}</span>`;
-      dom.gameLog.prepend(entry);
-      // Keep log tidy
-      while (dom.gameLog.children.length > 90) {
-        dom.gameLog.lastChild.remove();
-      }
-    }
+    // History log panel removed per user request — keep harmless no-op
+    function addLog() {}
 
     // --- Modals ---
     function showEventModal({ icon = '🎴', title = 'إشعار', message = '', extra = '' }) {
@@ -2410,7 +2400,8 @@
                 const titleSpan = document.createElement('button');
                 titleSpan.type = 'button';
                 titleSpan.className = 'flex items-center gap-1 font-extrabold text-white hover:text-amber-300 text-right truncate';
-                titleSpan.innerHTML = `<span>${pTile.name}</span><span class="text-[9.5px] font-bold ${pInfo.mortgaged ? 'text-rose-400' : 'text-slate-400'}">(${stageText})</span>`;
+                const propVal = getPropertyCardValue(pTile, pInfo);
+                titleSpan.innerHTML = `<span>${pTile.name}</span><span class="text-[9px] font-black text-amber-300/95 bg-amber-500/10 px-1 rounded">${propVal} د.م</span><span class="text-[9px] font-bold ${pInfo.mortgaged ? 'text-rose-400' : 'text-slate-400'}">(${stageText})</span>`;
                 titleSpan.addEventListener('click', () => {
                   SoundFX.click();
                   state.selectedTileId = pTile.id;
@@ -2953,9 +2944,109 @@
       updateTradeSummary();
     }
 
+    function getPropertyCardValue(tile, info) {
+      if (!tile) return 0;
+      let val = tile.price || 0;
+      if (info) {
+        if (info.mortgaged) return Math.round(val * 0.5);
+        if (tile.type === 'property') {
+          if (info.level >= 1) val += tile.houseCost;
+          if (info.level >= 2) val += tile.houseCost;
+          if (info.level >= 3) val += Math.round(tile.houseCost * 1.3);
+        }
+      }
+      return val;
+    }
+
+    function computeTradeSideTotalValue(cityIds, cashAmount) {
+      let total = cashAmount || 0;
+      cityIds.forEach(id => {
+        total += getPropertyCardValue(BOARD_TILES[id], state.tileOwnership[id]);
+      });
+      return total;
+    }
+
+    function renderRichTradeBundle(container, cityIds, cashAmount) {
+      container.innerHTML = '';
+      if (cityIds.length === 0 && (!cashAmount || cashAmount <= 0)) {
+        container.innerHTML = '<div class="text-xs text-slate-400 font-bold">لا شيء</div>';
+        return;
+      }
+
+      cityIds.forEach(id => {
+        const tile = BOARD_TILES[id];
+        const info = state.tileOwnership[id];
+        if (!tile) return;
+        const val = getPropertyCardValue(tile, info);
+        const rent = info ? computeTileRent(tile, info) : (tile.rent || 0);
+        const grpLabel = tile.type === 'property'
+          ? COLOR_GROUPS[tile.groupId]?.name
+          : tile.type === 'station' ? 'محطة قطار' : 'مرفق عام';
+        const statusTag = info?.mortgaged ? ' • 🏦 مرهون' : info?.level === 3 ? ' • 🏨 فندق' : info?.level > 0 ? ` • 🏠×${info.level}` : '';
+
+        const chip = document.createElement('div');
+        chip.className = 'flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2 py-1.5 text-[11px]';
+        chip.innerHTML = `
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-3 h-6 rounded-sm shrink-0 border border-white/30" style="background:${tile.color}"></span>
+            <div class="min-w-0">
+              <div class="font-black text-white truncate">${tile.name}${statusTag}</div>
+              <div class="text-[9.5px] text-slate-400 truncate">${grpLabel} • كراء ${rent} د.م</div>
+            </div>
+          </div>
+          <span class="shrink-0 px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-[10.5px]">${val} د.م</span>
+        `;
+        container.appendChild(chip);
+      });
+
+      if (cashAmount > 0) {
+        const cashRow = document.createElement('div');
+        cashRow.className = 'flex items-center justify-between gap-2 bg-emerald-950/60 border border-emerald-500/35 rounded-lg px-2 py-1 text-[11px]';
+        cashRow.innerHTML = `
+          <span class="font-bold text-emerald-200">💵 مبلغ نقدي</span>
+          <span class="font-black text-emerald-300">${formatMAD(cashAmount)}</span>
+        `;
+        container.appendChild(cashRow);
+      }
+
+      const totalVal = computeTradeSideTotalValue(cityIds, cashAmount);
+      const totalBar = document.createElement('div');
+      totalBar.className = 'flex items-center justify-between pt-1 mt-1 border-t border-slate-700/60 text-[11px]';
+      totalBar.innerHTML = `
+        <span class="font-bold text-slate-300">القيمة الإجمالية:</span>
+        <span class="font-black text-amber-300">${formatMAD(totalVal)}</span>
+      `;
+      container.appendChild(totalBar);
+    }
+
+    function renderPlayerHoldingsChips(container, player, highlightIds) {
+      container.innerHTML = '';
+      const props = getOrderedPlayerProperties(player.id);
+      if (props.length === 0) {
+        container.innerHTML = '<span class="text-[10px] text-slate-500">لا يملك أي عقار حالياً</span>';
+        return;
+      }
+      props.forEach(({ tile, info }) => {
+        const val = getPropertyCardValue(tile, info);
+        const inDeal = highlightIds.has(tile.id);
+        const chip = document.createElement('span');
+        chip.className = `inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
+          inDeal
+            ? 'bg-amber-500/25 border-amber-400 text-white ring-1 ring-amber-300/70'
+            : 'bg-slate-900 border-slate-700/80 text-slate-300'
+        }`;
+        chip.innerHTML = `
+          <span class="w-2 h-2 rounded-sm shrink-0" style="background:${tile.color}"></span>
+          <span>${tile.name}</span>
+          <span class="text-amber-300 font-black">(${val})</span>
+        `;
+        container.appendChild(chip);
+      });
+    }
+
     function renderTradeCityButtons(container, playerId, selectedSet, accent) {
       container.innerHTML = '';
-      // Strictly ordered properties!
+      // Strictly ordered properties with full value & group visibility!
       const props = getOrderedPlayerProperties(playerId);
       if (props.length === 0) {
         container.innerHTML = '<span class="text-[11px] text-slate-500">ما عندوش ممتلكات للتبادل</span>';
@@ -2964,10 +3055,16 @@
 
       props.forEach(({ tile, info }) => {
         const isSelected = selectedSet.has(tile.id);
+        const val = getPropertyCardValue(tile, info);
+        const rent = computeTileRent(tile, info);
+        const progTag = tile.type === 'property'
+          ? `${getGroupProgress(playerId, tile.groupId).owned}/${getGroupProgress(playerId, tile.groupId).total}`
+          : tile.type === 'station' ? `${countOwnedStations(playerId, false)}/4` : `${countOwnedUtilities(playerId, false)}/2`;
+        const iconTag = info.mortgaged ? ' 🏦' : info.level === 3 ? ' 🏨' : info.level > 0 ? ` 🏠×${info.level}` : '';
+
         const btn = document.createElement('button');
         btn.type = 'button';
-        const iconTag = info.mortgaged ? ' 🏦' : info.level === 3 ? ' 🏨' : info.level > 0 ? ' 🏠' : '';
-        btn.className = `btn-game px-2 py-1 rounded-xl border text-[10.5px] font-bold flex items-center gap-1 ${
+        btn.className = `btn-game px-2 py-1 rounded-xl border text-[10.5px] font-bold flex items-center gap-1.5 ${
           isSelected
             ? (accent === 'emerald'
                 ? 'bg-emerald-500/25 border-emerald-400 text-white shadow'
@@ -2975,9 +3072,10 @@
             : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:border-slate-500'
         }`;
         btn.innerHTML = `
-          <span class="w-2.5 h-2.5 rounded-sm shrink-0 border border-white/40" style="background:${tile.color}"></span>
+          <span class="w-2.5 h-4 rounded-sm shrink-0 border border-white/40" style="background:${tile.color}"></span>
           <span>${tile.name}${iconTag}</span>
-          <span class="text-[9.5px] text-slate-400">(${tile.price})</span>
+          <span class="text-[9.5px] font-black text-amber-300 bg-amber-500/15 px-1 rounded">${val} د.م</span>
+          <span class="text-[9px] text-slate-400">${progTag} • كراء ${rent}</span>
         `;
         btn.addEventListener('click', () => {
           SoundFX.click();
@@ -2993,7 +3091,12 @@
     function formatTradeBundle(cityIds, cashAmount) {
       const parts = [];
       if (cityIds.length > 0) {
-        const names = cityIds.map(id => BOARD_TILES[id]?.name).filter(Boolean);
+        const names = cityIds.map(id => {
+          const t = BOARD_TILES[id];
+          if (!t) return null;
+          const v = getPropertyCardValue(t, state.tileOwnership[id]);
+          return `${t.name} (${v} د.م)`;
+        }).filter(Boolean);
         parts.push(`عقارات: ${names.join('، ')}`);
       }
       if (cashAmount > 0) parts.push(`${formatMAD(cashAmount)}`);
@@ -3015,14 +3118,17 @@
       const reqArr = Array.from(state.trade.requestCities);
       dom.btnSubmitTrade.disabled = !(offerArr.length > 0 || reqArr.length > 0 || state.trade.offerCash > 0 || state.trade.requestCash > 0);
 
+      const offerTotal = computeTradeSideTotalValue(offerArr, state.trade.offerCash);
+      const reqTotal = computeTradeSideTotalValue(reqArr, state.trade.requestCash);
+
       dom.tradeSummaryBox.innerHTML = `
         <div class="flex items-center justify-between gap-2 text-emerald-300">
-          <span class="font-bold">📤 ${current.name} يعطي:</span>
-          <span class="font-extrabold text-white">${formatTradeBundle(offerArr, state.trade.offerCash)}</span>
+          <span class="font-bold">📤 ${current.name} يعطي (${formatMAD(offerTotal)}):</span>
+          <span class="font-extrabold text-white truncate">${formatTradeBundle(offerArr, state.trade.offerCash)}</span>
         </div>
         <div class="flex items-center justify-between gap-2 text-amber-300">
-          <span class="font-bold">📥 ${target.name} يعطي:</span>
-          <span class="font-extrabold text-white">${formatTradeBundle(reqArr, state.trade.requestCash)}</span>
+          <span class="font-bold">📥 ${target.name} يعطي (${formatMAD(reqTotal)}):</span>
+          <span class="font-extrabold text-white truncate">${formatTradeBundle(reqArr, state.trade.requestCash)}</span>
         </div>
       `;
     }
@@ -3431,13 +3537,19 @@
         const maxPossible = Math.max(offer.offerCash + 100, Math.floor(Math.max(0, bot.cash - 80) / 10) * 10);
 
         const refreshIncomingUI = () => {
+          const highlightSet = new Set([...offer.offerCities, ...offer.requestCities]);
           dom.tradeReviewBadge.textContent = bot.token;
           dom.tradeReviewTitle.textContent = `🤖 عرض صفقة من ${bot.name} إلى ${human.name}`;
-          dom.tradeReviewDesc.textContent = `${bot.name} بغى يشري/يبادل معاك! تقدر تقبل، ترفض، ولا تتفاوض معاه غير على الثمن.`;
+          dom.tradeReviewDesc.textContent = `${bot.name} (رصيده: ${bot.cash} د.م) بغى يتبادل معاك! شوف قيمة كل مدينة وممتلكات الطرفين وتفاوض على الثمن.`;
           dom.reviewGainLabel.textContent = `✅ ${human.name} غادي ياخد:`;
-          dom.reviewGainItems.textContent = formatTradeBundle(offer.offerCities, offer.offerCash);
+          renderRichTradeBundle(dom.reviewGainItems, offer.offerCities, offer.offerCash);
           dom.reviewGiveLabel.textContent = `📤 ${human.name} غادي يعطي:`;
-          dom.reviewGiveItems.textContent = formatTradeBundle(offer.requestCities, offer.requestCash);
+          renderRichTradeBundle(dom.reviewGiveItems, offer.requestCities, offer.requestCash);
+
+          dom.reviewPartnerHoldingsTitle.textContent = `${bot.token} ممتلكات ${bot.name} (السيولة: ${bot.cash} د.م):`;
+          renderPlayerHoldingsChips(dom.reviewPartnerHoldingsList, bot, highlightSet);
+          dom.reviewMyHoldingsTitle.textContent = `${human.token} ممتلكات ${human.name} (السيولة: ${human.cash} د.م):`;
+          renderPlayerHoldingsChips(dom.reviewMyHoldingsList, human, highlightSet);
 
           dom.incomingCounterSlider.min = String(offer.offerCash);
           dom.incomingCounterSlider.max = String(Math.max(offer.offerCash, maxPossible));
@@ -3566,14 +3678,20 @@
 
       // Active Human target -> Review View (Human-to-Human)
       state.trade.pendingOffer = offer;
+      const highlightSet = new Set([...offer.offerCities, ...offer.requestCities]);
       dom.tradeReviewBadge.textContent = '🤝';
       dom.incomingNegPanel.classList.add('hidden');
       dom.tradeReviewTitle.textContent = `عرض صفقة موجه لـ ${toPlayer.token} ${toPlayer.name}`;
-      dom.tradeReviewDesc.textContent = `${fromPlayer.name} كيقترح عليك هاد الصفقة. واش موافق؟`;
+      dom.tradeReviewDesc.textContent = `${fromPlayer.name} كيقترح عليك هاد الصفقة. شوف قيمة المدن وممتلكات كل لاعب قبل القرار.`;
       dom.reviewGainLabel.textContent = `✅ ${toPlayer.name} غادي ياخد:`;
-      dom.reviewGainItems.textContent = formatTradeBundle(offer.offerCities, offer.offerCash);
+      renderRichTradeBundle(dom.reviewGainItems, offer.offerCities, offer.offerCash);
       dom.reviewGiveLabel.textContent = `📤 ${toPlayer.name} غادي يعطي:`;
-      dom.reviewGiveItems.textContent = formatTradeBundle(offer.requestCities, offer.requestCash);
+      renderRichTradeBundle(dom.reviewGiveItems, offer.requestCities, offer.requestCash);
+
+      dom.reviewPartnerHoldingsTitle.textContent = `${fromPlayer.token} ممتلكات ${fromPlayer.name} (السيولة: ${fromPlayer.cash} د.م):`;
+      renderPlayerHoldingsChips(dom.reviewPartnerHoldingsList, fromPlayer, highlightSet);
+      dom.reviewMyHoldingsTitle.textContent = `${toPlayer.token} ممتلكات ${toPlayer.name} (السيولة: ${toPlayer.cash} د.م):`;
+      renderPlayerHoldingsChips(dom.reviewMyHoldingsList, toPlayer, highlightSet);
 
       dom.tradeBuilderView.classList.add('hidden');
       dom.tradeReviewView.classList.remove('hidden');
@@ -4723,7 +4841,6 @@
 
       setDiceCubeFace(dom.dieCube1, 6);
       setDiceCubeFace(dom.dieCube2, 5);
-      dom.gameLog.innerHTML = '';
       dom.setupModal.classList.add('hidden');
 
       const first = getCurrentPlayer();
@@ -4844,7 +4961,7 @@
           // Bot meets halfway / offers its maximum fair price!
           const compromise = Math.min(bot.cash, Math.max(offer.offerCash + 10, Math.floor(((offer.offerCash + maxBotCash) / 2) / 10) * 10));
           offer.offerCash = compromise;
-          dom.reviewGainItems.textContent = formatTradeBundle(offer.offerCities, offer.offerCash);
+          renderRichTradeBundle(dom.reviewGainItems, offer.offerCities, offer.offerCash);
           dom.incomingCounterSlider.min = String(offer.offerCash);
           dom.incomingCounterSlider.value = String(offer.offerCash);
           updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
@@ -4884,12 +5001,6 @@
         const isOn = SoundFX.toggle();
         dom.soundIcon.textContent = isOn ? '🔊' : '🔇';
         dom.soundLabel.textContent = isOn ? 'الصوت' : 'صامت';
-      });
-
-      dom.btnClearLog.addEventListener('click', () => {
-        SoundFX.click();
-        dom.gameLog.innerHTML = '';
-        addLog('📋 تم مسح السجل.', 'info');
       });
     }
 
