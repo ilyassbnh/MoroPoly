@@ -821,135 +821,102 @@
   </div>
 
   <!-- =======================================================================
-       MODAL 2: SMART NEGOTIATION TRADE MODAL (With Volume Price Sliders + Offline AI Counter-Offers)
+       MODAL 2: CLEAN FOCUSED TRADE & NEGOTIATION MODAL
        ======================================================================= -->
   <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="modal-anim bg-slate-900 border border-indigo-400/45 rounded-3xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[94vh] flex flex-col">
+    <div class="modal-anim bg-slate-900 border border-indigo-400/45 rounded-3xl max-w-xl w-full p-4 shadow-2xl space-y-3 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between gap-2">
-        <div>
-          <h3 class="text-base sm:text-xl font-black text-indigo-300 flex items-center gap-2">
-            <span>🤝</span>
-            <span>طاولة المفاوضات والصفقات الذكية</span>
-          </h3>
-          <p class="text-[11px] text-slate-400">
-            حرك شريط الثمن (بحال الفوليم 🔊) واختار الأراضي — الذكاء الاصطناعي كيفكر مزيان وكيناقشك فالثمن والأراضي!
-          </p>
-        </div>
+        <h3 class="text-base sm:text-lg font-black text-indigo-300 flex items-center gap-2">
+          <span>🤝</span>
+          <span>صفقة وتفاوض</span>
+        </h3>
         <button id="btnCloseTrade" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <!-- Step 1: Trade Builder -->
+      <!-- Step 1: Minimal Trade Builder -->
       <div id="tradeBuilderView" class="space-y-3 overflow-y-auto flex-1 pr-0.5">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 mb-1.5">ختار الشريك:</label>
-          <div id="tradeTargetList" class="flex flex-wrap gap-1.5"></div>
-        </div>
+        <div id="tradeTargetList" class="flex flex-wrap gap-1.5"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <!-- Offer Side -->
-          <div class="bg-slate-950/80 border border-emerald-500/35 rounded-2xl p-3 space-y-2.5">
+          <div class="bg-slate-950/80 border border-emerald-500/35 rounded-2xl p-2.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span id="tradeOfferHeader" class="text-xs font-black text-emerald-300">أنت تعطي:</span>
-              <span id="tradeOfferMaxCash" class="text-[11px] font-bold text-slate-400">الرصيد: 0</span>
+              <span id="tradeOfferHeader" class="text-xs font-black text-emerald-300">أنت تعطي</span>
+              <span id="tradeOfferMaxCash" class="text-[11px] font-bold text-slate-400">0 د.م</span>
             </div>
 
-            <!-- Volume-Style Cash Slider (Offer) -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-slate-300 flex items-center gap-1">🔊 مبلغ معروض:</span>
-                <span id="tradeOfferCashLabel" class="text-sm font-black text-emerald-300">0 درهم</span>
-              </div>
-              <div class="volume-slider-wrap">
-                <input id="tradeOfferCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider" style="--slider-color:#10b981; --slider-glow:rgba(16,185,129,0.55); --pct:0%;" />
-                <div id="offerVolBars" class="volume-bars shrink-0"></div>
-              </div>
-              <div class="flex items-center justify-between gap-1">
-                <button type="button" data-side="offer" data-delta="-50" class="trade-cash-btn flex-1 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 border border-slate-700">-50</button>
-                <button type="button" data-side="offer" data-delta="50" class="trade-cash-btn flex-1 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-emerald-300 border border-slate-700">+50</button>
-                <button type="button" data-side="offer" data-delta="150" class="trade-cash-btn flex-1 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-emerald-300 border border-slate-700">+150</button>
-                <button type="button" data-side="offer" data-delta="reset" class="trade-cash-btn px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-400 border border-slate-700">0</button>
-              </div>
-            </div>
+            <div id="tradeOfferCities" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto"></div>
 
-            <div class="space-y-1">
-              <label class="text-[11px] text-slate-400 font-bold block">🏙️ ممتلكاتك (مرتبة):</label>
-              <div id="tradeOfferCities" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+            <!-- Minimal Volume Price Slider (Offer) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-400">🔊 مبلغ مضاف</span>
+                <span id="tradeOfferCashLabel" class="font-black text-emerald-300">0 د.م</span>
+              </div>
+              <input id="tradeOfferCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider" style="--slider-color:#10b981; --slider-glow:rgba(16,185,129,0.55); --pct:0%;" />
             </div>
           </div>
 
           <!-- Request Side -->
-          <div class="bg-slate-950/80 border border-amber-500/35 rounded-2xl p-3 space-y-2.5">
+          <div class="bg-slate-950/80 border border-amber-500/35 rounded-2xl p-2.5 space-y-2.5">
             <div class="flex items-center justify-between">
-              <span id="tradeRequestHeader" class="text-xs font-black text-amber-300">أنت تطلب:</span>
-              <span id="tradeRequestMaxCash" class="text-[11px] font-bold text-slate-400">الرصيد: 0</span>
+              <span id="tradeRequestHeader" class="text-xs font-black text-amber-300">الشريك يعطي</span>
+              <span id="tradeRequestMaxCash" class="text-[11px] font-bold text-slate-400">0 د.م</span>
             </div>
 
-            <!-- Volume-Style Cash Slider (Request) -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-slate-300 flex items-center gap-1">🔊 مبلغ مطلوب:</span>
-                <span id="tradeRequestCashLabel" class="text-sm font-black text-amber-300">0 درهم</span>
-              </div>
-              <div class="volume-slider-wrap">
-                <input id="tradeRequestCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider" style="--slider-color:#f59e0b; --slider-glow:rgba(245,158,11,0.55); --pct:0%;" />
-                <div id="requestVolBars" class="volume-bars shrink-0"></div>
-              </div>
-              <div class="flex items-center justify-between gap-1">
-                <button type="button" data-side="request" data-delta="-50" class="trade-cash-btn flex-1 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 border border-slate-700">-50</button>
-                <button type="button" data-side="request" data-delta="50" class="trade-cash-btn flex-1 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 border border-slate-700">+50</button>
-                <button type="button" data-side="request" data-delta="150" class="trade-cash-btn flex-1 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 border border-slate-700">+150</button>
-                <button type="button" data-side="request" data-delta="reset" class="trade-cash-btn px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-400 border border-slate-700">0</button>
-              </div>
-            </div>
+            <div id="tradeRequestCities" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto"></div>
 
-            <div class="space-y-1">
-              <label class="text-[11px] text-slate-400 font-bold block">🏙️ ممتلكاته (مرتبة):</label>
-              <div id="tradeRequestCities" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
+            <!-- Minimal Volume Price Slider (Request) -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-slate-400">🔊 مبلغ مضاف</span>
+                <span id="tradeRequestCashLabel" class="font-black text-amber-300">0 د.م</span>
+              </div>
+              <input id="tradeRequestCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider" style="--slider-color:#f59e0b; --slider-glow:rgba(245,158,11,0.55); --pct:0%;" />
             </div>
           </div>
         </div>
 
-        <!-- Offline AI Live Negotiation Feedback & Counter-Offer Box -->
-        <div id="aiNegotiationBox" class="hidden rounded-2xl p-3 border text-xs space-y-2">
-          <div class="flex items-start gap-2.5">
-            <span id="aiNegAvatar" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg border border-white/60 shrink-0">🤖</span>
-            <div class="flex-1 space-y-1">
-              <div id="aiNegTitle" class="font-black text-amber-300">رد الذكاء الاصطناعي:</div>
-              <p id="aiNegMessage" class="text-slate-200 leading-relaxed"></p>
+        <!-- Clean Selected-Only Deal Preview (Only Traded Cards + Price) -->
+        <div id="tradeSummaryBox" class="hidden bg-slate-950/90 border border-slate-700/80 rounded-2xl p-2.5"></div>
+
+        <!-- Compact Offline AI Negotiation Box -->
+        <div id="aiNegotiationBox" class="hidden rounded-2xl p-2.5 border text-xs space-y-2">
+          <div class="flex items-center gap-2">
+            <span id="aiNegAvatar" class="w-8 h-8 rounded-xl flex items-center justify-center text-base border border-white/60 shrink-0">🤖</span>
+            <div class="flex-1 min-w-0">
+              <div id="aiNegTitle" class="font-black text-amber-300 text-[11px]">رد الذكاء الاصطناعي</div>
+              <p id="aiNegMessage" class="text-slate-200 leading-snug"></p>
             </div>
           </div>
-          <div id="aiCounterActions" class="hidden flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-700/60">
-            <button id="btnAcceptAICounter" type="button" class="btn-game px-3.5 py-1.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-xs">
-              ✅ موافق على العرض المضاد
+          <div id="aiCounterActions" class="hidden flex items-center justify-end gap-2">
+            <button id="btnAcceptAICounter" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-xs">
+              ✅ قبول العرض
             </button>
             <button id="btnApplyAICounter" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 font-bold text-xs">
-              ✏️ عدّل على عرضه
+              ✏️ تعديل
             </button>
           </div>
         </div>
 
-        <!-- Live Summary -->
-        <div id="tradeSummaryBox" class="bg-slate-950/90 border border-slate-700/80 rounded-2xl p-2.5 text-xs space-y-1"></div>
-
         <div class="flex items-center justify-end gap-2">
-          <button id="btnCancelTrade" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">إلغاء</button>
-          <button id="btnSubmitTrade" type="button" class="btn-game flex-1 py-2.5 rounded-xl bg-gradient-to-l from-indigo-500 to-emerald-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
-            🤝 تقديم عرض الصفقة
+          <button id="btnCancelTrade" type="button" class="btn-game px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">إلغاء</button>
+          <button id="btnSubmitTrade" type="button" class="btn-game flex-1 py-2 rounded-xl bg-gradient-to-l from-indigo-500 to-emerald-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+            🤝 إرسال العرض
           </button>
         </div>
       </div>
 
-      <!-- Step 2: Incoming Trade Review & Price Negotiation View (Human-to-Human & Bot-to-Human) -->
+      <!-- Step 2: Clean Incoming Trade Review (Only Traded Cards + Price + Negotiate) -->
       <div id="tradeReviewView" class="hidden space-y-3 overflow-y-auto flex-1 pr-0.5">
-        <div class="bg-slate-950/85 border border-amber-400/35 rounded-2xl p-3.5 space-y-3 text-center">
+        <div class="bg-slate-950/85 border border-amber-400/35 rounded-2xl p-3 space-y-3 text-center">
           <div class="flex items-center justify-center gap-2">
             <div id="tradeReviewBadge" class="text-2xl">🤝</div>
-            <h4 id="tradeReviewTitle" class="text-base sm:text-lg font-black text-white">عرض صفقة</h4>
+            <h4 id="tradeReviewTitle" class="text-sm sm:text-base font-black text-white">عرض صفقة</h4>
           </div>
-          <p id="tradeReviewDesc" class="text-xs text-slate-300"></p>
 
-          <!-- Proposed Deal Cards WITH Property Values & Total Comparison -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-right pt-0.5">
+          <!-- ONLY the Cards Being Traded + Added Price -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-right">
             <div class="bg-emerald-950/40 border border-emerald-500/35 rounded-xl p-2.5 space-y-1.5">
               <div id="reviewGainLabel" class="text-[11px] font-black text-emerald-300">ستحصل على:</div>
               <div id="reviewGainItems" class="space-y-1"></div>
@@ -960,40 +927,22 @@
             </div>
           </div>
 
-          <!-- Full Ordered Holdings of Both Players (With Values) so Player Can Negotiate Smartly -->
-          <div id="reviewPlayersHoldings" class="text-right bg-slate-900/80 border border-slate-700/75 rounded-xl p-2.5 space-y-2">
-            <div class="text-[11px] font-black text-amber-300 flex items-center gap-1.5">
-              <span>📊</span>
-              <span>ممتلكات الطرفين وقيمتها (للمساعدة في التفاوض):</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 space-y-1">
-                <div id="reviewPartnerHoldingsTitle" class="text-[10.5px] font-extrabold text-sky-300">ممتلكات الشريك:</div>
-                <div id="reviewPartnerHoldingsList" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto"></div>
-              </div>
-              <div class="bg-slate-950/75 border border-slate-800 rounded-lg p-2 space-y-1">
-                <div id="reviewMyHoldingsTitle" class="text-[10.5px] font-extrabold text-emerald-300">ممتلكاتك:</div>
-                <div id="reviewMyHoldingsList" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Inline Price Negotiation Bar (Shown when a Bot makes an offer to a Human) -->
-          <div id="incomingNegPanel" class="hidden text-right bg-slate-900/90 border border-indigo-400/45 rounded-xl p-3 space-y-2">
+          <!-- Clean Price Negotiation Slider (When Bot Offers) -->
+          <div id="incomingNegPanel" class="hidden text-right bg-slate-900/90 border border-indigo-400/45 rounded-xl p-2.5 space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-extrabold text-indigo-300">🔊 تفاوض على الثمن مع الروبوت:</span>
-              <span id="incomingCounterCashLabel" class="text-sm font-black text-amber-300">0 درهم</span>
+              <span class="font-extrabold text-indigo-300">🔊 تفاوض على الثمن:</span>
+              <span id="incomingCounterCashLabel" class="text-sm font-black text-amber-300">0 د.م</span>
             </div>
             <input id="incomingCounterSlider" type="range" min="0" max="1000" step="10" value="0" class="volume-slider" style="--slider-color:#6366f1; --slider-glow:rgba(99,102,241,0.55); --pct:0%;" />
             <div id="incomingBotReply" class="hidden text-[11px] font-bold text-amber-200 bg-amber-950/45 border border-amber-400/35 rounded-lg px-2.5 py-1.5"></div>
-            <button id="btnSendPriceCounter" type="button" class="btn-game w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs">
-              💬 اقترح هذا الثمن على الروبوت
+            <button id="btnSendPriceCounter" type="button" class="btn-game w-full py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs">
+              💬 اقترح هذا الثمن
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2.5 shrink-0">
-          <button id="btnAcceptTrade" type="button" class="btn-game py-3 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">✅ قبول الصفقة</button>
-          <button id="btnRejectTrade" type="button" class="btn-game py-3 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">❌ رفض الصفقة</button>
+        <div class="grid grid-cols-2 gap-2 shrink-0">
+          <button id="btnAcceptTrade" type="button" class="btn-game py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">✅ قبول</button>
+          <button id="btnRejectTrade" type="button" class="btn-game py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">❌ رفض</button>
         </div>
       </div>
     </div>
@@ -1529,13 +1478,11 @@
       tradeOfferMaxCash: document.getElementById('tradeOfferMaxCash'),
       tradeOfferCashSlider: document.getElementById('tradeOfferCashSlider'),
       tradeOfferCashLabel: document.getElementById('tradeOfferCashLabel'),
-      offerVolBars: document.getElementById('offerVolBars'),
       tradeOfferCities: document.getElementById('tradeOfferCities'),
       tradeRequestHeader: document.getElementById('tradeRequestHeader'),
       tradeRequestMaxCash: document.getElementById('tradeRequestMaxCash'),
       tradeRequestCashSlider: document.getElementById('tradeRequestCashSlider'),
       tradeRequestCashLabel: document.getElementById('tradeRequestCashLabel'),
-      requestVolBars: document.getElementById('requestVolBars'),
       tradeRequestCities: document.getElementById('tradeRequestCities'),
       tradeSummaryBox: document.getElementById('tradeSummaryBox'),
       aiNegotiationBox: document.getElementById('aiNegotiationBox'),
@@ -1547,15 +1494,10 @@
       btnApplyAICounter: document.getElementById('btnApplyAICounter'),
       tradeReviewBadge: document.getElementById('tradeReviewBadge'),
       tradeReviewTitle: document.getElementById('tradeReviewTitle'),
-      tradeReviewDesc: document.getElementById('tradeReviewDesc'),
       reviewGainLabel: document.getElementById('reviewGainLabel'),
       reviewGainItems: document.getElementById('reviewGainItems'),
       reviewGiveLabel: document.getElementById('reviewGiveLabel'),
       reviewGiveItems: document.getElementById('reviewGiveItems'),
-      reviewPartnerHoldingsTitle: document.getElementById('reviewPartnerHoldingsTitle'),
-      reviewPartnerHoldingsList: document.getElementById('reviewPartnerHoldingsList'),
-      reviewMyHoldingsTitle: document.getElementById('reviewMyHoldingsTitle'),
-      reviewMyHoldingsList: document.getElementById('reviewMyHoldingsList'),
       incomingNegPanel: document.getElementById('incomingNegPanel'),
       incomingCounterSlider: document.getElementById('incomingCounterSlider'),
       incomingCounterCashLabel: document.getElementById('incomingCounterCashLabel'),
@@ -2911,7 +2853,6 @@
         btn.innerHTML = `
           <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs border border-white/80" style="background:${p.color}">${p.token}</span>
           <span>${p.name}</span>
-          <span class="text-[10px] text-slate-400">(${cnt} • ${p.cash} د.م)</span>
         `;
         btn.addEventListener('click', () => {
           SoundFX.click();
@@ -2978,23 +2919,16 @@
         const info = state.tileOwnership[id];
         if (!tile) return;
         const val = getPropertyCardValue(tile, info);
-        const rent = info ? computeTileRent(tile, info) : (tile.rent || 0);
-        const grpLabel = tile.type === 'property'
-          ? COLOR_GROUPS[tile.groupId]?.name
-          : tile.type === 'station' ? 'محطة قطار' : 'مرفق عام';
-        const statusTag = info?.mortgaged ? ' • 🏦 مرهون' : info?.level === 3 ? ' • 🏨 فندق' : info?.level > 0 ? ` • 🏠×${info.level}` : '';
+        const statusTag = info?.mortgaged ? ' 🏦' : info?.level === 3 ? ' 🏨' : info?.level > 0 ? ` 🏠×${info.level}` : '';
 
         const chip = document.createElement('div');
-        chip.className = 'flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2 py-1.5 text-[11px]';
+        chip.className = 'flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700/80 rounded-lg px-2 py-1 text-[11px]';
         chip.innerHTML = `
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span class="w-3 h-6 rounded-sm shrink-0 border border-white/30" style="background:${tile.color}"></span>
-            <div class="min-w-0">
-              <div class="font-black text-white truncate">${tile.name}${statusTag}</div>
-              <div class="text-[9.5px] text-slate-400 truncate">${grpLabel} • كراء ${rent} د.م</div>
-            </div>
-          </div>
-          <span class="shrink-0 px-1.5 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-black text-[10.5px]">${val} د.م</span>
+          <span class="flex items-center gap-1.5 min-w-0 font-black text-white truncate">
+            <span class="w-2.5 h-4 rounded-sm shrink-0 border border-white/30" style="background:${tile.color}"></span>
+            <span class="truncate">${tile.name}${statusTag}</span>
+          </span>
+          <span class="shrink-0 text-amber-300 font-black text-[10.5px]">${val} د.م</span>
         `;
         container.appendChild(chip);
       });
@@ -3003,68 +2937,29 @@
         const cashRow = document.createElement('div');
         cashRow.className = 'flex items-center justify-between gap-2 bg-emerald-950/60 border border-emerald-500/35 rounded-lg px-2 py-1 text-[11px]';
         cashRow.innerHTML = `
-          <span class="font-bold text-emerald-200">💵 مبلغ نقدي</span>
-          <span class="font-black text-emerald-300">${formatMAD(cashAmount)}</span>
+          <span class="font-bold text-emerald-200">💵 مبلغ مضاف</span>
+          <span class="font-black text-emerald-300">+${cashAmount.toLocaleString('en-US')} د.م</span>
         `;
         container.appendChild(cashRow);
       }
-
-      const totalVal = computeTradeSideTotalValue(cityIds, cashAmount);
-      const totalBar = document.createElement('div');
-      totalBar.className = 'flex items-center justify-between pt-1 mt-1 border-t border-slate-700/60 text-[11px]';
-      totalBar.innerHTML = `
-        <span class="font-bold text-slate-300">القيمة الإجمالية:</span>
-        <span class="font-black text-amber-300">${formatMAD(totalVal)}</span>
-      `;
-      container.appendChild(totalBar);
-    }
-
-    function renderPlayerHoldingsChips(container, player, highlightIds) {
-      container.innerHTML = '';
-      const props = getOrderedPlayerProperties(player.id);
-      if (props.length === 0) {
-        container.innerHTML = '<span class="text-[10px] text-slate-500">لا يملك أي عقار حالياً</span>';
-        return;
-      }
-      props.forEach(({ tile, info }) => {
-        const val = getPropertyCardValue(tile, info);
-        const inDeal = highlightIds.has(tile.id);
-        const chip = document.createElement('span');
-        chip.className = `inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold border ${
-          inDeal
-            ? 'bg-amber-500/25 border-amber-400 text-white ring-1 ring-amber-300/70'
-            : 'bg-slate-900 border-slate-700/80 text-slate-300'
-        }`;
-        chip.innerHTML = `
-          <span class="w-2 h-2 rounded-sm shrink-0" style="background:${tile.color}"></span>
-          <span>${tile.name}</span>
-          <span class="text-amber-300 font-black">(${val})</span>
-        `;
-        container.appendChild(chip);
-      });
     }
 
     function renderTradeCityButtons(container, playerId, selectedSet, accent) {
       container.innerHTML = '';
-      // Strictly ordered properties with full value & group visibility!
       const props = getOrderedPlayerProperties(playerId);
       if (props.length === 0) {
-        container.innerHTML = '<span class="text-[11px] text-slate-500">ما عندوش ممتلكات للتبادل</span>';
+        container.innerHTML = '<span class="text-[11px] text-slate-500">لا توجد بطاقات</span>';
         return;
       }
 
       props.forEach(({ tile, info }) => {
         const isSelected = selectedSet.has(tile.id);
         const val = getPropertyCardValue(tile, info);
-        const rent = computeTileRent(tile, info);
-        const progTag = tile.type === 'property'
-          ? `${getGroupProgress(playerId, tile.groupId).owned}/${getGroupProgress(playerId, tile.groupId).total}`
-          : tile.type === 'station' ? `${countOwnedStations(playerId, false)}/4` : `${countOwnedUtilities(playerId, false)}/2`;
         const iconTag = info.mortgaged ? ' 🏦' : info.level === 3 ? ' 🏨' : info.level > 0 ? ` 🏠×${info.level}` : '';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `btn-game px-2 py-1 rounded-xl border text-[10.5px] font-bold flex items-center gap-1.5 ${
+        btn.className = `btn-game px-2 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 ${
           isSelected
             ? (accent === 'emerald'
                 ? 'bg-emerald-500/25 border-emerald-400 text-white shadow'
@@ -3072,10 +2967,9 @@
             : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:border-slate-500'
         }`;
         btn.innerHTML = `
-          <span class="w-2.5 h-4 rounded-sm shrink-0 border border-white/40" style="background:${tile.color}"></span>
+          <span class="w-2.5 h-3.5 rounded-sm shrink-0 border border-white/40" style="background:${tile.color}"></span>
           <span>${tile.name}${iconTag}</span>
-          <span class="text-[9.5px] font-black text-amber-300 bg-amber-500/15 px-1 rounded">${val} د.م</span>
-          <span class="text-[9px] text-slate-400">${progTag} • كراء ${rent}</span>
+          <span class="text-[10px] font-black text-amber-300">${val} د.م</span>
         `;
         btn.addEventListener('click', () => {
           SoundFX.click();
@@ -3091,16 +2985,11 @@
     function formatTradeBundle(cityIds, cashAmount) {
       const parts = [];
       if (cityIds.length > 0) {
-        const names = cityIds.map(id => {
-          const t = BOARD_TILES[id];
-          if (!t) return null;
-          const v = getPropertyCardValue(t, state.tileOwnership[id]);
-          return `${t.name} (${v} د.م)`;
-        }).filter(Boolean);
-        parts.push(`عقارات: ${names.join('، ')}`);
+        const names = cityIds.map(id => BOARD_TILES[id]?.name).filter(Boolean);
+        parts.push(names.join('، '));
       }
-      if (cashAmount > 0) parts.push(`${formatMAD(cashAmount)}`);
-      return parts.length > 0 ? parts.join(' + ') : 'لا شيء';
+      if (cashAmount > 0) parts.push(`+${cashAmount} د.م`);
+      return parts.length > 0 ? parts.join(' ') : 'لا شيء';
     }
 
     function updateTradeSummary() {
@@ -3108,27 +2997,45 @@
       const target = state.players.find(p => p.id === state.trade.targetId);
       if (!current || !target) return;
 
-      updateVolumeSliderVisual(dom.tradeOfferCashSlider, dom.tradeOfferCashLabel, dom.offerVolBars, '#10b981');
-      updateVolumeSliderVisual(dom.tradeRequestCashSlider, dom.tradeRequestCashLabel, dom.requestVolBars, '#f59e0b');
+      updateVolumeSliderVisual(dom.tradeOfferCashSlider, dom.tradeOfferCashLabel, null, '#10b981');
+      updateVolumeSliderVisual(dom.tradeRequestCashSlider, dom.tradeRequestCashLabel, null, '#f59e0b');
 
       state.trade.offerCash = Math.min(current.cash, Math.max(0, Number(dom.tradeOfferCashSlider.value) || 0));
       state.trade.requestCash = Math.min(target.cash, Math.max(0, Number(dom.tradeRequestCashSlider.value) || 0));
 
       const offerArr = Array.from(state.trade.offerCities);
       const reqArr = Array.from(state.trade.requestCities);
-      dom.btnSubmitTrade.disabled = !(offerArr.length > 0 || reqArr.length > 0 || state.trade.offerCash > 0 || state.trade.requestCash > 0);
+      const hasAny = offerArr.length > 0 || reqArr.length > 0 || state.trade.offerCash > 0 || state.trade.requestCash > 0;
+      dom.btnSubmitTrade.disabled = !hasAny;
 
-      const offerTotal = computeTradeSideTotalValue(offerArr, state.trade.offerCash);
-      const reqTotal = computeTradeSideTotalValue(reqArr, state.trade.requestCash);
+      if (!hasAny) {
+        dom.tradeSummaryBox.classList.add('hidden');
+        return;
+      }
 
+      const miniChips = (ids, cash, cashClass) => {
+        const chips = ids.map(id => {
+          const t = BOARD_TILES[id];
+          const v = getPropertyCardValue(t, state.tileOwnership[id]);
+          return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-[10px] font-bold text-white"><span class="w-2 h-2 rounded-sm" style="background:${t.color}"></span>${t.name} <span class="text-amber-300">${v}</span></span>`;
+        });
+        if (cash > 0) {
+          chips.push(`<span class="inline-flex items-center px-1.5 py-0.5 rounded-md ${cashClass} text-[10px] font-black">+${cash} د.م</span>`);
+        }
+        return chips.length ? chips.join(' ') : '<span class="text-[10px] text-slate-500">—</span>';
+      };
+
+      dom.tradeSummaryBox.classList.remove('hidden');
       dom.tradeSummaryBox.innerHTML = `
-        <div class="flex items-center justify-between gap-2 text-emerald-300">
-          <span class="font-bold">📤 ${current.name} يعطي (${formatMAD(offerTotal)}):</span>
-          <span class="font-extrabold text-white truncate">${formatTradeBundle(offerArr, state.trade.offerCash)}</span>
-        </div>
-        <div class="flex items-center justify-between gap-2 text-amber-300">
-          <span class="font-bold">📥 ${target.name} يعطي (${formatMAD(reqTotal)}):</span>
-          <span class="font-extrabold text-white truncate">${formatTradeBundle(reqArr, state.trade.requestCash)}</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[10px] font-black text-emerald-300 ml-1">تعطي:</span>
+            ${miniChips(offerArr, state.trade.offerCash, 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300')}
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[10px] font-black text-amber-300 ml-1">تاخد:</span>
+            ${miniChips(reqArr, state.trade.requestCash, 'bg-amber-500/20 border border-amber-400/40 text-amber-300')}
+          </div>
         </div>
       `;
     }
@@ -3537,19 +3444,12 @@
         const maxPossible = Math.max(offer.offerCash + 100, Math.floor(Math.max(0, bot.cash - 80) / 10) * 10);
 
         const refreshIncomingUI = () => {
-          const highlightSet = new Set([...offer.offerCities, ...offer.requestCities]);
           dom.tradeReviewBadge.textContent = bot.token;
-          dom.tradeReviewTitle.textContent = `🤖 عرض صفقة من ${bot.name} إلى ${human.name}`;
-          dom.tradeReviewDesc.textContent = `${bot.name} (رصيده: ${bot.cash} د.م) بغى يتبادل معاك! شوف قيمة كل مدينة وممتلكات الطرفين وتفاوض على الثمن.`;
-          dom.reviewGainLabel.textContent = `✅ ${human.name} غادي ياخد:`;
+          dom.tradeReviewTitle.textContent = `عرض من ${bot.name}`;
+          dom.reviewGainLabel.textContent = `✅ ${human.name} ياخد:`;
           renderRichTradeBundle(dom.reviewGainItems, offer.offerCities, offer.offerCash);
-          dom.reviewGiveLabel.textContent = `📤 ${human.name} غادي يعطي:`;
+          dom.reviewGiveLabel.textContent = `📤 ${human.name} يعطي:`;
           renderRichTradeBundle(dom.reviewGiveItems, offer.requestCities, offer.requestCash);
-
-          dom.reviewPartnerHoldingsTitle.textContent = `${bot.token} ممتلكات ${bot.name} (السيولة: ${bot.cash} د.م):`;
-          renderPlayerHoldingsChips(dom.reviewPartnerHoldingsList, bot, highlightSet);
-          dom.reviewMyHoldingsTitle.textContent = `${human.token} ممتلكات ${human.name} (السيولة: ${human.cash} د.م):`;
-          renderPlayerHoldingsChips(dom.reviewMyHoldingsList, human, highlightSet);
 
           dom.incomingCounterSlider.min = String(offer.offerCash);
           dom.incomingCounterSlider.max = String(Math.max(offer.offerCash, maxPossible));
@@ -3664,8 +3564,10 @@
           const canAcceptDirectly = fromPlayer.cash >= c.offerCash && toPlayer.cash >= c.requestCash;
           dom.btnAcceptAICounter.disabled = !canAcceptDirectly;
           const labelPart = c.requestCash > 0
-            ? `مقابل ${formatTradeBundle(c.requestCities, c.requestCash)}`
-            : formatTradeBundle(c.offerCities, c.offerCash);
+            ? `مقابل +${c.requestCash} د.م`
+            : c.offerCash > 0
+              ? `+${c.offerCash} د.م`
+              : 'موافق على العرض';
           dom.btnAcceptAICounter.textContent = `✅ قبول (${labelPart})`;
           dom.aiCounterActions.classList.remove('hidden');
         } else {
@@ -3676,22 +3578,15 @@
         return;
       }
 
-      // Active Human target -> Review View (Human-to-Human)
+      // Active Human target -> Clean Review View
       state.trade.pendingOffer = offer;
-      const highlightSet = new Set([...offer.offerCities, ...offer.requestCities]);
       dom.tradeReviewBadge.textContent = '🤝';
       dom.incomingNegPanel.classList.add('hidden');
-      dom.tradeReviewTitle.textContent = `عرض صفقة موجه لـ ${toPlayer.token} ${toPlayer.name}`;
-      dom.tradeReviewDesc.textContent = `${fromPlayer.name} كيقترح عليك هاد الصفقة. شوف قيمة المدن وممتلكات كل لاعب قبل القرار.`;
-      dom.reviewGainLabel.textContent = `✅ ${toPlayer.name} غادي ياخد:`;
+      dom.tradeReviewTitle.textContent = `عرض من ${fromPlayer.name} إلى ${toPlayer.name}`;
+      dom.reviewGainLabel.textContent = `✅ ${toPlayer.name} ياخد:`;
       renderRichTradeBundle(dom.reviewGainItems, offer.offerCities, offer.offerCash);
-      dom.reviewGiveLabel.textContent = `📤 ${toPlayer.name} غادي يعطي:`;
+      dom.reviewGiveLabel.textContent = `📤 ${toPlayer.name} يعطي:`;
       renderRichTradeBundle(dom.reviewGiveItems, offer.requestCities, offer.requestCash);
-
-      dom.reviewPartnerHoldingsTitle.textContent = `${fromPlayer.token} ممتلكات ${fromPlayer.name} (السيولة: ${fromPlayer.cash} د.م):`;
-      renderPlayerHoldingsChips(dom.reviewPartnerHoldingsList, fromPlayer, highlightSet);
-      dom.reviewMyHoldingsTitle.textContent = `${toPlayer.token} ممتلكات ${toPlayer.name} (السيولة: ${toPlayer.cash} د.م):`;
-      renderPlayerHoldingsChips(dom.reviewMyHoldingsList, toPlayer, highlightSet);
 
       dom.tradeBuilderView.classList.add('hidden');
       dom.tradeReviewView.classList.remove('hidden');
