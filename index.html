@@ -1090,11 +1090,11 @@
       <ul class="space-y-2 text-xs text-slate-300 leading-relaxed overflow-y-auto pr-1">
         <li><strong class="text-emerald-300">1. التدرج في الأسعار وحركة عكس عقارب الساعة ↺:</strong> اللعب كيدور عكس عقارب الساعة من الانطلاق (أسفل اليسار) من المدن الرخيصة (60 درهم) حتى المدن الفخمة (500 درهم).</li>
         <li><strong class="text-cyan-300">2. قاعدة الرقمين المتشابهين 🎲×2:</strong> إلا جبتي نفس الرقم فالنردين كتلعب مرة أخرى! ولكن إلا تكررات <strong class="text-rose-300">3 مرات متتالية</strong> كتمشي مباشرة للحبس 🚔!</li>
-        <li><strong class="text-sky-300">3. محطات القطار والنقل السريع 🚆:</strong> ملي كتنزل فـ محطة قطار يمكنك تسافر لأي محطة أخرى فـ اللوحة! مجاناً بين محطاتك أو بتذكرة بسيطة، والكراء كيتضاعف كل ما ملكتي محطات أكثر (35 → 75 → 150 → 300).</li>
+        <li><strong class="text-sky-300">3. محطات القطار والنقل السريع 🚆:</strong> لا يمكنك السفر عبر القطار إلا إذا كنت تملك <strong class="text-white">أكثر من محطة واحدة</strong> (تتنقل مجاناً بين محطاتك فقط!). والكراء كيتضاعف كل ما ملكتي محطات أكثر (35 → 75 → 150 → 300).</li>
         <li><strong class="text-yellow-300">4. الكهرباء ⚡ والماء 💧:</strong> اللي نزل عليها كيخلص <strong class="text-white">مجموع النرد × 8 درهم</strong>، وإلا كان المالك عندو <strong class="text-amber-300">الماء والكهرباء معاً</strong> كيخلص <strong class="text-white">مجموع النرد × 20 درهم</strong>!</li>
         <li><strong class="text-indigo-300">5. ذكاء اصطناعي للتفاوض وعروض الروبوتات 🤝:</strong> الروبوتات حتى هوما كيقدّمو ليك عروض صفقات، وتقدر تتفاوض معاهم غير على الثمن (بشريط الفوليم 🔊) بأسعار واقعية وعادلة!</li>
         <li><strong class="text-rose-300">6. الإنقاذ من الدين 🏦 والمزاد العلني 🔨:</strong> إلا طحتي فـ الدين بيع المنازل (+50%) أو ارهن المدن (+50%). وإلا ما قدّيتيش تشري أرض كتتحط فـ المزاد العلني.</li>
-        <li><strong class="text-purple-300">7. بطاقات الحظ المطورة 🎴:</strong> بطاقة الخروج المجاني من الحبس 🎟️، درع الحماية من الكراء لمرة واحدة 🛡️، الإعصار لتدمير منزل خصم 🌪️، عيد ميلادك 🎂، وصناديق الهدايا 🎁!</li>
+        <li><strong class="text-purple-300">7. بطاقات الحظ المطورة 🎴:</strong> بطاقة تخفيض -50% على كراء أي مدينة 🏷️، الإعصار لهدم منزل من كل مدينة في سلسلة كاملة 🌪️، الخروج المجاني من الحبس 🎟️، درع الحماية 🛡️، عيد ميلادك 🎂، وصناديق الهدايا 🎁!</li>
       </ul>
       <button id="btnGotRules" type="button" class="btn-game w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">فهمت، يالاه نلعبو!</button>
     </div>
@@ -2092,11 +2092,11 @@
           const cnt = countOwnedStations(prop.ownerId, true);
           dom.inspDetails.textContent = prop.mortgaged
             ? 'محطة مرهونة (الكراء 0)'
-            : `كراء ${computeTileRent(tile, prop)} د.م (${cnt}/4 محطات) • نقل سريع متاح`;
+            : `كراء ${computeTileRent(tile, prop)} د.م (${cnt}/4 محطات)${cnt >= 2 ? ' • السفر بين محطاتك مفتوح' : ' • املك +2 محطات للسفر'}`;
           dom.inspOwnerBadge.textContent = owner ? `ملك: ${owner.name}` : 'مملوكة';
           dom.inspOwnerBadge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30';
         } else {
-          dom.inspDetails.textContent = `الثمن ${tile.price} د.م • كراء 35/75/150/300 • تفتح التنقل السريع`;
+          dom.inspDetails.textContent = `الثمن ${tile.price} د.م • كراء 35/75/150/300 • املك +2 محطات للسفر بينها`;
           dom.inspOwnerBadge.textContent = 'محطة حرة';
           dom.inspOwnerBadge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
         }
@@ -2549,12 +2549,20 @@
         dom.actionButtonsArea.appendChild(btnAuc);
       }
 
-      // 3. Train Station Fast Transport button!
-      if (tile.type === 'station' && state.hasRolled && !state.hasUsedTrainThisTurn) {
+      // 3. Train Station Fast Transport (ONLY when owning this station + at least 1 other unmortgaged station!)
+      if (
+        tile.type === 'station' &&
+        state.hasRolled &&
+        !state.hasUsedTrainThisTurn &&
+        prop &&
+        prop.ownerId === current.id &&
+        !prop.mortgaged &&
+        countOwnedStations(current.id, true) >= 2
+      ) {
         const btnTrain = document.createElement('button');
         btnTrain.type = 'button';
         btnTrain.className = 'btn-game px-3.5 py-1.5 rounded-xl bg-gradient-to-l from-sky-500 to-cyan-500 text-slate-950 text-xs font-black shadow';
-        btnTrain.textContent = '🚆 السفر عبر القطار لمحطة أخرى';
+        btnTrain.textContent = '🚆 السفر إلى محطة أخرى تملكها (مجاني)';
         btnTrain.addEventListener('click', () => openTrainTransportChoice(current, tile));
         dom.actionButtonsArea.appendChild(btnTrain);
       }
@@ -2688,45 +2696,43 @@
     }
 
     // =========================================================================
-    // TRAIN STATION FAST TRANSPORT (🚆 السفر بين المحطات)
+    // TRAIN STATION FAST TRANSPORT (ONLY between your own stations when owning 2+!)
     // =========================================================================
-    function getTrainTravelFee(player, fromStation, toStation) {
+    function canPlayerTravelFromStation(player, fromStation) {
+      if (!player || !fromStation || fromStation.type !== 'station') return false;
       const fromProp = state.tileOwnership[fromStation.id];
-      const toProp = state.tileOwnership[toStation.id];
-      const ownsFrom = fromProp && fromProp.ownerId === player.id && !fromProp.mortgaged;
-      const ownsTo = toProp && toProp.ownerId === player.id && !toProp.mortgaged;
-      if (ownsFrom && ownsTo) return { fee: 0, payTo: null, label: 'مجاني (تملك المحطتين)' };
-      if (ownsFrom) return { fee: 30, payTo: (toProp && !toProp.mortgaged ? toProp.ownerId : null), label: 'تذكرة مخفضة 30 د.م' };
-      const payTo = fromProp && !fromProp.mortgaged && fromProp.ownerId !== player.id ? fromProp.ownerId : null;
-      return { fee: 50, payTo, label: 'تذكرة قطار 50 د.م' };
+      if (!fromProp || fromProp.ownerId !== player.id || fromProp.mortgaged) return false;
+      return countOwnedStations(player.id, true) >= 2;
     }
 
     async function openTrainTransportChoice(player, fromStation) {
       if (state.hasUsedTrainThisTurn || state.isAnimating || state.gameOver) return;
-      const otherStations = STATION_TILE_IDS
-        .filter(id => id !== fromStation.id)
+      if (!canPlayerTravelFromStation(player, fromStation)) return;
+
+      const myOtherStations = STATION_TILE_IDS
+        .filter(id => {
+          if (id === fromStation.id) return false;
+          const p = state.tileOwnership[id];
+          return p && p.ownerId === player.id && !p.mortgaged;
+        })
         .map(id => BOARD_TILES[id]);
 
-      const options = otherStations.map(st => {
-        const info = getTrainTravelFee(player, fromStation, st);
-        const stProp = state.tileOwnership[st.id];
-        const stOwner = stProp ? state.players.find(p => p.id === stProp.ownerId) : null;
-        const statusStr = stOwner ? `ملك ${stOwner.name}` : `حرة للشراء (${st.price} د.م)`;
-        return {
-          value: st.id,
-          icon: '🚆',
-          label: `السفر إلى ${st.name}`,
-          sub: `${statusStr} • ${info.label}`,
-          badge: info.fee === 0 ? 'مجاني' : `${info.fee} د.م`,
-          disabled: player.cash < info.fee,
-          accentClass: 'bg-sky-950/75 hover:bg-sky-900/80 border-sky-400/50 text-white'
-        };
-      });
+      if (myOtherStations.length === 0) return;
+
+      const options = myOtherStations.map(st => ({
+        value: st.id,
+        icon: '🚆',
+        label: `السفر إلى ${st.name}`,
+        sub: 'محطة تملكها • تنقل فوري مجاني',
+        badge: 'مجاني',
+        disabled: false,
+        accentClass: 'bg-sky-950/75 hover:bg-sky-900/80 border-sky-400/50 text-white'
+      }));
 
       const destId = await showChoiceModal({
         icon: '🚆',
         title: `السفر من ${fromStation.name}`,
-        message: 'ختار المحطة اللي بغيتي تتنقل ليها بالقطار السريع (مرة واحدة فالدور):',
+        message: 'ختار إحدى محطاتك الأخرى للتنقل إليها مجاناً:',
         options,
         allowCancel: true,
         cancelText: 'بقاء في المحطة الحالية'
@@ -2737,34 +2743,20 @@
     }
 
     async function executeTrainTransport(player, fromStation, destStation) {
-      const info = getTrainTravelFee(player, fromStation, destStation);
-      if (player.cash < info.fee) return;
+      if (!canPlayerTravelFromStation(player, fromStation)) return;
+      const destProp = state.tileOwnership[destStation.id];
+      if (!destProp || destProp.ownerId !== player.id || destProp.mortgaged) return;
 
       state.hasUsedTrainThisTurn = true;
-      if (info.fee > 0) {
-        player.cash -= info.fee;
-        if (info.payTo !== null) {
-          const receiver = state.players.find(p => p.id === info.payTo && !p.bankrupt);
-          if (receiver) receiver.cash += info.fee;
-        }
-      }
-
       SoundFX.train();
       player.position = destStation.id;
       state.selectedTileId = destStation.id;
       state.auctionedTileThisTurn = null;
-      addLog(`🚆 ${player.name} سافر بالقطار من ${fromStation.name} إلى ${destStation.name}${info.fee > 0 ? ` (${info.fee} د.م)` : ' (مجاناً)'}!`, 'train');
-      dom.centerPrompt.textContent = `🚆 ${player.name} وصل بالقطار إلى ${destStation.name}!`;
+      dom.centerPrompt.textContent = `🚆 ${player.name} سافر بالقطار من ${fromStation.name} إلى ${destStation.name} (مجاناً)!`;
 
       renderBoardHighlights();
       renderPlayersAndControls();
       renderInspector();
-
-      // If destination station is unowned & bot is automated, bot can buy it!
-      const destProp = state.tileOwnership[destStation.id];
-      if (!destProp && isAutomated(player)) {
-        await automatedTryBuyOrAuction(player, destStation);
-      }
     }
 
     // =========================================================================
@@ -4104,20 +4096,6 @@
 
             renderPlayersAndControls();
             await handlePotentialDebt(player, owner ? owner.id : null);
-          }
-        }
-
-        // Bot smart train transport if landed on a station and still alive!
-        if (tile.type === 'station' && !player.bankrupt && !state.gameOver && automated && !state.hasUsedTrainThisTurn) {
-          const unownedSt = STATION_TILE_IDS
-            .filter(id => id !== tile.id && !state.tileOwnership[id])
-            .map(id => BOARD_TILES[id])[0];
-          if (unownedSt) {
-            const feeInfo = getTrainTravelFee(player, tile, unownedSt);
-            if (player.cash >= feeInfo.fee + unownedSt.price + 160) {
-              await delay(300);
-              await executeTrainTransport(player, tile, unownedSt);
-            }
           }
         }
       } else if (tile.type === 'tax') {
