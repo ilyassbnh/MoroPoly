@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>موروبولي المغرب 3D — النسخة الملكية المطورة</title>
+  <title>موروبولي المغرب — النسخة الملكية المطورة</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -423,13 +423,15 @@
     }
 
     /* =====================================================================
-       TRUE 6-FACED 3D DICE CUBES
+       SMOOTH PHYSICAL DICE (Isolated from board tilt — zero distortion!)
        ===================================================================== */
     .dice-scene-3d {
       width: 48px;
       height: 48px;
-      perspective: 420px;
-      transform-style: preserve-3d;
+      transform-style: flat;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     @media (min-width: 640px) {
@@ -442,29 +444,41 @@
     .cube-3d {
       width: 100%;
       height: 100%;
-      position: relative;
-      transform-style: preserve-3d;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      transform: rotateX(-20deg) rotateY(25deg);
-    }
-
-    .cube-3d.rolling {
-      transition: transform 0.08s linear;
-    }
-
-    .cube-face {
-      position: absolute;
-      inset: 0;
-      border-radius: 10px;
-      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);
+      border-radius: 13px;
+      background: linear-gradient(155deg, #ffffff 0%, #f8fafc 58%, #dbe4f0 100%);
       border: 2px solid #f59e0b;
-      box-shadow: inset 0 0 10px rgba(15, 23, 42, 0.16);
+      box-shadow:
+        0 5px 0 #94a3b8,
+        0 9px 18px rgba(0, 0, 0, 0.65),
+        inset 0 2px 4px rgba(255, 255, 255, 0.95);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      padding: 6px;
-      gap: 2px;
-      backface-visibility: hidden;
+      padding: 7px;
+      gap: 3px;
+      transform-origin: center center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes dieTumbleSmooth {
+      0%   { transform: translateY(0) rotate(0deg) scale(1); }
+      30%  { transform: translateY(-10px) rotate(120deg) scale(1.08); }
+      65%  { transform: translateY(-4px) rotate(250deg) scale(0.96); }
+      100% { transform: translateY(0) rotate(360deg) scale(1); }
+    }
+
+    @keyframes dieLandPop {
+      0%   { transform: scale(1.14); }
+      55%  { transform: scale(0.94); }
+      100% { transform: scale(1); }
+    }
+
+    .cube-3d.rolling {
+      animation: dieTumbleSmooth 0.36s linear infinite;
+    }
+
+    .cube-3d.landed {
+      animation: dieLandPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .pip {
@@ -482,16 +496,6 @@
     .pip.red {
       background: radial-gradient(circle at 35% 35%, #ef4444, #991b1b);
     }
-
-    /* 28px = half of 56px (responsive via CSS var) */
-    .dice-scene-3d { --half: 24px; }
-    @media (min-width: 640px) { .dice-scene-3d { --half: 28px; } }
-    .face-1 { transform: rotateY(0deg) translateZ(var(--half)); }
-    .face-6 { transform: rotateY(180deg) translateZ(var(--half)); }
-    .face-2 { transform: rotateY(90deg) translateZ(var(--half)); }
-    .face-5 { transform: rotateY(-90deg) translateZ(var(--half)); }
-    .face-3 { transform: rotateX(90deg) translateZ(var(--half)); }
-    .face-4 { transform: rotateX(-90deg) translateZ(var(--half)); }
 
     /* =====================================================================
        VOLUME-STYLE PRICE SLIDER (For Trading & Auctions)
@@ -610,7 +614,7 @@
         <div class="leading-tight">
           <div class="flex items-center gap-2 flex-wrap">
             <h1 class="text-base sm:text-xl font-black tracking-tight bg-gradient-to-l from-amber-300 via-yellow-400 to-emerald-400 bg-clip-text text-transparent">
-              موروبولي المغرب 3D
+              موروبولي المغرب
             </h1>
             <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
               36 خانة • قطارات 🚆 • ماء وكهرباء ⚡💧 • مزاد 🔨
@@ -679,7 +683,7 @@
                   <div class="my-auto flex flex-col items-center justify-center gap-2 sm:gap-2.5 w-full max-w-lg px-1">
                     <div class="space-y-0.5">
                       <div class="text-base sm:text-2xl font-black tracking-wide text-amber-300 drop-shadow">
-                        موروبولي المغرب 3D
+                        موروبولي المغرب
                       </div>
                       <p id="centerPrompt" class="text-[11px] sm:text-sm text-slate-100 font-bold line-clamp-2 min-h-[2rem] flex items-center justify-center px-2">
                         ارمي النرد باش تبدأ الجولة ديالك!
@@ -781,7 +785,7 @@
     <div class="modal-anim bg-slate-900 border border-slate-700/80 rounded-3xl max-w-xl w-full p-5 shadow-2xl space-y-4 max-h-[94vh] flex flex-col">
       <div>
         <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
-          موروبولي المغرب 3D — النسخة الكاملة
+          موروبولي المغرب — النسخة الكاملة
         </span>
         <h2 class="text-xl sm:text-2xl font-black text-white">إعداد الجلسة الملكية</h2>
         <p class="text-xs text-slate-400 mt-0.5">
@@ -815,7 +819,7 @@
       </div>
 
       <button id="btnStartGame" type="button" class="btn-game w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20">
-        🚀 انطلق فـ اللعب 3D!
+        🚀 انطلق فـ اللعب!
       </button>
     </div>
   </div>
@@ -833,76 +837,76 @@
         <button id="btnCloseTrade" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
 
-      <!-- Step 1: Minimal Trade Builder -->
+      <!-- Step 1: Unified Trade Builder (Matches Incoming Robot Offer Layout!) -->
       <div id="tradeBuilderView" class="space-y-3 overflow-y-auto flex-1 pr-0.5">
-        <div id="tradeTargetList" class="flex flex-wrap gap-1.5"></div>
+        <div id="tradeTargetList" class="flex flex-wrap gap-1.5 justify-center"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <!-- Offer Side -->
-          <div class="bg-slate-950/80 border border-emerald-500/35 rounded-2xl p-2.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span id="tradeOfferHeader" class="text-xs font-black text-emerald-300">أنت تعطي</span>
-              <span id="tradeOfferMaxCash" class="text-[11px] font-bold text-slate-400">0 د.م</span>
+        <div class="bg-slate-950/85 border border-amber-400/35 rounded-2xl p-3 space-y-3">
+          <!-- Two Identical Deal Cards (Exact Same Style as Incoming Offer) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-right">
+            <!-- Emerald Side: What YOU Receive -->
+            <div class="bg-emerald-950/40 border border-emerald-500/35 rounded-xl p-2.5 space-y-2 flex flex-col">
+              <div class="flex items-center justify-between gap-1">
+                <span id="tradeRequestHeader" class="text-[11px] font-black text-emerald-300">✅ أنت تاخد:</span>
+                <span id="tradeRequestMaxCash" class="text-[10px] font-bold text-slate-400">0 د.م</span>
+              </div>
+              <div id="tradeSelectedGain" class="space-y-1"></div>
+              <div class="pt-1.5 border-t border-emerald-500/20">
+                <div id="tradeRequestCities" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto"></div>
+              </div>
             </div>
 
-            <div id="tradeOfferCities" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto"></div>
-
-            <!-- Minimal Volume Price Slider (Offer) -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-slate-400">🔊 مبلغ مضاف</span>
-                <span id="tradeOfferCashLabel" class="font-black text-emerald-300">0 د.م</span>
+            <!-- Rose Side: What YOU Give -->
+            <div class="bg-rose-950/40 border border-rose-500/35 rounded-xl p-2.5 space-y-2 flex flex-col">
+              <div class="flex items-center justify-between gap-1">
+                <span id="tradeOfferHeader" class="text-[11px] font-black text-rose-300">📤 أنت تعطي:</span>
+                <span id="tradeOfferMaxCash" class="text-[10px] font-bold text-slate-400">0 د.م</span>
               </div>
-              <input id="tradeOfferCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider" style="--slider-color:#10b981; --slider-glow:rgba(16,185,129,0.55); --pct:0%;" />
+              <div id="tradeSelectedGive" class="space-y-1"></div>
+              <div class="pt-1.5 border-t border-rose-500/20">
+                <div id="tradeOfferCities" class="flex flex-wrap gap-1 max-h-28 overflow-y-auto"></div>
+              </div>
             </div>
           </div>
 
-          <!-- Request Side -->
-          <div class="bg-slate-950/80 border border-amber-500/35 rounded-2xl p-2.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span id="tradeRequestHeader" class="text-xs font-black text-amber-300">الشريك يعطي</span>
-              <span id="tradeRequestMaxCash" class="text-[11px] font-bold text-slate-400">0 د.م</span>
-            </div>
-
-            <div id="tradeRequestCities" class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto"></div>
-
-            <!-- Minimal Volume Price Slider (Request) -->
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-slate-400">🔊 مبلغ مضاف</span>
-                <span id="tradeRequestCashLabel" class="font-black text-amber-300">0 د.م</span>
+          <!-- Single Unified Indigo Price & Negotiation Bar (Matches Incoming Panel!) -->
+          <div class="text-right bg-slate-900/90 border border-indigo-400/45 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1">
+                <button id="btnCashModeOffer" type="button" class="px-2 py-0.5 rounded-lg text-[10.5px] font-black border bg-indigo-500/30 border-indigo-400 text-white">📤 تزيد فلوس</button>
+                <button id="btnCashModeRequest" type="button" class="px-2 py-0.5 rounded-lg text-[10.5px] font-bold border bg-slate-800 border-slate-700 text-slate-400">📥 تطلب فلوس</button>
               </div>
-              <input id="tradeRequestCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider" style="--slider-color:#f59e0b; --slider-glow:rgba(245,158,11,0.55); --pct:0%;" />
+              <span id="tradeCashLabel" class="text-sm font-black text-amber-300">0 د.م</span>
+            </div>
+            <input id="tradeCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider" style="--slider-color:#6366f1; --slider-glow:rgba(99,102,241,0.55); --pct:0%;" />
+
+            <!-- Inline AI Negotiation Reply -->
+            <div id="aiNegotiationBox" class="hidden rounded-xl p-2 border text-xs space-y-2">
+              <div class="flex items-center gap-2">
+                <span id="aiNegAvatar" class="w-7 h-7 rounded-lg flex items-center justify-center text-sm border border-white/60 shrink-0">🤖</span>
+                <div class="flex-1 min-w-0">
+                  <div id="aiNegTitle" class="font-black text-amber-300 text-[10.5px]">رد الذكاء الاصطناعي</div>
+                  <p id="aiNegMessage" class="text-slate-200 text-[11px] leading-snug"></p>
+                </div>
+              </div>
+              <div id="aiCounterActions" class="hidden flex items-center justify-end gap-1.5">
+                <button id="btnAcceptAICounter" type="button" class="btn-game px-3 py-1 rounded-lg bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-[11px]">
+                  ✅ قبول
+                </button>
+                <button id="btnApplyAICounter" type="button" class="btn-game px-2.5 py-1 rounded-lg bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 font-bold text-[11px]">
+                  ✏️ تعديل
+                </button>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- Clean Selected-Only Deal Preview (Only Traded Cards + Price) -->
-        <div id="tradeSummaryBox" class="hidden bg-slate-950/90 border border-slate-700/80 rounded-2xl p-2.5"></div>
-
-        <!-- Compact Offline AI Negotiation Box -->
-        <div id="aiNegotiationBox" class="hidden rounded-2xl p-2.5 border text-xs space-y-2">
-          <div class="flex items-center gap-2">
-            <span id="aiNegAvatar" class="w-8 h-8 rounded-xl flex items-center justify-center text-base border border-white/60 shrink-0">🤖</span>
-            <div class="flex-1 min-w-0">
-              <div id="aiNegTitle" class="font-black text-amber-300 text-[11px]">رد الذكاء الاصطناعي</div>
-              <p id="aiNegMessage" class="text-slate-200 leading-snug"></p>
-            </div>
-          </div>
-          <div id="aiCounterActions" class="hidden flex items-center justify-end gap-2">
-            <button id="btnAcceptAICounter" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-xs">
-              ✅ قبول العرض
-            </button>
-            <button id="btnApplyAICounter" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 font-bold text-xs">
-              ✏️ تعديل
-            </button>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-end gap-2">
-          <button id="btnCancelTrade" type="button" class="btn-game px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">إلغاء</button>
-          <button id="btnSubmitTrade" type="button" class="btn-game flex-1 py-2 rounded-xl bg-gradient-to-l from-indigo-500 to-emerald-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+        <div class="grid grid-cols-2 gap-2 shrink-0">
+          <button id="btnSubmitTrade" type="button" class="btn-game py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">
             🤝 إرسال العرض
+          </button>
+          <button id="btnCancelTrade" type="button" class="btn-game py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">
+            ❌ إلغاء
           </button>
         </div>
       </div>
@@ -1080,7 +1084,7 @@
   <div id="rulesModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="modal-anim bg-slate-900 border border-slate-700/80 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] flex flex-col">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-amber-300 flex items-center gap-2"><span>📜</span><span>قواعد موروبولي المغرب 3D</span></h3>
+        <h3 class="text-lg font-black text-amber-300 flex items-center gap-2"><span>📜</span><span>قواعد موروبولي المغرب</span></h3>
         <button id="btnCloseRules" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
       </div>
       <ul class="space-y-2 text-xs text-slate-300 leading-relaxed overflow-y-auto pr-1">
@@ -1288,8 +1292,15 @@
         id: 'tornado',
         kind: 'tornado',
         title: '🌪️ إعصار قوي!',
-        msg: 'جا إعصار مفاجئ! ختار مدينة مبنية عند أحد الخصوم باش تهدم فيها منزل واحد!',
+        msg: 'جا إعصار مفاجئ! ختار مجموعة لونية مبنية عند أحد الخصوم باش تهدم منزل واحد من كل مدينة فيها!',
         icon: '🌪️'
+      },
+      {
+        id: 'rent_discount_50',
+        kind: 'rent_discount_50',
+        title: '🏷️ تخفيض -50% على الكراء!',
+        msg: 'ختار أي مدينة مملوكة فـ اللوحة باش اللي نزل عليها يخلّص نص الكراء فقط (-50%)!',
+        icon: '🏷️'
       },
       {
         id: 'mystery_gift',
@@ -1413,6 +1424,7 @@
         targetId: null,
         offerCities: new Set(),
         requestCities: new Set(),
+        cashMode: 'offer', // 'offer' (you add cash) | 'request' (you ask cash)
         offerCash: 0,
         requestCash: 0,
         pendingOffer: null,
@@ -1476,15 +1488,16 @@
       tradeTargetList: document.getElementById('tradeTargetList'),
       tradeOfferHeader: document.getElementById('tradeOfferHeader'),
       tradeOfferMaxCash: document.getElementById('tradeOfferMaxCash'),
-      tradeOfferCashSlider: document.getElementById('tradeOfferCashSlider'),
-      tradeOfferCashLabel: document.getElementById('tradeOfferCashLabel'),
+      tradeSelectedGive: document.getElementById('tradeSelectedGive'),
       tradeOfferCities: document.getElementById('tradeOfferCities'),
       tradeRequestHeader: document.getElementById('tradeRequestHeader'),
       tradeRequestMaxCash: document.getElementById('tradeRequestMaxCash'),
-      tradeRequestCashSlider: document.getElementById('tradeRequestCashSlider'),
-      tradeRequestCashLabel: document.getElementById('tradeRequestCashLabel'),
+      tradeSelectedGain: document.getElementById('tradeSelectedGain'),
       tradeRequestCities: document.getElementById('tradeRequestCities'),
-      tradeSummaryBox: document.getElementById('tradeSummaryBox'),
+      btnCashModeOffer: document.getElementById('btnCashModeOffer'),
+      btnCashModeRequest: document.getElementById('btnCashModeRequest'),
+      tradeCashSlider: document.getElementById('tradeCashSlider'),
+      tradeCashLabel: document.getElementById('tradeCashLabel'),
       aiNegotiationBox: document.getElementById('aiNegotiationBox'),
       aiNegAvatar: document.getElementById('aiNegAvatar'),
       aiNegTitle: document.getElementById('aiNegTitle'),
@@ -1638,12 +1651,16 @@
         return Math.max(2, diceTotal) * mult;
       }
       if (tile.type === 'property') {
-        if (propState.level === 3) return Math.round(tile.rent * 11);
-        if (propState.level === 2) return Math.round(tile.rent * 7);
-        if (propState.level === 1) return Math.round(tile.rent * 4);
-        const prog = getGroupProgress(propState.ownerId, tile.groupId);
-        if (prog.complete && !prog.anyMortgaged) return Math.round(tile.rent * 2);
-        return tile.rent;
+        let rent = tile.rent;
+        if (propState.level === 3) rent = Math.round(tile.rent * 11);
+        else if (propState.level === 2) rent = Math.round(tile.rent * 7);
+        else if (propState.level === 1) rent = Math.round(tile.rent * 4);
+        else {
+          const prog = getGroupProgress(propState.ownerId, tile.groupId);
+          if (prog.complete && !prog.anyMortgaged) rent = Math.round(tile.rent * 2);
+        }
+        if (propState.discount50) rent = Math.max(1, Math.round(rent * 0.5));
+        return rent;
       }
       return 0;
     }
@@ -1782,46 +1799,44 @@
     };
 
     function buildDiceCubeDOM(cubeEl) {
-      cubeEl.innerHTML = '';
-      [1, 2, 3, 4, 5, 6].forEach(num => {
-        const face = document.createElement('div');
-        face.className = `cube-face face-${num}`;
-        for (let cell = 0; cell < 9; cell++) {
-          const slot = document.createElement('span');
-          if (PIP_LAYOUTS[num].includes(cell)) {
-            slot.className = `pip ${num === 1 ? 'red' : ''}`;
-          }
-          face.appendChild(slot);
-        }
-        cubeEl.appendChild(face);
-      });
+      setDiceCubeFace(cubeEl, 6);
     }
 
-    function setDiceCubeFace(cubeEl, val, spinExtra = 0) {
-      const rot = DICE_FACE_ROTATIONS[val] || { x: 0, y: 0 };
-      cubeEl.style.transform = `rotateX(${rot.x + spinExtra * 360}deg) rotateY(${rot.y + spinExtra * 360}deg)`;
+    function setDiceCubeFace(cubeEl, val) {
+      const pips = PIP_LAYOUTS[val] || PIP_LAYOUTS[1];
+      cubeEl.innerHTML = '';
+      for (let cell = 0; cell < 9; cell++) {
+        const slot = document.createElement('span');
+        if (pips.includes(cell)) {
+          slot.className = `pip ${val === 1 ? 'red' : ''}`;
+        }
+        cubeEl.appendChild(slot);
+      }
     }
 
     async function animateDiceRoll3D(automated) {
+      dom.dieCube1.classList.remove('landed');
+      dom.dieCube2.classList.remove('landed');
       dom.dieCube1.classList.add('rolling');
       dom.dieCube2.classList.add('rolling');
-      const ticks = automated ? 5 : 8;
-      for (let i = 0; i < ticks; i++) {
+
+      const intervals = automated ? [55, 65, 80, 95] : [55, 65, 75, 90, 110, 130];
+      for (const waitMs of intervals) {
         SoundFX.diceTick();
-        const rx1 = Math.floor(Math.random() * 720);
-        const ry1 = Math.floor(Math.random() * 720);
-        const rx2 = Math.floor(Math.random() * 720);
-        const ry2 = Math.floor(Math.random() * 720);
-        dom.dieCube1.style.transform = `rotateX(${rx1}deg) rotateY(${ry1}deg)`;
-        dom.dieCube2.style.transform = `rotateX(${rx2}deg) rotateY(${ry2}deg)`;
-        await delay(55);
+        setDiceCubeFace(dom.dieCube1, 1 + Math.floor(Math.random() * 6));
+        setDiceCubeFace(dom.dieCube2, 1 + Math.floor(Math.random() * 6));
+        await delay(waitMs);
       }
+
       const d1 = 1 + Math.floor(Math.random() * 6);
       const d2 = 1 + Math.floor(Math.random() * 6);
       dom.dieCube1.classList.remove('rolling');
       dom.dieCube2.classList.remove('rolling');
       setDiceCubeFace(dom.dieCube1, d1);
       setDiceCubeFace(dom.dieCube2, d2);
+      dom.dieCube1.classList.add('landed');
+      dom.dieCube2.classList.add('landed');
+      await delay(140);
       return { d1, d2, total: d1 + d2 };
     }
 
@@ -1963,10 +1978,12 @@
                   : 'text-[7px] sm:text-[9px] font-extrabold mt-0.5 leading-none text-sky-300';
               } else {
                 const rent = computeTileRent(tile, prop);
-                metaEl.textContent = `${rent} د.م`;
-                metaEl.className = fullSet
-                  ? 'text-[7px] sm:text-[9.5px] font-black mt-0.5 leading-none text-emerald-300'
-                  : 'text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-sky-300';
+                metaEl.textContent = prop.discount50 ? `${rent}↓50%` : `${rent} د.م`;
+                metaEl.className = prop.discount50
+                  ? 'text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-cyan-300'
+                  : fullSet
+                    ? 'text-[7px] sm:text-[9.5px] font-black mt-0.5 leading-none text-emerald-300'
+                    : 'text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-sky-300';
               }
 
               // Render 3D miniature houses/hotel on property bar
@@ -2059,7 +2076,8 @@
           const rent = computeTileRent(tile, prop);
           const prog = getGroupProgress(prop.ownerId, tile.groupId);
           const stage = prop.mortgaged ? '🏦 مرهون (كراء 0)' : prop.level === 3 ? '🏨 فندق' : prop.level === 2 ? '🏠🏠 منزلين' : prop.level === 1 ? '🏠 منزل' : (prog.complete ? '★ مكتملة' : `${prog.owned}/${prog.total}`);
-          dom.inspDetails.textContent = `الثمن ${tile.price} • الكراء ${rent} د.م (${stage})`;
+          const discLabel = prop.discount50 ? ' • 🏷️ -50%' : '';
+          dom.inspDetails.textContent = `الثمن ${tile.price} • الكراء ${rent} د.م (${stage}${discLabel})`;
           dom.inspOwnerBadge.textContent = owner ? `ملك: ${owner.name}` : 'مملوك';
           dom.inspOwnerBadge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
         } else {
@@ -2343,7 +2361,8 @@
                 titleSpan.type = 'button';
                 titleSpan.className = 'flex items-center gap-1 font-extrabold text-white hover:text-amber-300 text-right truncate';
                 const propVal = getPropertyCardValue(pTile, pInfo);
-                titleSpan.innerHTML = `<span>${pTile.name}</span><span class="text-[9px] font-black text-amber-300/95 bg-amber-500/10 px-1 rounded">${propVal} د.م</span><span class="text-[9px] font-bold ${pInfo.mortgaged ? 'text-rose-400' : 'text-slate-400'}">(${stageText})</span>`;
+                const discTag = pInfo.discount50 ? '<span class="text-[8.5px] font-black text-cyan-300 bg-cyan-500/15 px-1 rounded">-50%</span>' : '';
+                titleSpan.innerHTML = `<span>${pTile.name}</span><span class="text-[9px] font-black text-amber-300/95 bg-amber-500/10 px-1 rounded">${propVal} د.م</span>${discTag}<span class="text-[9px] font-bold ${pInfo.mortgaged ? 'text-rose-400' : 'text-slate-400'}">(${stageText})</span>`;
                 titleSpan.addEventListener('click', () => {
                   SoundFX.click();
                   state.selectedTileId = pTile.id;
@@ -2794,13 +2813,13 @@
       state.trade.targetId = others[0].id;
       state.trade.offerCities = new Set();
       state.trade.requestCities = new Set();
+      state.trade.cashMode = 'offer';
       state.trade.offerCash = 0;
       state.trade.requestCash = 0;
       state.trade.pendingOffer = null;
       state.trade.lastAICounter = null;
 
-      dom.tradeOfferCashSlider.value = '0';
-      dom.tradeRequestCashSlider.value = '0';
+      dom.tradeCashSlider.value = '0';
       dom.aiNegotiationBox.classList.add('hidden');
       dom.tradeBuilderView.classList.remove('hidden');
       dom.tradeReviewView.classList.add('hidden');
@@ -2834,14 +2853,13 @@
         state.trade.targetId = others[0].id;
         state.trade.requestCities.clear();
         state.trade.requestCash = 0;
-        dom.tradeRequestCashSlider.value = '0';
+        if (state.trade.cashMode === 'request') dom.tradeCashSlider.value = '0';
       }
 
       const target = others.find(p => p.id === state.trade.targetId);
 
       dom.tradeTargetList.innerHTML = '';
       others.forEach(p => {
-        const cnt = getOrderedPlayerProperties(p.id).length;
         const selected = p.id === target.id;
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2859,29 +2877,36 @@
           state.trade.targetId = p.id;
           state.trade.requestCities.clear();
           state.trade.requestCash = 0;
-          dom.tradeRequestCashSlider.value = '0';
+          if (state.trade.cashMode === 'request') dom.tradeCashSlider.value = '0';
           dom.aiNegotiationBox.classList.add('hidden');
           renderTradeBuilder();
         });
         dom.tradeTargetList.appendChild(btn);
       });
 
-      dom.tradeOfferHeader.textContent = `${current.token} ${current.name} يعرض:`;
-      dom.tradeOfferMaxCash.textContent = `الرصيد: ${current.cash.toLocaleString('en-US')} د.م`;
-      dom.tradeOfferCashSlider.max = String(Math.max(0, Math.floor(current.cash / 10) * 10));
-      if (Number(dom.tradeOfferCashSlider.value) > current.cash) {
-        dom.tradeOfferCashSlider.value = String(Math.max(0, Math.floor(current.cash / 10) * 10));
-      }
+      dom.tradeRequestHeader.textContent = `✅ تاخد من ${target.name}:`;
+      dom.tradeRequestMaxCash.textContent = `${target.cash.toLocaleString('en-US')} د.م`;
 
-      dom.tradeRequestHeader.textContent = `${target.token} ${target.name} يعطي:`;
-      dom.tradeRequestMaxCash.textContent = `الرصيد: ${target.cash.toLocaleString('en-US')} د.م`;
-      dom.tradeRequestCashSlider.max = String(Math.max(0, Math.floor(target.cash / 10) * 10));
-      if (Number(dom.tradeRequestCashSlider.value) > target.cash) {
-        dom.tradeRequestCashSlider.value = String(Math.max(0, Math.floor(target.cash / 10) * 10));
-      }
+      dom.tradeOfferHeader.textContent = `📤 تعطي لـ ${target.name}:`;
+      dom.tradeOfferMaxCash.textContent = `${current.cash.toLocaleString('en-US')} د.م`;
 
-      renderTradeCityButtons(dom.tradeOfferCities, current.id, state.trade.offerCities, 'emerald');
-      renderTradeCityButtons(dom.tradeRequestCities, target.id, state.trade.requestCities, 'amber');
+      // Sync Cash Mode toggle pills + single unified slider bounds
+      const isOfferMode = state.trade.cashMode === 'offer';
+      dom.btnCashModeOffer.className = `px-2 py-0.5 rounded-lg text-[10.5px] font-black border ${
+        isOfferMode ? 'bg-indigo-500/30 border-indigo-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-400'
+      }`;
+      dom.btnCashModeRequest.className = `px-2 py-0.5 rounded-lg text-[10.5px] font-black border ${
+        !isOfferMode ? 'bg-indigo-500/30 border-indigo-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-400'
+      }`;
+
+      const maxCash = isOfferMode ? current.cash : target.cash;
+      const maxStep = Math.max(0, Math.floor(maxCash / 10) * 10);
+      dom.tradeCashSlider.max = String(maxStep);
+      const activeCash = isOfferMode ? state.trade.offerCash : state.trade.requestCash;
+      dom.tradeCashSlider.value = String(Math.min(maxStep, Math.max(0, activeCash)));
+
+      renderTradeCityButtons(dom.tradeRequestCities, target.id, state.trade.requestCities, 'emerald');
+      renderTradeCityButtons(dom.tradeOfferCities, current.id, state.trade.offerCities, 'rose');
       updateTradeSummary();
     }
 
@@ -2959,17 +2984,17 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `btn-game px-2 py-1 rounded-xl border text-[11px] font-bold flex items-center gap-1.5 ${
+        btn.className = `btn-game px-1.5 py-0.5 rounded-lg border text-[10px] font-bold flex items-center gap-1 ${
           isSelected
             ? (accent === 'emerald'
-                ? 'bg-emerald-500/25 border-emerald-400 text-white shadow'
-                : 'bg-amber-500/25 border-amber-400 text-white shadow')
-            : 'bg-slate-900 border-slate-700/80 text-slate-300 hover:border-slate-500'
+                ? 'bg-emerald-500/30 border-emerald-400 text-white'
+                : 'bg-rose-500/30 border-rose-400 text-white')
+            : 'bg-slate-900/90 border-slate-700/80 text-slate-300 hover:border-slate-500'
         }`;
         btn.innerHTML = `
-          <span class="w-2.5 h-3.5 rounded-sm shrink-0 border border-white/40" style="background:${tile.color}"></span>
+          <span class="w-2 h-3 rounded-sm shrink-0" style="background:${tile.color}"></span>
           <span>${tile.name}${iconTag}</span>
-          <span class="text-[10px] font-black text-amber-300">${val} د.م</span>
+          <span class="text-[9.5px] font-black text-amber-300">${val}</span>
         `;
         btn.addEventListener('click', () => {
           SoundFX.click();
@@ -2997,47 +3022,25 @@
       const target = state.players.find(p => p.id === state.trade.targetId);
       if (!current || !target) return;
 
-      updateVolumeSliderVisual(dom.tradeOfferCashSlider, dom.tradeOfferCashLabel, null, '#10b981');
-      updateVolumeSliderVisual(dom.tradeRequestCashSlider, dom.tradeRequestCashLabel, null, '#f59e0b');
+      updateVolumeSliderVisual(dom.tradeCashSlider, dom.tradeCashLabel, null, '#6366f1');
+      const sliderVal = Math.max(0, Number(dom.tradeCashSlider.value) || 0);
 
-      state.trade.offerCash = Math.min(current.cash, Math.max(0, Number(dom.tradeOfferCashSlider.value) || 0));
-      state.trade.requestCash = Math.min(target.cash, Math.max(0, Number(dom.tradeRequestCashSlider.value) || 0));
+      if (state.trade.cashMode === 'offer') {
+        state.trade.offerCash = Math.min(current.cash, sliderVal);
+        state.trade.requestCash = 0;
+      } else {
+        state.trade.requestCash = Math.min(target.cash, sliderVal);
+        state.trade.offerCash = 0;
+      }
 
       const offerArr = Array.from(state.trade.offerCities);
       const reqArr = Array.from(state.trade.requestCities);
       const hasAny = offerArr.length > 0 || reqArr.length > 0 || state.trade.offerCash > 0 || state.trade.requestCash > 0;
       dom.btnSubmitTrade.disabled = !hasAny;
 
-      if (!hasAny) {
-        dom.tradeSummaryBox.classList.add('hidden');
-        return;
-      }
-
-      const miniChips = (ids, cash, cashClass) => {
-        const chips = ids.map(id => {
-          const t = BOARD_TILES[id];
-          const v = getPropertyCardValue(t, state.tileOwnership[id]);
-          return `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-900 border border-slate-700 text-[10px] font-bold text-white"><span class="w-2 h-2 rounded-sm" style="background:${t.color}"></span>${t.name} <span class="text-amber-300">${v}</span></span>`;
-        });
-        if (cash > 0) {
-          chips.push(`<span class="inline-flex items-center px-1.5 py-0.5 rounded-md ${cashClass} text-[10px] font-black">+${cash} د.م</span>`);
-        }
-        return chips.length ? chips.join(' ') : '<span class="text-[10px] text-slate-500">—</span>';
-      };
-
-      dom.tradeSummaryBox.classList.remove('hidden');
-      dom.tradeSummaryBox.innerHTML = `
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
-          <div class="flex flex-wrap items-center gap-1">
-            <span class="text-[10px] font-black text-emerald-300 ml-1">تعطي:</span>
-            ${miniChips(offerArr, state.trade.offerCash, 'bg-emerald-500/20 border border-emerald-400/40 text-emerald-300')}
-          </div>
-          <div class="flex flex-wrap items-center gap-1">
-            <span class="text-[10px] font-black text-amber-300 ml-1">تاخد:</span>
-            ${miniChips(reqArr, state.trade.requestCash, 'bg-amber-500/20 border border-amber-400/40 text-amber-300')}
-          </div>
-        </div>
-      `;
+      // Render selected traded cards + added price directly inside the 2 matching deal boxes!
+      renderRichTradeBundle(dom.tradeSelectedGain, reqArr, state.trade.requestCash);
+      renderRichTradeBundle(dom.tradeSelectedGive, offerArr, state.trade.offerCash);
     }
 
     /**
@@ -4189,43 +4192,103 @@
         }
       } else if (card.kind === 'tornado') {
         SoundFX.tornado();
-        const opponentBuildings = Object.entries(state.tileOwnership)
-          .filter(([, info]) => info.ownerId !== player.id && info.level > 0)
-          .map(([tId, info]) => ({ tile: BOARD_TILES[Number(tId)], info, owner: state.players.find(p => p.id === info.ownerId) }))
-          .filter(x => x.tile && x.owner && !x.owner.bankrupt);
-
-        if (opponentBuildings.length === 0) {
-          player.cash += 70;
-          addLog(`🌪️ إعصار! ما كاين حتى منزل مبني عند الخصوم، ${player.name} خدا +70 درهم تعويض.`, 'info');
-          if (!automated) {
-            await showEventModal({ icon: '🌪️', title: 'إعصار بدون أهداف!', message: 'ما كاين حتى منزل مبني عند الخصوم حالياً، فلتو هاد المرة! خذ +70 درهم مكافأة.', extra: formatMAD(player.cash) });
+        // Group opponent built cities by (ownerId + groupId) so Tornado removes 1 house from the ENTIRE same-color series!
+        const seriesMap = new Map();
+        Object.entries(state.tileOwnership).forEach(([tId, info]) => {
+          const tile = BOARD_TILES[Number(tId)];
+          const owner = state.players.find(p => p.id === info.ownerId);
+          if (!tile || tile.type !== 'property' || !owner || owner.bankrupt || owner.id === player.id || info.level <= 0) return;
+          const key = `${owner.id}:${tile.groupId}`;
+          if (!seriesMap.has(key)) {
+            seriesMap.set(key, { key, owner, groupId: tile.groupId, group: COLOR_GROUPS[tile.groupId], items: [] });
           }
-        } else if (automated) {
-          // Bot targets the highest-rent opponent building
-          opponentBuildings.sort((a, b) => computeTileRent(b.tile, b.info) - computeTileRent(a.tile, a.info));
-          const target = opponentBuildings[0];
-          target.info.level -= 1;
-          addLog(`🌪️ الإعصار ضرب "${target.tile.name}" ديال ${target.owner.name} وهدم ليه بناء!`, 'danger');
+          seriesMap.get(key).items.push({ tile, info });
+        });
+
+        const seriesList = Array.from(seriesMap.values());
+        if (seriesList.length === 0) {
+          player.cash += 70;
+          if (!automated) {
+            await showEventModal({ icon: '🌪️', title: 'إعصار بدون أهداف!', message: 'ما كاين حتى سلسلة مبنية عند الخصوم حالياً، خذ +70 درهم مكافأة.', extra: formatMAD(player.cash) });
+          }
         } else {
-          const opts = opponentBuildings.map(item => ({
-            value: item.tile.id,
-            icon: item.info.level === 3 ? '🏨' : '🏠',
-            label: `${item.tile.name} (ملك ${item.owner.name})`,
-            sub: `المستوى الحالي: ${item.info.level === 3 ? 'فندق' : item.info.level === 2 ? 'منزلين' : 'منزل'} • كراء ${computeTileRent(item.tile, item.info)} د.م`,
-            badge: 'هدم -1 🌪️',
-            accentClass: 'bg-rose-950/75 hover:bg-rose-900/80 border-rose-400/50 text-white'
-          }));
-          const chosenId = await showChoiceModal({
-            icon: '🌪️',
-            title: 'إعصار مدمر!',
-            message: 'ختار مدينة ديال أحد الخصوم باش تهدم فيها منزل أو فندق:',
-            options: opts,
-            allowCancel: false
-          });
-          const picked = opponentBuildings.find(x => x.tile.id === chosenId) || opponentBuildings[0];
-          picked.info.level -= 1;
+          let pickedSeries = seriesList[0];
+          if (automated) {
+            seriesList.sort((a, b) => {
+              const rentA = a.items.reduce((s, x) => s + computeTileRent(x.tile, x.info), 0);
+              const rentB = b.items.reduce((s, x) => s + computeTileRent(x.tile, x.info), 0);
+              return rentB - rentA;
+            });
+            pickedSeries = seriesList[0];
+          } else {
+            const opts = seriesList.map(s => ({
+              value: s.key,
+              icon: '🌪️',
+              label: `سلسلة ${s.group.name} (ملك ${s.owner.name})`,
+              sub: `المدن المتضررة: ${s.items.map(x => x.tile.name).join('، ')}`,
+              badge: `-${s.items.length} منزل`,
+              accentClass: 'bg-rose-950/75 hover:bg-rose-900/80 border-rose-400/50 text-white'
+            }));
+            const chosenKey = await showChoiceModal({
+              icon: '🌪️',
+              title: 'إعصار على سلسلة كاملة!',
+              message: 'ختار سلسلة لونية مبنية عند الخصوم باش تهدم منزل واحد من كل مدينة فيها:',
+              options: opts,
+              allowCancel: false
+            });
+            pickedSeries = seriesList.find(s => s.key === chosenKey) || seriesList[0];
+          }
+
+          pickedSeries.items.forEach(({ info }) => { info.level = Math.max(0, info.level - 1); });
           SoundFX.tornado();
-          addLog(`🌪️ ${player.name} وجّه الإعصار نحو "${picked.tile.name}" (${picked.owner.name}) وهدم ليه بناء!`, 'danger');
+          dom.centerPrompt.textContent = `🌪️ الإعصار هدم منزلاً من كل مدينة في سلسلة ${pickedSeries.group.name} (${pickedSeries.owner.name})!`;
+        }
+      } else if (card.kind === 'rent_discount_50') {
+        // Put -50% rent discount on any owned city so anyone landing on it pays half rent!
+        let targets = Object.entries(state.tileOwnership)
+          .map(([tId, info]) => ({ tile: BOARD_TILES[Number(tId)], info, owner: state.players.find(p => p.id === info.ownerId) }))
+          .filter(x => x.tile && x.tile.type === 'property' && x.owner && !x.owner.bankrupt && !x.info.mortgaged && !x.info.discount50);
+
+        // Prioritize opponents' cities first, fallback to any owned city
+        const oppTargets = targets.filter(x => x.owner.id !== player.id);
+        if (oppTargets.length > 0) targets = oppTargets;
+
+        if (targets.length === 0) {
+          player.cash += 80;
+          if (!automated) {
+            await showEventModal({ icon: '🏷️', title: 'بطاقة تخفيض -50%', message: 'ما كاين حتى مدينة متاحة للتخفيض حالياً! خذ +80 درهم تعويض.', extra: formatMAD(player.cash) });
+          }
+        } else {
+          targets.sort((a, b) => computeTileRent(b.tile, b.info) - computeTileRent(a.tile, a.info));
+          let picked = targets[0];
+
+          if (!automated) {
+            const opts = targets.map(item => {
+              const curRent = computeTileRent(item.tile, item.info);
+              const halfRent = Math.max(1, Math.round(curRent * 0.5));
+              return {
+                value: item.tile.id,
+                icon: '🏷️',
+                label: `${item.tile.name} (ملك ${item.owner.name})`,
+                sub: `الكراء الحالي: ${curRent} د.م ← غادي يولي ${halfRent} د.م (-50%)`,
+                badge: '-50% كراء',
+                accentClass: 'bg-cyan-950/75 hover:bg-cyan-900/80 border-cyan-400/50 text-white'
+              };
+            });
+            const chosenId = await showChoiceModal({
+              icon: '🏷️',
+              title: 'تخفيض -50% على الكراء!',
+              message: 'ختار أي مدينة مملوكة باش أي لاعب ينزل عليها يخلّص نص الكراء فقط:',
+              options: opts,
+              allowCancel: false
+            });
+            picked = targets.find(x => x.tile.id === chosenId) || targets[0];
+          }
+
+          picked.info.discount50 = true;
+          SoundFX.chance();
+          const newRent = computeTileRent(picked.tile, picked.info);
+          dom.centerPrompt.textContent = `🏷️ تخفيض -50% على "${picked.tile.name}"! الكراء ولا ${newRent} د.م فقط!`;
         }
       } else if (card.kind === 'mystery_gift') {
         const prizes = [
@@ -4431,8 +4494,8 @@
           }
         }
 
-        // Main 3D Dice Roll
-        dom.centerPrompt.textContent = `🎲 ${player.name} كيرمي النرد 3D...`;
+        // Main Dice Roll
+        dom.centerPrompt.textContent = `🎲 ${player.name} كيرمي النرد...`;
         const { d1, d2, total } = await animateDiceRoll3D(automated);
         state.lastDiceTotal = total;
         const isDoubles = d1 === d2 && !escapedJailViaRoll;
@@ -4739,7 +4802,7 @@
       dom.setupModal.classList.add('hidden');
 
       const first = getCurrentPlayer();
-      dom.centerPrompt.textContent = `بدات اللعبة 3D! دور ${first.token} ${first.name} دابا.`;
+      dom.centerPrompt.textContent = `بدات اللعبة! دور ${first.token} ${first.name} دابا.`;
       addLog(`🚀 بدات موروبولي المغرب 3D بـ ${state.players.length} لاعبين! الرصيد الابتدائي: ${formatMAD(state.startingCash)}.`, 'money');
 
       renderBoardHighlights();
@@ -4789,32 +4852,32 @@
         });
       });
 
-      // Trade modal & volume sliders
+      // Unified Trade Modal & single volume slider
       dom.btnCloseTrade.addEventListener('click', () => { SoundFX.click(); closeTradeModal(); });
       dom.btnCancelTrade.addEventListener('click', () => { SoundFX.click(); closeTradeModal(); });
       dom.btnSubmitTrade.addEventListener('click', handleSubmitTrade);
 
-      dom.tradeOfferCashSlider.addEventListener('input', () => {
+      dom.btnCashModeOffer.addEventListener('click', () => {
+        SoundFX.click();
+        state.trade.cashMode = 'offer';
+        state.trade.requestCash = 0;
+        dom.tradeCashSlider.value = String(state.trade.offerCash);
         dom.aiNegotiationBox.classList.add('hidden');
-        updateTradeSummary();
-      });
-      dom.tradeRequestCashSlider.addEventListener('input', () => {
-        dom.aiNegotiationBox.classList.add('hidden');
-        updateTradeSummary();
+        renderTradeBuilder();
       });
 
-      document.querySelectorAll('.trade-cash-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          SoundFX.click();
-          const side = btn.dataset.side;
-          const delta = btn.dataset.delta;
-          const slider = side === 'offer' ? dom.tradeOfferCashSlider : dom.tradeRequestCashSlider;
-          const maxVal = Number(slider.max) || 0;
-          if (delta === 'reset') slider.value = '0';
-          else slider.value = String(Math.min(maxVal, Math.max(0, (Number(slider.value) || 0) + Number(delta))));
-          dom.aiNegotiationBox.classList.add('hidden');
-          updateTradeSummary();
-        });
+      dom.btnCashModeRequest.addEventListener('click', () => {
+        SoundFX.click();
+        state.trade.cashMode = 'request';
+        state.trade.offerCash = 0;
+        dom.tradeCashSlider.value = String(state.trade.requestCash);
+        dom.aiNegotiationBox.classList.add('hidden');
+        renderTradeBuilder();
+      });
+
+      dom.tradeCashSlider.addEventListener('input', () => {
+        dom.aiNegotiationBox.classList.add('hidden');
+        updateTradeSummary();
       });
 
       dom.btnAcceptAICounter.addEventListener('click', () => {
@@ -4829,8 +4892,15 @@
         SoundFX.click();
         state.trade.offerCities = new Set(c.offerCities);
         state.trade.requestCities = new Set(c.requestCities);
-        dom.tradeOfferCashSlider.value = String(c.offerCash);
-        dom.tradeRequestCashSlider.value = String(c.requestCash);
+        if (c.requestCash > 0) {
+          state.trade.cashMode = 'request';
+          state.trade.requestCash = c.requestCash;
+          state.trade.offerCash = 0;
+        } else {
+          state.trade.cashMode = 'offer';
+          state.trade.offerCash = c.offerCash;
+          state.trade.requestCash = 0;
+        }
         dom.aiNegotiationBox.classList.add('hidden');
         renderTradeBuilder();
       });
