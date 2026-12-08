@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>موروبولي المغرب — النسخة الملكية المطورة</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +26,16 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
     body {
       font-family: 'Cairo', 'Tajawal', sans-serif;
       background:
@@ -34,15 +44,17 @@
         radial-gradient(ellipse at 50% 95%, rgba(99, 102, 241, 0.12), transparent 50%),
         var(--bg-obsidian);
       color: #f8fafc;
-      min-height: 100vh;
-      overflow-x: hidden;
     }
 
-    @media (min-width: 1024px) {
-      body {
-        height: 100vh;
-        overflow: hidden;
-      }
+    #app {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      padding-top: max(6px, env(safe-area-inset-top));
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+      padding-left: max(6px, env(safe-area-inset-left));
+      padding-right: max(6px, env(safe-area-inset-right));
     }
 
     /* Moroccan Zellige Geometric Center */
@@ -58,43 +70,38 @@
     }
 
     /* =====================================================================
-       3D RECTANGULAR TABLETOP STAGE (Fits cleanly on widescreen displays)
+       3D RECTANGULAR TABLETOP STAGE (Auto-fit via ResizeObserver on ALL screens)
        ===================================================================== */
     .board-3d-viewport {
       perspective: 1450px;
-      perspective-origin: 50% 40%;
+      perspective-origin: 50% 42%;
       width: 100%;
       height: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      overflow: visible;
-      padding: 6px 4px 22px;
+      overflow: hidden;
+      padding: 4px;
     }
 
     .board-3d-slab {
       position: relative;
       width: 100%;
-      max-width: 1040px;
+      max-width: 1060px;
       aspect-ratio: 11.4 / 8.7;
       transform-style: preserve-3d;
       transform: rotateX(var(--board-tilt)) rotateZ(var(--board-rot-z)) scale(var(--board-scale));
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-      border-radius: 22px;
-      padding: 8px;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      border-radius: 20px;
+      padding: 7px;
       background: linear-gradient(145deg, #1d293f 0%, #0d1526 50%, #152137 100%);
       border: 2px solid rgba(245, 158, 11, 0.42);
       box-shadow:
-        0 26px 48px rgba(0, 0, 0, 0.78),
-        0 10px 18px rgba(0, 0, 0, 0.65),
+        0 20px 42px rgba(0, 0, 0, 0.78),
+        0 8px 16px rgba(0, 0, 0, 0.65),
         inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    }
-
-    @media (min-width: 1024px) {
-      .board-3d-slab {
-        width: min(100%, 1040px, calc((100vh - 104px) * 1.35));
-      }
+      flex-shrink: 0;
     }
 
     /* 3D Extruded Table Front Lip (Real depth edge) */
@@ -103,14 +110,14 @@
       position: absolute;
       left: 6px;
       right: 6px;
-      bottom: -16px;
-      height: 16px;
+      bottom: -14px;
+      height: 14px;
       background: linear-gradient(180deg, #92400e 0%, #451a03 45%, #1c0f08 100%);
-      border-bottom-left-radius: 16px;
-      border-bottom-right-radius: 16px;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
       transform-origin: top center;
       transform: rotateX(-82deg);
-      box-shadow: 0 18px 34px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.85);
       border-bottom: 2px solid rgba(251, 191, 36, 0.45);
       pointer-events: none;
     }
@@ -134,7 +141,7 @@
       display: grid;
       grid-template-columns: 1.18fr repeat(9, minmax(0, 1fr)) 1.18fr;
       grid-template-rows: 1.18fr repeat(7, minmax(0, 1fr)) 1.18fr;
-      gap: 3px;
+      gap: 2.5px;
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
@@ -142,7 +149,7 @@
 
     @media (min-width: 768px) {
       .board-grid {
-        gap: 4px;
+        gap: 3.5px;
       }
     }
 
@@ -150,11 +157,11 @@
       direction: rtl;
       grid-column: 2 / 11;
       grid-row: 2 / 9;
-      border-radius: 16px;
+      border-radius: 14px;
       border: 1.5px solid rgba(245, 158, 11, 0.28);
       box-shadow:
-        inset 0 0 42px rgba(0, 0, 0, 0.65),
-        0 8px 24px rgba(0, 0, 0, 0.45);
+        inset 0 0 36px rgba(0, 0, 0, 0.65),
+        0 8px 20px rgba(0, 0, 0, 0.45);
       transform: translateZ(2px);
       transform-style: preserve-3d;
     }
@@ -166,12 +173,12 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border-radius: 8px;
+      border-radius: 7px;
       background: linear-gradient(165deg, rgba(28, 40, 62, 0.98), rgba(12, 19, 34, 0.99));
       border: 1.5px solid rgba(148, 163, 184, 0.22);
       box-shadow:
-        0 3px 0 #070c17,
-        0 5px 10px rgba(0, 0, 0, 0.55),
+        0 2px 0 #070c17,
+        0 4px 8px rgba(0, 0, 0, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
       overflow: visible;
       transform-style: preserve-3d;
@@ -179,7 +186,9 @@
       transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
       cursor: pointer;
       user-select: none;
+      touch-action: manipulation;
       min-height: 0;
+      min-width: 0;
     }
 
     .tile-card:hover {
@@ -579,6 +588,7 @@
 
     .btn-game {
       transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      touch-action: manipulation;
     }
     .btn-game:hover:not(:disabled) {
       transform: translateY(-1px);
@@ -592,6 +602,254 @@
       cursor: not-allowed;
     }
 
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* =====================================================================
+       RESPONSIVE ZERO-SCROLL LAYOUT MODES
+       data-layout = desktop | tablet-portrait | phone-portrait | phone-landscape
+       ===================================================================== */
+
+    /* --- Compact Board Mode (Phone Portrait & Phone Landscape) --- */
+    [data-layout="phone-portrait"] .board-3d-viewport,
+    [data-layout="phone-landscape"] .board-3d-viewport {
+      padding: 2px;
+    }
+
+    [data-layout="phone-portrait"] .board-3d-slab,
+    [data-layout="phone-landscape"] .board-3d-slab {
+      padding: 4px;
+      border-radius: 13px;
+      border-width: 1.5px;
+    }
+
+    [data-layout="phone-portrait"] .board-3d-slab::before,
+    [data-layout="phone-landscape"] .board-3d-slab::before {
+      height: 8px;
+      bottom: -8px;
+      border-bottom-left-radius: 10px;
+      border-bottom-right-radius: 10px;
+    }
+
+    [data-layout="phone-portrait"] .board-grid,
+    [data-layout="phone-landscape"] .board-grid {
+      gap: 2px;
+    }
+
+    [data-layout="phone-portrait"] .tile-card,
+    [data-layout="phone-landscape"] .tile-card {
+      border-radius: 5px;
+      border-width: 1px;
+      box-shadow: 0 1px 0 #070c17, 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-layout="phone-portrait"] .tile-color-bar,
+    [data-layout="phone-landscape"] .tile-color-bar {
+      height: 7px;
+      padding: 0 2px;
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+    }
+
+    [data-layout="phone-portrait"] .tile-owner-dot,
+    [data-layout="phone-landscape"] .tile-owner-dot {
+      width: 6px;
+      height: 6px;
+    }
+
+    [data-layout="phone-portrait"] .house-3d,
+    [data-layout="phone-landscape"] .house-3d {
+      width: 5px;
+      height: 5px;
+    }
+    [data-layout="phone-portrait"] .house-3d::before,
+    [data-layout="phone-landscape"] .house-3d::before {
+      top: -3px;
+      height: 3px;
+    }
+    [data-layout="phone-portrait"] .hotel-3d,
+    [data-layout="phone-landscape"] .hotel-3d {
+      width: 8px;
+      height: 7px;
+      font-size: 5px;
+    }
+
+    [data-layout="phone-portrait"] .tile-icon,
+    [data-layout="phone-landscape"] .tile-icon {
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    [data-layout="phone-portrait"] .tile-name,
+    [data-layout="phone-landscape"] .tile-name {
+      font-size: 6.5px;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+    }
+
+    [data-layout="phone-portrait"] .tile-meta,
+    [data-layout="phone-landscape"] .tile-meta {
+      font-size: 6px;
+      line-height: 1;
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    [data-layout="phone-portrait"] .board-center,
+    [data-layout="phone-landscape"] .board-center {
+      border-radius: 10px;
+      padding: 6px !important;
+    }
+
+    [data-layout="phone-portrait"] .dice-scene-3d,
+    [data-layout="phone-landscape"] .dice-scene-3d {
+      width: 38px;
+      height: 38px;
+    }
+
+    [data-layout="phone-portrait"] .cube-3d,
+    [data-layout="phone-landscape"] .cube-3d {
+      border-radius: 9px;
+      padding: 5px;
+      gap: 2px;
+      border-width: 1.5px;
+      box-shadow: 0 3px 0 #94a3b8, 0 5px 10px rgba(0, 0, 0, 0.65), inset 0 1px 3px rgba(255, 255, 255, 0.95);
+    }
+
+    [data-layout="phone-portrait"] .pip,
+    [data-layout="phone-landscape"] .pip {
+      max-width: 7px;
+      max-height: 7px;
+    }
+
+    /* Standard Pawn Sizing on Tablet & Desktop */
+    .pawn-size-1 { width: 28px; height: 28px; font-size: 16px; }
+    .pawn-size-2 { width: 24px; height: 24px; font-size: 13px; }
+    .pawn-size-3 { width: 20px; height: 20px; font-size: 11px; }
+    .pawn-size-4 { width: 17px; height: 17px; font-size: 9px; }
+
+    [data-layout="tablet-portrait"] .pawn-size-1 { width: 24px; height: 24px; font-size: 14px; }
+    [data-layout="tablet-portrait"] .pawn-size-2 { width: 20px; height: 20px; font-size: 11px; }
+    [data-layout="tablet-portrait"] .pawn-size-3 { width: 17px; height: 17px; font-size: 9.5px; }
+    [data-layout="tablet-portrait"] .pawn-size-4 { width: 15px; height: 15px; font-size: 8px; }
+
+    /* Compact Pawn Sizing on Phone Boards */
+    [data-layout="phone-portrait"] .pawn-3d-figure,
+    [data-layout="phone-landscape"] .pawn-3d-figure {
+      border-width: 1.5px;
+    }
+    [data-layout="phone-portrait"] .pawn-size-1,
+    [data-layout="phone-landscape"] .pawn-size-1 { width: 17px; height: 17px; font-size: 10px; }
+    [data-layout="phone-portrait"] .pawn-size-2,
+    [data-layout="phone-landscape"] .pawn-size-2 { width: 14px; height: 14px; font-size: 8.5px; }
+    [data-layout="phone-portrait"] .pawn-size-3,
+    [data-layout="phone-landscape"] .pawn-size-3 { width: 12px; height: 12px; font-size: 7px; }
+    [data-layout="phone-portrait"] .pawn-size-4,
+    [data-layout="phone-landscape"] .pawn-size-4 { width: 10px; height: 10px; font-size: 6px; }
+
+    /* --- Main Arena Grid Switching --- */
+    #mainArena {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    /* Desktop: 12-col split (8 cols board + 4 cols players) */
+    [data-layout="desktop"] #mainArena {
+      grid-template-columns: minmax(0, 8fr) minmax(300px, 4fr);
+      grid-template-rows: minmax(0, 1fr);
+    }
+
+    /* Tablet Portrait: Vertical split — spacious Board on top, 2-col Players Hub below */
+    [data-layout="tablet-portrait"] #mainArena {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 58fr) minmax(0, 42fr);
+    }
+
+    [data-layout="tablet-portrait"] #playersList {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      align-content: start;
+    }
+    [data-layout="tablet-portrait"] #playersList > * + * {
+      margin-top: 0 !important;
+    }
+    [data-layout="tablet-portrait"] .player-card-expanded {
+      grid-column: 1 / -1;
+    }
+
+    /* Phone Portrait: Compact Players Bar + Board Stage + Bottom Command Dock */
+    [data-layout="phone-portrait"] #mainArena {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 6px;
+    }
+    [data-layout="phone-portrait"] #desktopAsideSlot {
+      display: none !important;
+    }
+
+    /* Phone Landscape: Board left + Tabbed Control/Players Side Dock right */
+    [data-layout="phone-landscape"] #mainArena {
+      grid-template-columns: minmax(0, 1fr) clamp(235px, 37vw, 330px);
+      grid-template-rows: minmax(0, 1fr);
+      gap: 6px;
+    }
+    [data-layout="phone-landscape"] #desktopAsideSlot {
+      display: none !important;
+    }
+
+    /* Compact Header adjustments on short/small screens */
+    [data-layout="phone-landscape"] #appHeader {
+      padding: 4px 10px;
+      border-radius: 12px;
+    }
+    [data-layout="phone-portrait"] #appHeader {
+      padding: 6px 10px;
+      border-radius: 14px;
+    }
+
+    /* Compact Board Center tweaks when controls are docked outside */
+    [data-layout="phone-portrait"] #centerPriceHint,
+    [data-layout="phone-landscape"] #centerPriceHint {
+      display: none;
+    }
+    [data-layout="phone-portrait"] #centerBrandTitle,
+    [data-layout="phone-landscape"] #centerBrandTitle {
+      font-size: 0.9rem;
+      line-height: 1.15;
+    }
+    [data-layout="phone-portrait"] #centerPrompt,
+    [data-layout="phone-landscape"] #centerPrompt {
+      font-size: 10.5px;
+      line-height: 1.25;
+      min-height: 1.6rem;
+    }
+
+    /* Slide-Up Bottom Sheet Drawer (Phone Portrait Players & Properties) */
+    @keyframes drawerSlideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .drawer-sheet-anim {
+      animation: drawerSlideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Compact height safeguard for laptops & shorter portrait tablets */
+    @media (max-height: 760px) and (min-width: 1024px) {
+      .dice-scene-3d { width: 44px; height: 44px; }
+      #centerBrandTitle { font-size: 1.15rem; }
+      #centerPrompt { font-size: 12px; min-height: 1.5rem; }
+      .board-center { padding: 8px 10px !important; }
+    }
+    @media (max-height: 900px) {
+      [data-layout="tablet-portrait"] .dice-scene-3d { width: 42px; height: 42px; }
+      [data-layout="tablet-portrait"] #centerBrandTitle { font-size: 1.1rem; }
+      [data-layout="tablet-portrait"] .board-center { padding: 8px !important; }
+    }
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.55); border-radius: 999px; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.3); border-radius: 999px; }
@@ -599,99 +857,98 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-500/30 selection:text-amber-200">
-  <!-- Full-Viewport Rectangular Game Shell -->
-  <div id="app" class="min-h-screen lg:h-screen flex flex-col max-w-[1680px] mx-auto px-2 sm:px-3.5 py-2 gap-2">
+  <!-- Zero-Scroll Full-Viewport Responsive Game Shell -->
+  <div id="app" class="flex flex-col max-w-[1680px] mx-auto gap-1.5 sm:gap-2">
 
-    <!-- Compact Sleek Top Header -->
-    <header class="shrink-0 flex flex-wrap items-center justify-between gap-2 bg-slate-900/85 backdrop-blur-md border border-slate-700/65 rounded-2xl px-3.5 py-2 shadow-lg">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500/25 via-amber-500/25 to-red-500/25 border border-amber-400/45 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6 text-amber-400" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+    <!-- Compact Single-Row Top Header -->
+    <header id="appHeader" class="shrink-0 flex items-center justify-between gap-2 bg-slate-900/88 backdrop-blur-md border border-slate-700/65 rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 shadow-lg">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500/25 via-amber-500/25 to-red-500/25 border border-amber-400/45 flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4 sm:w-6 sm:h-6 text-amber-400" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <polygon points="18,3 22,13 33,13 24,20 27,31 18,24 9,31 12,20 3,13 14,13" stroke="currentColor" stroke-width="2" fill="rgba(245,158,11,0.18)" />
             <circle cx="18" cy="17" r="4" fill="#10b981" />
           </svg>
         </div>
-        <div class="leading-tight">
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-xl font-black tracking-tight bg-gradient-to-l from-amber-300 via-yellow-400 to-emerald-400 bg-clip-text text-transparent">
+        <div class="leading-tight min-w-0">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <h1 class="text-sm sm:text-lg lg:text-xl font-black tracking-tight bg-gradient-to-l from-amber-300 via-yellow-400 to-emerald-400 bg-clip-text text-transparent truncate">
               موروبولي المغرب
             </h1>
-            <span class="text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            <span id="headerRoundPill" class="lg:hidden text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+              د 1
+            </span>
+            <span class="hidden xl:inline-flex text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
               36 خانة • قطارات 🚆 • ماء وكهرباء ⚡💧 • مزاد 🔨
             </span>
           </div>
         </div>
       </div>
 
-      <!-- Controls -->
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="btnCamera3D" type="button" title="تغيير زاوية الكاميرا ثلاثية الأبعاد" class="btn-game px-2.5 py-1.5 rounded-xl bg-indigo-900/70 hover:bg-indigo-800/80 border border-indigo-400/45 text-xs font-extrabold text-indigo-200 flex items-center gap-1.5">
+      <!-- Compact Single-Row Controls -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="btnCamera3D" type="button" title="تغيير زاوية الكاميرا ثلاثية الأبعاد" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-indigo-900/70 hover:bg-indigo-800/80 border border-indigo-400/45 text-[11px] sm:text-xs font-extrabold text-indigo-200 flex items-center gap-1">
           <span>🎥</span>
-          <span id="cameraLabel">3D مائل</span>
+          <span id="cameraLabel" class="hidden sm:inline">3D مائل</span>
         </button>
 
-        <button id="btnRules" type="button" class="btn-game px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-slate-200 flex items-center gap-1">
+        <button id="btnRules" type="button" title="قواعد اللعبة" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center gap-1">
           <span>📜</span>
-          <span class="hidden sm:inline">القواعد</span>
+          <span class="hidden md:inline">القواعد</span>
         </button>
 
-        <button id="btnSound" type="button" title="تفعيل أو كتم الصوت" class="btn-game px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-xs font-bold text-slate-200 flex items-center gap-1">
+        <button id="btnSound" type="button" title="تفعيل أو كتم الصوت" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center gap-1">
           <span id="soundIcon">🔊</span>
-          <span id="soundLabel" class="hidden md:inline">الصوت</span>
+          <span id="soundLabel" class="hidden lg:inline">الصوت</span>
         </button>
 
-        <button id="btnNewSetup" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 text-xs font-black shadow-md shadow-amber-500/20 flex items-center gap-1">
+        <button id="btnNewSetup" type="button" title="لعبة جديدة" class="btn-game px-2 sm:px-3 py-1.5 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 text-[11px] sm:text-xs font-black shadow-md shadow-amber-500/20 flex items-center gap-1">
           <span>🔄</span>
-          <span>لعبة جديدة</span>
+          <span class="hidden sm:inline">لعبة جديدة</span>
         </button>
       </div>
     </header>
 
-    <!-- Main Rectangular Widescreen Arena -->
-    <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+    <!-- Main Responsive Zero-Scroll Arena -->
+    <main id="mainArena">
 
-      <!-- Primary Column: 3D Rectangular Board (8 cols on lg+) -->
-      <section class="lg:col-span-8 flex flex-col min-h-0 gap-1.5">
-        <!-- Mobile Turn Banner -->
-        <div id="mobileTurnStrip" class="lg:hidden flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-700/70 rounded-xl px-3 py-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="mobPlayerToken" class="w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-sm shrink-0 shadow">🦁</span>
-            <span id="mobPlayerName" class="font-extrabold text-sm truncate">...</span>
-            <span id="mobPlayerCash" class="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/25 shrink-0">0 د.م</span>
-          </div>
-          <span id="mobStatusHint" class="text-[11px] text-amber-300 font-semibold truncate">دورك دابا</span>
+      <!-- Primary Column: Compact Players Strip (phone portrait) + Board Stage + Command Dock (phone portrait) -->
+      <section id="boardSection" class="flex flex-col min-h-0 min-w-0 gap-1.5 overflow-hidden">
+
+        <!-- Phone Portrait Organized Players Quick-Strip (Tap any player to manage properties!) -->
+        <div id="compactPlayersBar" class="hidden shrink-0 items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <!-- Populated dynamically on phone portrait -->
         </div>
 
-        <!-- 3D Perspective Stage -->
-        <div class="flex-1 min-h-[430px] lg:min-h-0 bg-slate-900/45 border border-slate-800/80 rounded-3xl flex items-center justify-center overflow-hidden relative">
+        <!-- Auto-Fit 3D/2D Perspective Stage -->
+        <div id="boardStage" class="flex-1 min-h-0 bg-slate-900/45 border border-slate-800/80 rounded-2xl sm:rounded-3xl flex items-center justify-center overflow-hidden relative">
           <div class="board-3d-viewport">
             <div id="boardSlab3D" class="board-3d-slab">
               <div id="boardGrid" class="board-grid">
                 <!-- 36 tiles injected dynamically around the 9x7 central hub -->
-                <div id="boardCenter" class="board-center zellige-bg flex flex-col items-center justify-between p-2 sm:p-3.5 text-center relative overflow-hidden">
+                <div id="boardCenter" class="board-center zellige-bg flex flex-col items-center justify-between p-2 sm:p-3 text-center relative overflow-hidden">
                   <!-- Top Info Bar -->
-                  <div class="w-full flex items-center justify-between gap-2 text-[10px] sm:text-xs">
-                    <span class="px-2.5 py-0.5 rounded-full bg-slate-950/85 border border-slate-700/70 font-bold text-amber-300">
+                  <div class="w-full flex items-center justify-between gap-1.5 text-[10px] sm:text-xs shrink-0">
+                    <span id="centerPriceHint" class="px-2 py-0.5 rounded-full bg-slate-950/85 border border-slate-700/70 font-bold text-amber-300 truncate">
                       🇲🇦 من الرخيص (60) للغالي (500)
                     </span>
-                    <span id="roundBadge" class="px-2.5 py-0.5 rounded-full bg-slate-950/85 border border-slate-700/70 font-bold text-emerald-300">
+                    <span id="roundBadge" class="px-2 py-0.5 rounded-full bg-slate-950/85 border border-slate-700/70 font-bold text-emerald-300 mx-auto sm:mx-0 shrink-0">
                       الدورة 1
                     </span>
                   </div>
 
                   <!-- Center Action Hub & 3D Dice -->
-                  <div class="my-auto flex flex-col items-center justify-center gap-2 sm:gap-2.5 w-full max-w-lg px-1">
-                    <div class="space-y-0.5">
-                      <div class="text-base sm:text-2xl font-black tracking-wide text-amber-300 drop-shadow">
+                  <div class="my-auto flex flex-col items-center justify-center gap-1 sm:gap-2 w-full max-w-lg px-1 min-h-0">
+                    <div class="space-y-0.5 w-full">
+                      <div id="centerBrandTitle" class="text-sm sm:text-xl lg:text-2xl font-black tracking-wide text-amber-300 drop-shadow leading-tight">
                         موروبولي المغرب
                       </div>
-                      <p id="centerPrompt" class="text-[11px] sm:text-sm text-slate-100 font-bold line-clamp-2 min-h-[2rem] flex items-center justify-center px-2">
+                      <p id="centerPrompt" class="text-[11px] sm:text-xs lg:text-sm text-slate-100 font-bold line-clamp-2 min-h-[1.8rem] flex items-center justify-center px-1">
                         ارمي النرد باش تبدأ الجولة ديالك!
                       </p>
                     </div>
 
-                    <!-- True 3D Rolling Dice Cubes -->
-                    <div class="flex items-center justify-center gap-5 sm:gap-7 py-1">
+                    <!-- True 3D Rolling Dice Cubes (Also Tappable to Roll!) -->
+                    <div id="diceTapArea" title="اضغط لرمي النرد" class="flex items-center justify-center gap-3.5 sm:gap-6 py-0.5 cursor-pointer select-none">
                       <div class="dice-scene-3d">
                         <div id="dieCube1" class="cube-3d"></div>
                       </div>
@@ -700,71 +957,131 @@
                       </div>
                     </div>
 
-                    <!-- Primary Action Buttons -->
-                    <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 w-full">
-                      <button id="btnRollDice" type="button" class="btn-game px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 border border-emerald-300/35 flex items-center gap-1.5">
-                        <span id="rollDiceIcon">🎲</span>
-                        <span id="rollDiceLabel">ارمي النرد</span>
-                      </button>
+                    <!-- Primary Action Slot (Relocated cleanly to Command Dock on phones) -->
+                    <div id="centerControlsSlot" class="w-full flex justify-center empty:hidden">
+                      <div id="primaryActionsRow" class="flex items-center justify-center gap-1.5 sm:gap-2 w-full flex-wrap">
+                        <button id="btnRollDice" type="button" class="btn-game px-3.5 sm:px-5 py-2 rounded-xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 border border-emerald-300/35 flex items-center justify-center gap-1.5">
+                          <span id="rollDiceIcon">🎲</span>
+                          <span id="rollDiceLabel" class="truncate">ارمي النرد</span>
+                        </button>
 
-                      <button id="btnOpenTradeCenter" type="button" class="btn-game px-3 sm:px-4 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm border border-indigo-300/35 shadow-md flex items-center gap-1.5">
-                        <span>🤝</span>
-                        <span>صفقة ذكية</span>
-                      </button>
+                        <button id="btnOpenTradeCenter" type="button" class="btn-game px-2.5 sm:px-3.5 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm border border-indigo-300/35 shadow-md flex items-center justify-center gap-1">
+                          <span>🤝</span>
+                          <span class="whitespace-nowrap">صفقة</span>
+                        </button>
 
-                      <button id="btnEndTurn" type="button" disabled class="btn-game px-3.5 sm:px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold text-xs sm:text-sm border border-amber-400/40 flex items-center gap-1.5">
-                        <span>⏭️</span>
-                        <span>سالي الدور</span>
-                      </button>
+                        <button id="btnEndTurn" type="button" disabled class="btn-game px-2.5 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold text-xs sm:text-sm border border-amber-400/40 flex items-center justify-center gap-1">
+                          <span>⏭️</span>
+                          <span class="whitespace-nowrap">سالي</span>
+                        </button>
+
+                        <!-- Phone-Portrait Portfolio Drawer Toggle Button -->
+                        <button id="btnOpenPlayersDrawer" type="button" class="hidden btn-game relative px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-emerald-300 font-extrabold text-xs border border-emerald-400/40 items-center justify-center gap-1 shrink-0">
+                          <span>💼</span>
+                          <span id="drawerPropsBadge" class="text-[10px] font-black bg-emerald-500/20 text-emerald-200 px-1.5 py-0.2 rounded-md border border-emerald-400/30">0</span>
+                        </button>
+                      </div>
                     </div>
 
-                    <!-- Contextual Quick Action Strip (Buy / Auction / Train / Jail) right in Center! -->
-                    <div id="actionButtonsArea" class="flex flex-wrap items-center justify-center gap-1.5 min-h-[30px]">
-                      <!-- Populated dynamically -->
+                    <!-- Contextual Quick Action Slot (Buy / Auction / Train / Jail) -->
+                    <div id="centerActionsSlot" class="w-full flex justify-center empty:hidden">
+                      <div id="actionButtonsArea" class="flex flex-wrap items-center justify-center gap-1.5 empty:hidden">
+                        <!-- Populated dynamically -->
+                      </div>
                     </div>
                   </div>
 
-                  <!-- Selected Tile Quick Inspector -->
-                  <div id="tileInspector" class="w-full bg-slate-950/92 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-right flex items-center justify-between gap-2 text-[10px] sm:text-xs">
-                    <div class="min-w-0 flex items-center gap-2">
-                      <span id="inspColorDot" class="w-3.5 h-3.5 rounded shrink-0 border border-white/30"></span>
-                      <div class="truncate">
-                        <span id="inspName" class="font-extrabold text-amber-300">الانطلاق</span>
-                        <span id="inspDetails" class="text-slate-300 mr-1.5">تاخد 200 درهم ملي تفوت عليها</span>
+                  <!-- Selected Tile Quick Inspector Slot -->
+                  <div id="centerInspectorSlot" class="w-full shrink-0 empty:hidden">
+                    <div id="tileInspector" class="w-full bg-slate-950/92 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-right flex items-center justify-between gap-2 text-[10px] sm:text-xs">
+                      <div class="min-w-0 flex items-center gap-2">
+                        <span id="inspColorDot" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded shrink-0 border border-white/30"></span>
+                        <div class="truncate">
+                          <span id="inspName" class="font-extrabold text-amber-300">الانطلاق</span>
+                          <span id="inspDetails" class="text-slate-300 mr-1.5">تاخد 200 درهم ملي تفوت عليها</span>
+                        </div>
                       </div>
+                      <span id="inspOwnerBadge" class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300">
+                        عامة
+                      </span>
                     </div>
-                    <span id="inspOwnerBadge" class="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300">
-                      عامة
-                    </span>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        <!-- Phone Portrait Organized Bottom Command Dock (Zero-Scroll Ergonomic Thumb Zone) -->
+        <div id="mobileCommandDock" class="hidden shrink-0 bg-slate-900/92 backdrop-blur-md border border-slate-700/75 rounded-2xl p-2 shadow-xl flex-col gap-1.5">
+          <div id="mobileDockInspectorSlot" class="w-full"></div>
+          <div id="mobileDockActionsSlot" class="w-full empty:hidden"></div>
+          <div id="mobileDockPrimarySlot" class="w-full"></div>
+        </div>
       </section>
 
-      <!-- Secondary Column: Full-Height Unified Players Capital & Ordered Belongings Hub (4 cols) -->
-      <aside class="lg:col-span-4 flex flex-col min-h-0">
+      <!-- Phone Landscape Tabbed Side Dock (Hidden except in phone-landscape mode) -->
+      <aside id="landscapeSideDock" class="hidden min-h-0 min-w-0 flex-col bg-slate-900/88 backdrop-blur-md border border-slate-700/70 rounded-2xl p-2 shadow-xl gap-1.5 overflow-hidden">
+        <!-- Compact 2-Tab Switcher -->
+        <div class="grid grid-cols-2 gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 shrink-0">
+          <button id="btnTabPlay" type="button" class="btn-game py-1 rounded-lg text-[11px] font-black bg-amber-500/20 border border-amber-400/50 text-amber-200">
+            🎮 التحكم
+          </button>
+          <button id="btnTabPlayers" type="button" class="btn-game py-1 rounded-lg text-[11px] font-bold bg-transparent border border-transparent text-slate-400">
+            💼 اللاعبون
+          </button>
+        </div>
 
-        <!-- Unified Player Capital & Ordered Belongings Hub (Full Height) -->
-        <div class="flex-1 min-h-[420px] lg:min-h-0 bg-slate-900/85 backdrop-blur-md border border-slate-700/65 rounded-2xl p-3 shadow-xl flex flex-col">
-          <div class="flex items-center justify-between mb-2 gap-2 shrink-0">
+        <!-- Tab 1: Play Controls & Selected Tile -->
+        <div id="landscapePlayPane" class="flex-1 min-h-0 flex flex-col justify-between gap-1.5 overflow-y-auto no-scrollbar">
+          <!-- Active Turn Mini Card -->
+          <div id="mobileTurnStrip" class="flex items-center justify-between gap-1.5 bg-slate-950/85 border border-amber-400/35 rounded-xl px-2 py-1.5 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="mobPlayerToken" class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-xs shrink-0 shadow">🦁</span>
+              <div class="min-w-0 leading-tight">
+                <div id="mobPlayerName" class="font-extrabold text-[11px] text-white truncate">...</div>
+                <div id="mobStatusHint" class="text-[9.5px] text-amber-300 font-semibold truncate">ارمي النرد</div>
+              </div>
+            </div>
+            <span id="mobPlayerCash" class="text-[11px] font-black text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded-lg border border-emerald-500/25 shrink-0">0 د.م</span>
+          </div>
+
+          <div id="landscapeControlsSlot" class="w-full shrink-0"></div>
+          <div id="landscapeActionsSlot" class="w-full shrink-0 empty:hidden"></div>
+          <div id="landscapeInspectorSlot" class="w-full shrink-0"></div>
+
+          <!-- Compact Players Cash Summary -->
+          <div id="landscapeMiniRoster" class="grid grid-cols-2 gap-1 mt-auto pt-1 border-t border-slate-800/80 shrink-0"></div>
+        </div>
+
+        <!-- Tab 2: Full Players & Ordered Properties Hub -->
+        <div id="landscapePlayersPane" class="hidden flex-1 min-h-0 flex-col overflow-hidden">
+          <div id="landscapePlayersSlot" class="flex-1 min-h-0 flex flex-col"></div>
+        </div>
+      </aside>
+
+      <!-- Desktop Sidebar & Tablet Portrait Bottom Panel -->
+      <aside id="desktopAsideSlot" class="flex flex-col min-h-0 min-w-0 overflow-hidden">
+
+        <!-- Unified Player Capital & Ordered Belongings Hub (Relocated cleanly across modes!) -->
+        <div id="playersHubCard" class="flex-1 min-h-0 bg-slate-900/88 backdrop-blur-md border border-slate-700/65 rounded-2xl p-2.5 sm:p-3 shadow-xl flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between mb-1.5 gap-2 shrink-0">
             <div class="flex items-center gap-1.5 min-w-0">
               <span>💼</span>
               <h2 class="text-xs sm:text-sm font-black text-amber-300 truncate">
-                اللاعبون، رأس المال والممتلكات (مرتبة)
+                اللاعبون، رأس المال والممتلكات
               </h2>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="currentTurnBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 truncate max-w-[125px]">
+              <span id="currentTurnBadge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 truncate max-w-[115px]">
                 انتظار
               </span>
               <span id="activePlayersCount" class="text-[10px] font-bold text-slate-400">0/0</span>
+              <button id="btnClosePlayersDrawer" type="button" class="hidden w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-black text-xs items-center justify-center border border-slate-600/70">✕</button>
             </div>
           </div>
 
-          <p class="text-[10px] text-slate-400 mb-2 shrink-0">
+          <p class="text-[10px] text-slate-400 mb-1.5 shrink-0 hidden sm:block">
             اضغط على أي لاعب لعرض مدنه المرتبة مع قيمتها والكراء، والبناء أو البيع أو الرهن مباشرة.
           </p>
 
@@ -779,22 +1096,35 @@
   </div>
 
   <!-- =======================================================================
+       PHONE PORTRAIT SLIDE-UP DRAWER FOR PLAYERS & PROPERTIES
+       ======================================================================= -->
+  <div id="playersDrawerOverlay" class="fixed inset-0 z-40 hidden flex-col justify-end">
+    <div id="playersDrawerBackdrop" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
+    <div class="drawer-sheet-anim relative z-10 w-full max-w-lg mx-auto h-[80dvh] flex flex-col px-2 pb-2">
+      <div class="flex justify-center py-1.5 shrink-0">
+        <span class="w-11 h-1.5 rounded-full bg-slate-500/80"></span>
+      </div>
+      <div id="playersDrawerSlot" class="flex-1 min-h-0 flex flex-col"></div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
        MODAL 1: SETUP / NEW GAME (2 to 8 Players)
        ======================================================================= -->
-  <div id="setupModal" class="fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="modal-anim bg-slate-900 border border-slate-700/80 rounded-3xl max-w-xl w-full p-5 shadow-2xl space-y-4 max-h-[94vh] flex flex-col">
-      <div>
-        <span class="inline-block text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
+  <div id="setupModal" class="fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    <div class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3.5 sm:p-5 shadow-2xl space-y-2.5 sm:space-y-4 max-h-[94dvh] flex flex-col overflow-hidden">
+      <div class="shrink-0">
+        <span class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
           موروبولي المغرب — النسخة الكاملة
         </span>
-        <h2 class="text-xl sm:text-2xl font-black text-white">إعداد الجلسة الملكية</h2>
-        <p class="text-xs text-slate-400 mt-0.5">
+        <h2 class="text-lg sm:text-2xl font-black text-white leading-tight">إعداد الجلسة الملكية</h2>
+        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 hidden sm:block">
           قطارات قابلة للنقل 🚆 • ماء وكهرباء بمضاعفة النرد ⚡💧 • مزادات 🔨 • رهن وبيع منازل 🏦 • ذكاء اصطناعي تفاوضي 🤖
         </p>
       </div>
 
-      <div>
-        <label class="block text-xs font-bold text-slate-300 mb-1.5">عدد اللاعبين:</label>
+      <div class="shrink-0">
+        <label class="block text-xs font-bold text-slate-300 mb-1">عدد اللاعبين:</label>
         <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" id="playerCountGroup">
           <button type="button" data-count="2" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">2</button>
           <button type="button" data-count="3" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">3</button>
@@ -806,19 +1136,19 @@
         </div>
       </div>
 
-      <div id="setupPlayersInputs" class="space-y-1.5 overflow-y-auto flex-1 max-h-60 pr-0.5"></div>
+      <div id="setupPlayersInputs" class="space-y-1.5 overflow-y-auto flex-1 min-h-0 pr-0.5"></div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/75 border border-slate-800 rounded-2xl px-3.5 py-2 text-xs">
-        <span class="text-slate-400 font-bold">الرصيد الابتدائي:</span>
-        <div class="flex items-center gap-1.5" id="cashOptGroup">
-          <button type="button" data-cash="1200" class="cash-opt px-2.5 py-1 rounded-lg font-black border bg-slate-800 border-slate-700 text-slate-300">1,200 د.م</button>
-          <button type="button" data-cash="1500" class="cash-opt px-2.5 py-1 rounded-lg font-black border bg-emerald-500/20 border-emerald-400 text-emerald-300">1,500 د.م</button>
-          <button type="button" data-cash="2000" class="cash-opt px-2.5 py-1 rounded-lg font-black border bg-slate-800 border-slate-700 text-slate-300">2,000 د.م</button>
-          <button type="button" data-cash="2500" class="cash-opt px-2.5 py-1 rounded-lg font-black border bg-slate-800 border-slate-700 text-slate-300">2,500 د.م</button>
+      <div class="shrink-0 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/75 border border-slate-800 rounded-2xl px-3 py-2 text-xs">
+        <span class="text-slate-400 font-bold text-[11px] sm:text-xs">الرصيد الابتدائي:</span>
+        <div class="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-1.5 w-full sm:w-auto" id="cashOptGroup">
+          <button type="button" data-cash="1200" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">1,200</button>
+          <button type="button" data-cash="1500" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-emerald-500/20 border-emerald-400 text-emerald-300">1,500</button>
+          <button type="button" data-cash="2000" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">2,000</button>
+          <button type="button" data-cash="2500" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">2,500</button>
         </div>
       </div>
 
-      <button id="btnStartGame" type="button" class="btn-game w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20">
+      <button id="btnStartGame" type="button" class="shrink-0 btn-game w-full py-2.5 sm:py-3 rounded-2xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20">
         🚀 انطلق فـ اللعب!
       </button>
     </div>
@@ -827,8 +1157,8 @@
   <!-- =======================================================================
        MODAL 2: CLEAN FOCUSED TRADE & NEGOTIATION MODAL
        ======================================================================= -->
-  <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="modal-anim bg-slate-900 border border-indigo-400/45 rounded-3xl max-w-xl w-full p-4 shadow-2xl space-y-3 max-h-[92vh] flex flex-col">
+  <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3">
+    <div class="modal-anim bg-slate-900 border border-indigo-400/45 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3 sm:p-4 shadow-2xl space-y-2.5 sm:space-y-3 max-h-[94dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-base sm:text-lg font-black text-indigo-300 flex items-center gap-2">
           <span>🤝</span>
@@ -965,8 +1295,8 @@
   <!-- =======================================================================
        MODAL 3: PUBLIC AUCTION MODAL (When player can't afford or passes on a land)
        ======================================================================= -->
-  <div id="auctionModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="modal-anim bg-slate-900 border border-amber-400/50 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+  <div id="auctionModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
+    <div class="modal-anim bg-slate-900 border border-amber-400/50 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[94dvh] flex flex-col overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
           <span class="text-2xl">🔨</span>
@@ -1040,8 +1370,8 @@
   <!-- =======================================================================
        MODAL 4: DEBT RESCUE MODAL (Sell Houses or Mortgage to Survive!)
        ======================================================================= -->
-  <div id="debtModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="modal-anim bg-slate-900 border border-rose-500/60 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+  <div id="debtModal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
+    <div class="modal-anim bg-slate-900 border border-rose-500/60 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[94dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between gap-2">
         <div>
           <h3 class="text-lg font-black text-rose-400 flex items-center gap-2">
@@ -1074,8 +1404,8 @@
   <!-- =======================================================================
        MODAL 5: INTERACTIVE CHOICE MODAL (Train Transport / Tornado Target / Mystery Gift)
        ======================================================================= -->
-  <div id="choiceModal" class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="modal-anim bg-slate-900 border border-sky-400/45 rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+  <div id="choiceModal" class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
+    <div class="modal-anim bg-slate-900 border border-sky-400/45 rounded-2xl sm:rounded-3xl max-w-md w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[92dvh] flex flex-col overflow-hidden">
       <div class="text-center space-y-1.5">
         <div id="choiceIcon" class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center text-3xl">🚆</div>
         <h3 id="choiceTitle" class="text-lg font-black text-white">اختر وجهتك</h3>
@@ -1091,8 +1421,8 @@
   <!-- =======================================================================
        MODAL 6: RULES MODAL
        ======================================================================= -->
-  <div id="rulesModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-anim bg-slate-900 border border-slate-700/80 rounded-3xl max-w-lg w-full p-5 shadow-2xl space-y-3.5 max-h-[90vh] flex flex-col">
+  <div id="rulesModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    <div class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[92dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-black text-amber-300 flex items-center gap-2"><span>📜</span><span>قواعد موروبولي المغرب</span></h3>
         <button id="btnCloseRules" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
@@ -1113,8 +1443,8 @@
   <!-- =======================================================================
        MODAL 7: EVENT / WINNER MODAL
        ======================================================================= -->
-  <div id="eventModal" class="fixed inset-0 z-50 hidden bg-slate-950/82 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="modal-anim bg-slate-900 border border-amber-400/45 rounded-3xl max-w-md w-full p-5 shadow-2xl text-center space-y-3.5">
+  <div id="eventModal" class="fixed inset-0 z-50 hidden bg-slate-950/82 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    <div class="modal-anim bg-slate-900 border border-amber-400/45 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl text-center space-y-3 max-h-[90dvh] overflow-y-auto">
       <div id="eventIcon" class="w-16 h-16 mx-auto rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-3xl">🎴</div>
       <div class="space-y-1">
         <h3 id="eventTitle" class="text-lg font-black text-white">إشعار</h3>
@@ -1419,6 +1749,10 @@
       gameOver: false,
       selectedTileId: 0,
       cameraIndex: 0,
+      userPickedCamera: false,
+      layoutMode: 'desktop',
+      landscapeTab: 'play',
+      playersDrawerOpen: false,
       // tileId -> { ownerId, level: 0..3, mortgaged: false }
       tileOwnership: {},
       setupCount: 4,
@@ -1446,8 +1780,40 @@
 
     // --- DOM References ---
     const dom = {
+      boardStage: document.getElementById('boardStage'),
+      boardSlab3D: document.getElementById('boardSlab3D'),
       boardGrid: document.getElementById('boardGrid'),
       boardCenter: document.getElementById('boardCenter'),
+      diceTapArea: document.getElementById('diceTapArea'),
+      headerRoundPill: document.getElementById('headerRoundPill'),
+      compactPlayersBar: document.getElementById('compactPlayersBar'),
+      centerControlsSlot: document.getElementById('centerControlsSlot'),
+      centerActionsSlot: document.getElementById('centerActionsSlot'),
+      centerInspectorSlot: document.getElementById('centerInspectorSlot'),
+      primaryActionsRow: document.getElementById('primaryActionsRow'),
+      tileInspector: document.getElementById('tileInspector'),
+      btnOpenPlayersDrawer: document.getElementById('btnOpenPlayersDrawer'),
+      drawerPropsBadge: document.getElementById('drawerPropsBadge'),
+      btnClosePlayersDrawer: document.getElementById('btnClosePlayersDrawer'),
+      mobileCommandDock: document.getElementById('mobileCommandDock'),
+      mobileDockInspectorSlot: document.getElementById('mobileDockInspectorSlot'),
+      mobileDockActionsSlot: document.getElementById('mobileDockActionsSlot'),
+      mobileDockPrimarySlot: document.getElementById('mobileDockPrimarySlot'),
+      landscapeSideDock: document.getElementById('landscapeSideDock'),
+      btnTabPlay: document.getElementById('btnTabPlay'),
+      btnTabPlayers: document.getElementById('btnTabPlayers'),
+      landscapePlayPane: document.getElementById('landscapePlayPane'),
+      landscapePlayersPane: document.getElementById('landscapePlayersPane'),
+      landscapeControlsSlot: document.getElementById('landscapeControlsSlot'),
+      landscapeActionsSlot: document.getElementById('landscapeActionsSlot'),
+      landscapeInspectorSlot: document.getElementById('landscapeInspectorSlot'),
+      landscapePlayersSlot: document.getElementById('landscapePlayersSlot'),
+      landscapeMiniRoster: document.getElementById('landscapeMiniRoster'),
+      desktopAsideSlot: document.getElementById('desktopAsideSlot'),
+      playersHubCard: document.getElementById('playersHubCard'),
+      playersDrawerOverlay: document.getElementById('playersDrawerOverlay'),
+      playersDrawerBackdrop: document.getElementById('playersDrawerBackdrop'),
+      playersDrawerSlot: document.getElementById('playersDrawerSlot'),
       playersList: document.getElementById('playersList'),
       activePlayersCount: document.getElementById('activePlayersCount'),
       currentTurnBadge: document.getElementById('currentTurnBadge'),
@@ -1720,6 +2086,7 @@
 
     // --- Modals ---
     function showEventModal({ icon = '🎴', title = 'إشعار', message = '', extra = '' }) {
+      setPlayersDrawer(false);
       dom.eventIcon.textContent = icon;
       dom.eventTitle.textContent = title;
       dom.eventMessage.textContent = message;
@@ -1743,6 +2110,7 @@
     }
 
     function showChoiceModal({ icon = '🚆', title = 'اختر', message = '', options = [], allowCancel = true, cancelText = 'إغلاق / بقاء هنا' }) {
+      setPlayersDrawer(false);
       dom.choiceIcon.textContent = icon;
       dom.choiceTitle.textContent = title;
       dom.choiceMessage.textContent = message;
@@ -1848,13 +2216,174 @@
       return { d1, d2, total: d1 + d2 };
     }
 
-    // --- 3D Board DOM Rendering ---
+    // --- Responsive Zero-Scroll Layout & Auto-Fit Board Engine ---
+    function computeLayoutMode() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w >= 1024 && h >= 560) return 'desktop';
+      if (w >= 680 && h >= 760) return 'tablet-portrait';
+      if (w >= 520 && h < 760 && w > h) return 'phone-landscape';
+      return 'phone-portrait';
+    }
+
     function applyCameraPreset() {
       const preset = CAMERA_PRESETS[state.cameraIndex % CAMERA_PRESETS.length];
-      document.documentElement.style.setProperty('--board-tilt', preset.tilt);
-      document.documentElement.style.setProperty('--board-rot-z', preset.rotZ);
-      document.documentElement.style.setProperty('--board-scale', preset.scale);
+      const isCompact = state.layoutMode === 'phone-portrait' || state.layoutMode === 'phone-landscape';
+      let tilt = preset.tilt;
+      let rotZ = preset.rotZ;
+      let scale = preset.scale;
+
+      // Keep 3D tilt gentler on compact phone screens so top tiles stay crisp and legible
+      if (isCompact) {
+        if (state.cameraIndex % CAMERA_PRESETS.length === 0) { tilt = '14deg'; scale = '0.98'; }
+        else if (state.cameraIndex % CAMERA_PRESETS.length === 1) { tilt = '20deg'; rotZ = '-3deg'; scale = '0.95'; }
+        else { tilt = '0deg'; rotZ = '0deg'; scale = '1'; }
+      }
+
+      document.documentElement.style.setProperty('--board-tilt', tilt);
+      document.documentElement.style.setProperty('--board-rot-z', rotZ);
+      document.documentElement.style.setProperty('--board-scale', scale);
       dom.cameraLabel.textContent = preset.label;
+      requestAnimationFrame(fitBoardToStage);
+    }
+
+    function fitBoardToStage() {
+      if (!dom.boardStage || !dom.boardSlab3D) return;
+      const stageW = dom.boardStage.clientWidth;
+      const stageH = dom.boardStage.clientHeight;
+      if (stageW < 40 || stageH < 40) return;
+
+      const mode = state.layoutMode;
+      const is2D = (state.cameraIndex % CAMERA_PRESETS.length) === 2;
+      const padX = mode === 'phone-portrait' ? 6 : mode === 'phone-landscape' ? 8 : 16;
+      const padY = is2D
+        ? (mode === 'phone-portrait' || mode === 'phone-landscape' ? 6 : 12)
+        : (mode === 'phone-portrait' || mode === 'phone-landscape' ? 14 : 24);
+
+      const availW = Math.max(120, stageW - padX);
+      const availH = Math.max(120, stageH - padY);
+
+      // Slightly squarer board ratio on phone portrait gives every row extra height for crisp text!
+      const ratio = mode === 'phone-portrait'
+        ? 1.08
+        : mode === 'phone-landscape'
+          ? 1.24
+          : mode === 'tablet-portrait'
+            ? 1.28
+            : (11.4 / 8.7);
+
+      const maxCapW = mode === 'desktop' ? 1060 : availW;
+      let w = Math.min(availW, maxCapW);
+      let h = w / ratio;
+      if (h > availH) {
+        h = availH;
+        w = h * ratio;
+      }
+
+      dom.boardSlab3D.style.aspectRatio = 'auto';
+      dom.boardSlab3D.style.width = `${Math.floor(w)}px`;
+      dom.boardSlab3D.style.height = `${Math.floor(h)}px`;
+    }
+
+    function setPlayersDrawer(open) {
+      state.playersDrawerOpen = Boolean(open) && state.layoutMode === 'phone-portrait';
+      dom.playersDrawerOverlay.classList.toggle('hidden', !state.playersDrawerOpen);
+      dom.playersDrawerOverlay.classList.toggle('flex', state.playersDrawerOpen);
+    }
+
+    function setLandscapeTab(tab) {
+      state.landscapeTab = tab === 'players' ? 'players' : 'play';
+      const isPlay = state.landscapeTab === 'play';
+      dom.landscapePlayPane.classList.toggle('hidden', !isPlay);
+      dom.landscapePlayPane.classList.toggle('flex', isPlay);
+      dom.landscapePlayersPane.classList.toggle('hidden', isPlay);
+      dom.landscapePlayersPane.classList.toggle('flex', !isPlay);
+
+      dom.btnTabPlay.className = `btn-game py-1 rounded-lg text-[11px] border ${
+        isPlay
+          ? 'font-black bg-amber-500/20 border-amber-400/50 text-amber-200'
+          : 'font-bold bg-transparent border-transparent text-slate-400 hover:text-slate-200'
+      }`;
+      dom.btnTabPlayers.className = `btn-game py-1 rounded-lg text-[11px] border ${
+        !isPlay
+          ? 'font-black bg-emerald-500/20 border-emerald-400/50 text-emerald-200'
+          : 'font-bold bg-transparent border-transparent text-slate-400 hover:text-slate-200'
+      }`;
+    }
+
+    function syncResponsiveLayout(force = false) {
+      const nextMode = computeLayoutMode();
+      const changed = force || nextMode !== state.layoutMode;
+      state.layoutMode = nextMode;
+      document.documentElement.dataset.layout = nextMode;
+
+      if (changed) {
+        if (!state.userPickedCamera) {
+          state.cameraIndex = (nextMode === 'phone-portrait' || nextMode === 'phone-landscape') ? 2 : 0;
+        }
+
+        if (nextMode === 'phone-portrait') {
+          dom.compactPlayersBar.classList.remove('hidden');
+          dom.compactPlayersBar.classList.add('flex');
+          dom.mobileCommandDock.classList.remove('hidden');
+          dom.mobileCommandDock.classList.add('flex');
+          dom.landscapeSideDock.classList.add('hidden');
+          dom.landscapeSideDock.classList.remove('flex');
+          dom.btnOpenPlayersDrawer.classList.remove('hidden');
+          dom.btnOpenPlayersDrawer.classList.add('flex');
+          dom.btnClosePlayersDrawer.classList.remove('hidden');
+          dom.btnClosePlayersDrawer.classList.add('flex');
+
+          dom.mobileDockInspectorSlot.appendChild(dom.tileInspector);
+          dom.mobileDockActionsSlot.appendChild(dom.actionButtonsArea);
+          dom.mobileDockPrimarySlot.appendChild(dom.primaryActionsRow);
+          dom.playersDrawerSlot.appendChild(dom.playersHubCard);
+          dom.primaryActionsRow.className = 'flex items-center gap-1.5 w-full flex-nowrap';
+        } else if (nextMode === 'phone-landscape') {
+          setPlayersDrawer(false);
+          dom.compactPlayersBar.classList.add('hidden');
+          dom.compactPlayersBar.classList.remove('flex');
+          dom.mobileCommandDock.classList.add('hidden');
+          dom.mobileCommandDock.classList.remove('flex');
+          dom.landscapeSideDock.classList.remove('hidden');
+          dom.landscapeSideDock.classList.add('flex');
+          dom.btnOpenPlayersDrawer.classList.add('hidden');
+          dom.btnOpenPlayersDrawer.classList.remove('flex');
+          dom.btnClosePlayersDrawer.classList.add('hidden');
+          dom.btnClosePlayersDrawer.classList.remove('flex');
+
+          dom.landscapeControlsSlot.appendChild(dom.primaryActionsRow);
+          dom.landscapeActionsSlot.appendChild(dom.actionButtonsArea);
+          dom.landscapeInspectorSlot.appendChild(dom.tileInspector);
+          dom.landscapePlayersSlot.appendChild(dom.playersHubCard);
+          dom.primaryActionsRow.className = 'grid grid-cols-2 gap-1.5 w-full';
+          setLandscapeTab(state.landscapeTab);
+        } else {
+          // desktop & tablet-portrait
+          setPlayersDrawer(false);
+          dom.compactPlayersBar.classList.add('hidden');
+          dom.compactPlayersBar.classList.remove('flex');
+          dom.mobileCommandDock.classList.add('hidden');
+          dom.mobileCommandDock.classList.remove('flex');
+          dom.landscapeSideDock.classList.add('hidden');
+          dom.landscapeSideDock.classList.remove('flex');
+          dom.btnOpenPlayersDrawer.classList.add('hidden');
+          dom.btnOpenPlayersDrawer.classList.remove('flex');
+          dom.btnClosePlayersDrawer.classList.add('hidden');
+          dom.btnClosePlayersDrawer.classList.remove('flex');
+
+          dom.centerControlsSlot.appendChild(dom.primaryActionsRow);
+          dom.centerActionsSlot.appendChild(dom.actionButtonsArea);
+          dom.centerInspectorSlot.appendChild(dom.tileInspector);
+          dom.desktopAsideSlot.appendChild(dom.playersHubCard);
+          dom.primaryActionsRow.className = 'flex items-center justify-center gap-1.5 sm:gap-2 w-full flex-wrap';
+        }
+
+        applyCameraPreset();
+        if (state.players.length > 0) renderPlayersAndControls();
+      }
+
+      requestAnimationFrame(fitBoardToStage);
     }
 
     function buildBoardDOM() {
@@ -1875,7 +2404,7 @@
 
         const ownerDot = document.createElement('span');
         ownerDot.id = `tile-owner-dot-${tile.id}`;
-        ownerDot.className = 'w-2.5 h-2.5 rounded-full border border-white/95 shadow hidden shrink-0';
+        ownerDot.className = 'tile-owner-dot w-2.5 h-2.5 rounded-full border border-white/95 shadow hidden shrink-0';
 
         const buildEl = document.createElement('div');
         buildEl.id = `tile-buildings-${tile.id}`;
@@ -1889,20 +2418,20 @@
 
         if (tile.type !== 'property' && tile.icon) {
           const iconEl = document.createElement('div');
-          iconEl.className = 'text-[11px] sm:text-sm leading-none';
+          iconEl.className = 'tile-icon text-[11px] sm:text-sm leading-none';
           iconEl.textContent = tile.icon;
           body.appendChild(iconEl);
         }
 
         const nameEl = document.createElement('div');
         nameEl.className = tile.type === 'property'
-          ? 'text-[8px] sm:text-[10px] font-black text-white line-clamp-1 w-full tracking-tight'
-          : 'text-[7.5px] sm:text-[9.5px] font-extrabold text-slate-200 line-clamp-1 w-full';
+          ? 'tile-name text-[8px] sm:text-[10px] font-black text-white line-clamp-1 w-full tracking-tight'
+          : 'tile-name text-[7.5px] sm:text-[9.5px] font-extrabold text-slate-200 line-clamp-1 w-full';
         nameEl.textContent = tile.name;
 
         const metaEl = document.createElement('div');
         metaEl.id = `tile-meta-${tile.id}`;
-        metaEl.className = 'text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none';
+        metaEl.className = 'tile-meta text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none';
         if (isBuyableTile(tile)) {
           metaEl.classList.add('text-amber-300');
           metaEl.textContent = `${tile.price} د.م`;
@@ -1977,21 +2506,21 @@
 
               if (prop.mortgaged) {
                 metaEl.textContent = '🏦 مرهون';
-                metaEl.className = 'text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-slate-400';
+                metaEl.className = 'tile-meta text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-slate-400';
               } else if (tile.type === 'utility') {
                 const mult = countOwnedUtilities(owner.id, true) >= 2 ? UTILITY_MULTIPLIER_BOTH : UTILITY_MULTIPLIER_ONE;
                 metaEl.textContent = `النرد×${mult}`;
                 metaEl.className = mult >= 20
-                  ? 'text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-yellow-300'
-                  : 'text-[7px] sm:text-[9px] font-extrabold mt-0.5 leading-none text-sky-300';
+                  ? 'tile-meta text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-yellow-300'
+                  : 'tile-meta text-[7px] sm:text-[9px] font-extrabold mt-0.5 leading-none text-sky-300';
               } else {
                 const rent = computeTileRent(tile, prop);
                 metaEl.textContent = prop.discount50 ? `${rent}↓50%` : `${rent} د.م`;
                 metaEl.className = prop.discount50
-                  ? 'text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-cyan-300'
+                  ? 'tile-meta text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-cyan-300'
                   : fullSet
-                    ? 'text-[7px] sm:text-[9.5px] font-black mt-0.5 leading-none text-emerald-300'
-                    : 'text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-sky-300';
+                    ? 'tile-meta text-[7px] sm:text-[9.5px] font-black mt-0.5 leading-none text-emerald-300'
+                    : 'tile-meta text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-sky-300';
               }
 
               // Render 3D miniature houses/hotel on property bar
@@ -2022,7 +2551,7 @@
             card.style.borderColor = '';
             ownerDot.classList.add('hidden');
             metaEl.textContent = `${tile.price} د.م`;
-            metaEl.className = 'text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-amber-300';
+            metaEl.className = 'tile-meta text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-amber-300';
             buildEl.innerHTML = '';
           }
         }
@@ -2032,10 +2561,10 @@
         const playersHere = state.players.filter(p => !p.bankrupt && p.position === tile.id);
         const count = playersHere.length;
 
-        let figSize = 'w-6 h-6 sm:w-8 sm:h-8 text-sm sm:text-lg';
-        if (count === 2) figSize = 'w-5 h-5 sm:w-7 sm:h-7 text-xs sm:text-base';
-        else if (count >= 3 && count <= 4) figSize = 'w-4 h-4 sm:w-6 sm:h-6 text-[10px] sm:text-sm';
-        else if (count > 4) figSize = 'w-3.5 h-3.5 sm:w-5 sm:h-5 text-[9px] sm:text-xs';
+        let figSize = 'pawn-size-1';
+        if (count === 2) figSize = 'pawn-size-2';
+        else if (count >= 3 && count <= 4) figSize = 'pawn-size-3';
+        else if (count > 4) figSize = 'pawn-size-4';
 
         playersHere.forEach(p => {
           const isCurrent = current && p.id === current.id && !state.gameOver;
@@ -2139,9 +2668,12 @@
       const activePlayers = state.players.filter(p => !p.bankrupt);
       dom.activePlayersCount.textContent = `${activePlayers.length}/${state.players.length}`;
       dom.roundBadge.textContent = `الدورة ${state.round}`;
+      if (dom.headerRoundPill) dom.headerRoundPill.textContent = `د ${state.round}`;
 
       const current = getCurrentPlayer();
       dom.playersList.innerHTML = '';
+      if (dom.compactPlayersBar) dom.compactPlayersBar.innerHTML = '';
+      if (dom.landscapeMiniRoster) dom.landscapeMiniRoster.innerHTML = '';
 
       state.players.forEach((p, idx) => {
         const isTurn = idx === state.currentPlayerIndex && !state.gameOver && !p.bankrupt;
@@ -2151,8 +2683,71 @@
         const netWorth = Math.max(0, p.cash) + assetsVal;
         const canManage = isTurn && !isAutomated(p) && !state.isAnimating && !state.inAuction && !state.inDebtModal;
 
+        // 1. Phone Portrait Compact Top Players Strip Chip
+        if (dom.compactPlayersBar) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          const fewPlayers = state.players.length <= 4;
+          chip.className = `btn-game ${fewPlayers ? 'flex-1 min-w-0' : 'shrink-0 min-w-[96px]'} rounded-xl border px-2 py-1 flex items-center gap-1.5 text-right transition ${
+            p.bankrupt
+              ? 'bg-slate-950/50 border-slate-800/70 opacity-45'
+              : isTurn
+                ? 'bg-slate-800/95 border-amber-400 shadow-md shadow-amber-500/15'
+                : 'bg-slate-900/85 border-slate-700/70 hover:border-slate-500'
+          }`;
+          const cashClass = p.cash >= 250 ? 'text-emerald-400' : p.cash >= 0 ? 'text-amber-300' : 'text-rose-400';
+          const statusTiny = p.bankrupt ? '💀' : p.inJail ? '⛓️' : p.shields > 0 ? '🛡️' : (p.isBot ? '🤖' : '');
+          chip.innerHTML = `
+            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs shrink-0 border border-white/85 shadow ${isTurn ? 'ring-1 ring-amber-300' : ''}" style="background:${p.color}">${p.token}</span>
+            <div class="min-w-0 flex-1 leading-tight">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-black text-white truncate">${p.name}</span>
+                ${statusTiny ? `<span class="text-[8.5px] shrink-0">${statusTiny}</span>` : ''}
+              </div>
+              <div class="flex items-center justify-between gap-1 mt-0.5">
+                <span class="text-[10px] font-black ${cashClass}">${p.cash.toLocaleString('en-US')}</span>
+                <span class="text-[9px] font-bold text-slate-400 shrink-0">${orderedProps.length}🏙️</span>
+              </div>
+            </div>
+          `;
+          chip.addEventListener('click', () => {
+            SoundFX.click();
+            state.expandedPlayerId = p.id;
+            renderPlayersAndControls();
+            setPlayersDrawer(true);
+          });
+          dom.compactPlayersBar.appendChild(chip);
+        }
+
+        // 2. Phone Landscape Mini Roster Pill
+        if (dom.landscapeMiniRoster) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = `btn-game rounded-lg border px-1.5 py-1 flex items-center justify-between gap-1 text-right min-w-0 ${
+            p.bankrupt
+              ? 'bg-slate-950/40 border-slate-800/60 opacity-40'
+              : isTurn
+                ? 'bg-slate-800 border-amber-400/80'
+                : 'bg-slate-950/70 border-slate-800'
+          }`;
+          pill.innerHTML = `
+            <span class="flex items-center gap-1 min-w-0">
+              <span class="w-4 h-4 rounded flex items-center justify-center text-[9px] shrink-0 border border-white/70" style="background:${p.color}">${p.token}</span>
+              <span class="text-[9.5px] font-extrabold text-white truncate">${p.name}</span>
+            </span>
+            <span class="text-[9.5px] font-black shrink-0 ${p.cash >= 250 ? 'text-emerald-400' : p.cash >= 0 ? 'text-amber-300' : 'text-rose-400'}">${p.cash}</span>
+          `;
+          pill.addEventListener('click', () => {
+            SoundFX.click();
+            state.expandedPlayerId = p.id;
+            renderPlayersAndControls();
+            setLandscapeTab('players');
+          });
+          dom.landscapeMiniRoster.appendChild(pill);
+        }
+
         const card = document.createElement('div');
-        card.className = `rounded-2xl border transition overflow-hidden ${
+        card.className = `rounded-2xl border transition overflow-hidden ${isExpanded && !p.bankrupt ? 'player-card-expanded' : ''} ${
           p.bankrupt
             ? 'bg-slate-950/40 border-slate-800/60 opacity-45'
             : isTurn
@@ -2376,6 +2971,7 @@
                   state.selectedTileId = pTile.id;
                   renderInspector();
                   renderBoardHighlights();
+                  if (state.layoutMode === 'phone-portrait') setPlayersDrawer(false);
                 });
 
                 const acts = document.createElement('div');
@@ -2448,15 +3044,24 @@
 
       if (!current) return;
 
-      // Sync Mobile Strip
+      // Sync Mobile Strip & Drawer Badge
       dom.mobPlayerToken.style.backgroundColor = current.color;
       dom.mobPlayerToken.textContent = current.token;
       dom.mobPlayerName.textContent = current.name;
       dom.mobPlayerCash.textContent = `${current.cash.toLocaleString('en-US')} د.م`;
+      if (dom.drawerPropsBadge) {
+        const myProps = getOrderedPlayerProperties(current.id).length;
+        dom.drawerPropsBadge.textContent = String(myProps);
+      }
 
       const automated = isAutomated(current);
       const otherActiveCount = state.players.filter(p => !p.bankrupt && p.id !== current.id).length;
       const busy = state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer;
+      const rollLayoutClass = state.layoutMode === 'phone-portrait'
+        ? 'flex-1 py-2 px-3 text-xs'
+        : state.layoutMode === 'phone-landscape'
+          ? 'col-span-2 py-2 px-3 text-xs'
+          : 'px-3.5 sm:px-5 py-2 text-xs sm:text-sm';
 
       if (state.gameOver) {
         dom.currentTurnBadge.textContent = 'انتهت اللعبة';
@@ -2473,11 +3078,11 @@
         if (state.extraRollPending && !automated) {
           dom.rollDiceIcon.textContent = '🎲✨';
           dom.rollDiceLabel.textContent = `العب مرة أخرى! (${state.doublesCount}/3)`;
-          dom.btnRollDice.className = 'btn-game px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-l from-amber-400 via-amber-500 to-orange-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/35 border border-amber-200/60 flex items-center gap-1.5';
+          dom.btnRollDice.className = `btn-game ${rollLayoutClass} rounded-xl bg-gradient-to-l from-amber-400 via-amber-500 to-orange-500 text-slate-950 font-black shadow-lg shadow-amber-500/35 border border-amber-200/60 flex items-center justify-center gap-1.5`;
         } else {
           dom.rollDiceIcon.textContent = '🎲';
           dom.rollDiceLabel.textContent = 'ارمي النرد';
-          dom.btnRollDice.className = 'btn-game px-4 sm:px-5 py-2 rounded-xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 border border-emerald-300/35 flex items-center gap-1.5';
+          dom.btnRollDice.className = `btn-game ${rollLayoutClass} rounded-xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-teal-600 text-white font-black shadow-lg shadow-emerald-600/30 border border-emerald-300/35 flex items-center justify-center gap-1.5`;
         }
 
         dom.mobStatusHint.textContent = automated
@@ -2495,11 +3100,17 @@
 
     function renderActionButtons(current) {
       dom.actionButtonsArea.innerHTML = '';
-      if (state.gameOver || !current || current.bankrupt) return;
+      if (state.gameOver || !current || current.bankrupt) {
+        requestAnimationFrame(fitBoardToStage);
+        return;
+      }
 
       const automated = isAutomated(current);
       const busy = state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer;
-      if (automated || busy) return;
+      if (automated || busy) {
+        requestAnimationFrame(fitBoardToStage);
+        return;
+      }
 
       // 1. Jail options before rolling
       if (current.inJail && !state.hasRolled) {
@@ -2574,6 +3185,8 @@
         btnTrain.addEventListener('click', () => openTrainTransportChoice(current, tile));
         dom.actionButtonsArea.appendChild(btnTrain);
       }
+
+      requestAnimationFrame(fitBoardToStage);
     }
 
     function togglePlayerAutoPlay(playerId) {
@@ -2809,6 +3422,7 @@
       if (others.length === 0) return;
 
       SoundFX.click();
+      setPlayersDrawer(false);
       state.trade.open = true;
       state.trade.targetId = others[0].id;
       state.trade.offerCities = new Set();
@@ -3437,6 +4051,7 @@
 
     function presentBotOfferToHuman(offer, botMaxCash) {
       return new Promise(resolve => {
+        setPlayersDrawer(false);
         state.inBotOffer = true;
         state.trade.open = true;
         state.trade.pendingOffer = offer;
@@ -3630,6 +4245,7 @@
       if (eligible.length === 0) return;
 
       state.inAuction = true;
+      setPlayersDrawer(false);
       state.auctionedTileThisTurn = tile.id;
       clearTimeout(state.botTimer);
       renderPlayersAndControls();
@@ -3877,6 +4493,7 @@
       }
 
       state.inDebtModal = true;
+      setPlayersDrawer(false);
       renderPlayersAndControls();
 
       const wentBankrupt = await new Promise(resolve => {
@@ -4790,6 +5407,7 @@
       renderBoardHighlights();
       renderPlayersAndControls();
       renderInspector();
+      requestAnimationFrame(fitBoardToStage);
       maybeTriggerAutomatedTurn();
     }
 
@@ -4802,9 +5420,67 @@
 
       dom.btnCamera3D.addEventListener('click', () => {
         SoundFX.click();
+        state.userPickedCamera = true;
         state.cameraIndex = (state.cameraIndex + 1) % CAMERA_PRESETS.length;
         applyCameraPreset();
       });
+
+      // Tap dice directly to roll when it's your turn!
+      if (dom.diceTapArea) {
+        dom.diceTapArea.addEventListener('click', () => {
+          if (!dom.btnRollDice.disabled) rollDiceForCurrentPlayer();
+        });
+      }
+
+      // Phone Portrait Players & Properties Slide-Up Drawer
+      if (dom.btnOpenPlayersDrawer) {
+        dom.btnOpenPlayersDrawer.addEventListener('click', () => {
+          SoundFX.click();
+          const cur = getCurrentPlayer();
+          if (cur) state.expandedPlayerId = cur.id;
+          renderPlayersAndControls();
+          setPlayersDrawer(true);
+        });
+      }
+      if (dom.btnClosePlayersDrawer) {
+        dom.btnClosePlayersDrawer.addEventListener('click', () => {
+          SoundFX.click();
+          setPlayersDrawer(false);
+        });
+      }
+      if (dom.playersDrawerBackdrop) {
+        dom.playersDrawerBackdrop.addEventListener('click', () => {
+          SoundFX.click();
+          setPlayersDrawer(false);
+        });
+      }
+
+      // Phone Landscape Tab Switcher
+      if (dom.btnTabPlay) {
+        dom.btnTabPlay.addEventListener('click', () => {
+          SoundFX.click();
+          setLandscapeTab('play');
+        });
+      }
+      if (dom.btnTabPlayers) {
+        dom.btnTabPlayers.addEventListener('click', () => {
+          SoundFX.click();
+          setLandscapeTab('players');
+        });
+      }
+
+      // Close drawer cleanly on Escape key
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.playersDrawerOpen) setPlayersDrawer(false);
+      });
+
+      // Responsive layout & zero-scroll auto-fit board observer
+      window.addEventListener('resize', () => syncResponsiveLayout(false));
+      window.addEventListener('orientationchange', () => setTimeout(() => syncResponsiveLayout(false), 120));
+      if (typeof ResizeObserver !== 'undefined' && dom.boardStage) {
+        const ro = new ResizeObserver(() => fitBoardToStage());
+        ro.observe(dom.boardStage);
+      }
 
       document.querySelectorAll('.count-opt').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4827,7 +5503,7 @@
           state.startingCash = Number(btn.dataset.cash);
           document.querySelectorAll('.cash-opt').forEach(b => {
             const active = Number(b.dataset.cash) === state.startingCash;
-            b.className = `cash-opt px-2.5 py-1 rounded-lg font-black border ${
+            b.className = `cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border ${
               active ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-300'
             }`;
           });
@@ -4934,6 +5610,7 @@
 
       dom.btnNewSetup.addEventListener('click', () => {
         SoundFX.click();
+        setPlayersDrawer(false);
         clearTimeout(state.botTimer);
         if (state.trade.open) closeTradeModal();
         renderSetupPlayerInputs();
@@ -4956,10 +5633,10 @@
       buildDiceCubeDOM(dom.dieCube2);
       setDiceCubeFace(dom.dieCube1, 6);
       setDiceCubeFace(dom.dieCube2, 5);
-      applyCameraPreset();
       buildBoardDOM();
       renderSetupPlayerInputs();
       bindEvents();
+      syncResponsiveLayout(true);
       renderInspector();
     }
 
