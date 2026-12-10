@@ -16,9 +16,9 @@
       --gold-zellige: #f59e0b;
       --emerald-atlas: #10b981;
       --terracotta: #ea580c;
-      --board-tilt: 24deg;
+      --board-tilt: 0deg;
       --board-rot-z: 0deg;
-      --board-scale: 0.97;
+      --board-scale: 0.99;
     }
 
     * {
@@ -38,11 +38,7 @@
 
     body {
       font-family: 'Cairo', 'Tajawal', sans-serif;
-      background:
-        radial-gradient(ellipse at 18% 8%, rgba(16, 185, 129, 0.14), transparent 38%),
-        radial-gradient(ellipse at 82% 12%, rgba(245, 158, 11, 0.14), transparent 40%),
-        radial-gradient(ellipse at 50% 95%, rgba(99, 102, 241, 0.12), transparent 50%),
-        var(--bg-obsidian);
+      background-color: var(--bg-obsidian);
       color: #f8fafc;
     }
 
@@ -57,16 +53,9 @@
       padding-right: max(6px, env(safe-area-inset-right));
     }
 
-    /* Moroccan Zellige Geometric Center */
+    /* Clean Flat Moroccan Royal Center */
     .zellige-bg {
       background-color: #0b1324;
-      background-image:
-        radial-gradient(circle at 50% 45%, rgba(245, 158, 11, 0.09), transparent 62%),
-        linear-gradient(30deg, rgba(245, 158, 11, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(245, 158, 11, 0.055) 87.5%, rgba(245, 158, 11, 0.055)),
-        linear-gradient(150deg, rgba(16, 185, 129, 0.055) 12%, transparent 12.5%, transparent 87%, rgba(16, 185, 129, 0.055) 87.5%, rgba(16, 185, 129, 0.055)),
-        linear-gradient(60deg, rgba(56, 189, 248, 0.04) 25%, transparent 25.5%, transparent 75%, rgba(56, 189, 248, 0.04) 75%, rgba(56, 189, 248, 0.04));
-      background-size: 100% 100%, 40px 70px, 40px 70px, 40px 70px;
-      background-position: 0 0, 0 0, 20px 35px, 0 0;
     }
 
     /* =====================================================================
@@ -88,19 +77,19 @@
     .board-3d-slab {
       position: relative;
       width: 100%;
-      max-width: 1060px;
-      aspect-ratio: 11.4 / 8.7;
+      max-width: 920px;
+      aspect-ratio: 1 / 1;
       transform-style: preserve-3d;
       transform: rotateX(var(--board-tilt)) rotateZ(var(--board-rot-z)) scale(var(--board-scale));
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       border-radius: 20px;
       padding: 7px;
-      background: linear-gradient(145deg, #1d293f 0%, #0d1526 50%, #152137 100%);
-      border: 2px solid rgba(245, 158, 11, 0.42);
+      background-color: #111b30;
+      border: 2px solid rgba(245, 158, 11, 0.45);
       box-shadow:
         0 20px 42px rgba(0, 0, 0, 0.78),
         0 8px 16px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
       flex-shrink: 0;
     }
 
@@ -112,7 +101,7 @@
       right: 6px;
       bottom: -14px;
       height: 14px;
-      background: linear-gradient(180deg, #92400e 0%, #451a03 45%, #1c0f08 100%);
+      background-color: #5c280a;
       border-bottom-left-radius: 14px;
       border-bottom-right-radius: 14px;
       transform-origin: top center;
@@ -122,25 +111,25 @@
       pointer-events: none;
     }
 
-    /* Soft ambient table glow under 3D board */
+    /* Soft ambient table shadow under board */
     .board-3d-slab::after {
       content: '';
       position: absolute;
       inset: 12px;
       transform: translateZ(-22px);
-      background: radial-gradient(ellipse at center, rgba(245, 158, 11, 0.18), rgba(0, 0, 0, 0.85) 72%);
+      background-color: rgba(0, 0, 0, 0.65);
       filter: blur(22px);
       border-radius: 28px;
       pointer-events: none;
       z-index: -1;
     }
 
-    /* 36-tile Rectangular Perimeter Grid (11 cols x 9 rows, LTR for clockwise board order) */
+    /* 40-tile 10x10 Square Perimeter Grid (11 cols x 11 rows = 10 spaces per side) */
     .board-grid {
       direction: ltr;
       display: grid;
-      grid-template-columns: 1.18fr repeat(9, minmax(0, 1fr)) 1.18fr;
-      grid-template-rows: 1.18fr repeat(7, minmax(0, 1fr)) 1.18fr;
+      grid-template-columns: 1.2fr repeat(9, minmax(0, 1fr)) 1.2fr;
+      grid-template-rows: 1.2fr repeat(9, minmax(0, 1fr)) 1.2fr;
       gap: 2.5px;
       width: 100%;
       height: 100%;
@@ -156,9 +145,9 @@
     .board-center {
       direction: rtl;
       grid-column: 2 / 11;
-      grid-row: 2 / 9;
+      grid-row: 2 / 11;
       border-radius: 14px;
-      border: 1.5px solid rgba(245, 158, 11, 0.28);
+      border: 1.5px solid rgba(245, 158, 11, 0.3);
       box-shadow:
         inset 0 0 36px rgba(0, 0, 0, 0.65),
         0 8px 20px rgba(0, 0, 0, 0.45);
@@ -166,7 +155,7 @@
       transform-style: preserve-3d;
     }
 
-    /* 3D Raised Tile Block */
+    /* Raised Flat Tile Block */
     .tile-card {
       direction: rtl;
       position: relative;
@@ -174,12 +163,12 @@
       flex-direction: column;
       justify-content: space-between;
       border-radius: 7px;
-      background: linear-gradient(165deg, rgba(28, 40, 62, 0.98), rgba(12, 19, 34, 0.99));
-      border: 1.5px solid rgba(148, 163, 184, 0.22);
+      background-color: #131e34;
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
       box-shadow:
         0 2px 0 #070c17,
         0 4px 8px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
       overflow: visible;
       transform-style: preserve-3d;
       transform: translateZ(4px);
@@ -212,14 +201,9 @@
     }
 
     .tile-card.tile-mortgaged {
-      background: repeating-linear-gradient(
-        -45deg,
-        rgba(30, 41, 59, 0.95),
-        rgba(30, 41, 59, 0.95) 6px,
-        rgba(15, 23, 42, 0.98) 6px,
-        rgba(15, 23, 42, 0.98) 12px
-      );
-      opacity: 0.78;
+      background-color: #161f32;
+      border-style: dashed;
+      opacity: 0.72;
     }
 
     .tile-card.station-travel-target {
@@ -268,7 +252,7 @@
     .house-3d {
       width: 8px;
       height: 8px;
-      background: linear-gradient(135deg, #34d399, #059669);
+      background-color: #10b981;
       border: 1px solid #d1fae5;
       border-radius: 2px 2px 1px 1px;
       box-shadow: 0 2px 0 #064e3b, 0 3px 5px rgba(0, 0, 0, 0.7);
@@ -290,7 +274,7 @@
     .hotel-3d {
       width: 13px;
       height: 12px;
-      background: linear-gradient(135deg, #fb7185, #be123c);
+      background-color: #e11d48;
       border: 1px solid #fde047;
       border-radius: 2px;
       box-shadow: 0 2px 0 #881337, 0 4px 8px rgba(0, 0, 0, 0.8), 0 0 8px rgba(251, 113, 133, 0.6);
@@ -337,7 +321,7 @@
       width: 88%;
       height: 42%;
       border-radius: 9999px;
-      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.88), transparent 72%);
+      background-color: rgba(0, 0, 0, 0.7);
       transform: translateZ(1px);
       filter: blur(1.5px);
     }
@@ -454,7 +438,7 @@
       width: 100%;
       height: 100%;
       border-radius: 13px;
-      background: linear-gradient(155deg, #ffffff 0%, #f8fafc 58%, #dbe4f0 100%);
+      background-color: #f8fafc;
       border: 2px solid #f59e0b;
       box-shadow:
         0 5px 0 #94a3b8,
@@ -494,8 +478,8 @@
       width: 100%;
       height: 100%;
       border-radius: 9999px;
-      background: radial-gradient(circle at 35% 35%, #334155, #0f172a);
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.3);
+      background-color: #0f172a;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
       align-self: center;
       justify-self: center;
       max-width: 10px;
@@ -503,7 +487,7 @@
     }
 
     .pip.red {
-      background: radial-gradient(circle at 35% 35%, #ef4444, #991b1b);
+      background-color: #dc2626;
     }
 
     /* =====================================================================
@@ -541,7 +525,7 @@
       width: 24px;
       height: 24px;
       border-radius: 999px;
-      background: radial-gradient(circle at 35% 30%, #ffffff, #e2e8f0 60%, #94a3b8);
+      background-color: #f8fafc;
       border: 3px solid var(--slider-color, #10b981);
       box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 10px var(--slider-glow, rgba(16, 185, 129, 0.6));
       cursor: grab;
@@ -863,7 +847,7 @@
     <!-- Compact Single-Row Top Header -->
     <header id="appHeader" class="shrink-0 flex items-center justify-between gap-2 bg-slate-900/88 backdrop-blur-md border border-slate-700/65 rounded-2xl px-2.5 sm:px-3.5 py-1.5 sm:py-2 shadow-lg">
       <div class="flex items-center gap-2 min-w-0">
-        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-emerald-500/25 via-amber-500/25 to-red-500/25 border border-amber-400/45 flex items-center justify-center shrink-0">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-center justify-center shrink-0">
           <svg class="w-4 h-4 sm:w-6 sm:h-6 text-amber-400" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <polygon points="18,3 22,13 33,13 24,20 27,31 18,24 9,31 12,20 3,13 14,13" stroke="currentColor" stroke-width="2" fill="rgba(245,158,11,0.18)" />
             <circle cx="18" cy="17" r="4" fill="#10b981" />
@@ -871,14 +855,14 @@
         </div>
         <div class="leading-tight min-w-0">
           <div class="flex items-center gap-1.5 sm:gap-2">
-            <h1 class="text-sm sm:text-lg lg:text-xl font-black tracking-tight bg-gradient-to-l from-amber-300 via-yellow-400 to-emerald-400 bg-clip-text text-transparent truncate">
+            <h1 class="text-sm sm:text-lg lg:text-xl font-black tracking-tight text-amber-300 truncate">
               موروبولي المغرب
             </h1>
             <span id="headerRoundPill" class="lg:hidden text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
               د 1
             </span>
             <span class="hidden xl:inline-flex text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-              36 خانة • قطارات 🚆 • ماء وكهرباء ⚡💧 • مزاد 🔨
+              40 خانة (10×10) • قطارات 🚆 • ماء وكهرباء ⚡💧 • مزاد 🔨
             </span>
           </div>
         </div>
@@ -886,9 +870,9 @@
 
       <!-- Compact Single-Row Controls -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-        <button id="btnCamera3D" type="button" title="تغيير زاوية الكاميرا ثلاثية الأبعاد" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-indigo-900/70 hover:bg-indigo-800/80 border border-indigo-400/45 text-[11px] sm:text-xs font-extrabold text-indigo-200 flex items-center gap-1">
+        <button id="btnCamera3D" type="button" title="التبديل بين العرض ثنائي وثلاثي الأبعاد" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-indigo-900/75 hover:bg-indigo-800 border border-indigo-400/45 text-[11px] sm:text-xs font-extrabold text-indigo-200 flex items-center gap-1">
           <span>🎥</span>
-          <span id="cameraLabel" class="hidden sm:inline">3D مائل</span>
+          <span id="cameraLabel" class="hidden sm:inline">2D علوي</span>
         </button>
 
         <button id="btnRules" type="button" title="قواعد اللعبة" class="btn-game px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center gap-1">
@@ -901,7 +885,7 @@
           <span id="soundLabel" class="hidden lg:inline">الصوت</span>
         </button>
 
-        <button id="btnNewSetup" type="button" title="لعبة جديدة" class="btn-game px-2 sm:px-3 py-1.5 rounded-xl bg-gradient-to-l from-amber-500 to-orange-600 text-slate-950 text-[11px] sm:text-xs font-black shadow-md shadow-amber-500/20 flex items-center gap-1">
+        <button id="btnNewSetup" type="button" title="لعبة جديدة" class="btn-game px-2 sm:px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-black shadow-md shadow-amber-500/20 flex items-center gap-1">
           <span>🔄</span>
           <span class="hidden sm:inline">لعبة جديدة</span>
         </button>
@@ -919,8 +903,10 @@
           <!-- Populated dynamically on phone portrait -->
         </div>
 
-        <!-- Auto-Fit 3D/2D Perspective Stage -->
-        <div id="boardStage" class="flex-1 min-h-0 bg-slate-900/45 border border-slate-800/80 rounded-2xl sm:rounded-3xl flex items-center justify-center overflow-hidden relative">
+        <!-- Auto-Fit 2D/3D Board Stage -->
+        <div id="boardStage" class="flex-1 min-h-0 bg-slate-900/55 border border-slate-800/80 rounded-2xl sm:rounded-3xl flex items-center justify-center overflow-hidden relative">
+          <!-- Subtle Live Toast for Bot-to-Bot Deals & Highlights -->
+          <div id="boardToast" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 max-w-[92%] px-3 py-1.5 rounded-xl bg-slate-900/95 border border-indigo-400/60 text-[11px] sm:text-xs font-black text-indigo-100 shadow-xl truncate"></div>
           <div class="board-3d-viewport">
             <div id="boardSlab3D" class="board-3d-slab">
               <div id="boardGrid" class="board-grid">
@@ -960,7 +946,7 @@
                     <!-- Primary Action Slot (Relocated cleanly to Command Dock on phones) -->
                     <div id="centerControlsSlot" class="w-full flex justify-center empty:hidden">
                       <div id="primaryActionsRow" class="flex items-center justify-center gap-1.5 sm:gap-2 w-full flex-wrap">
-                        <button id="btnRollDice" type="button" class="btn-game px-3.5 sm:px-5 py-2 rounded-xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-teal-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/30 border border-emerald-300/35 flex items-center justify-center gap-1.5">
+                        <button id="btnRollDice" type="button" class="btn-game px-3.5 sm:px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/25 border border-emerald-400/40 flex items-center justify-center gap-1.5">
                           <span id="rollDiceIcon">🎲</span>
                           <span id="rollDiceLabel" class="truncate">ارمي النرد</span>
                         </button>
@@ -1148,7 +1134,7 @@
         </div>
       </div>
 
-      <button id="btnStartGame" type="button" class="shrink-0 btn-game w-full py-2.5 sm:py-3 rounded-2xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-amber-500 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20">
+      <button id="btnStartGame" type="button" class="shrink-0 btn-game w-full py-2.5 sm:py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20">
         🚀 انطلق فـ اللعب!
       </button>
     </div>
@@ -1188,9 +1174,9 @@
 
             <!-- Exchange Connector Line -->
             <div class="flex sm:flex-col items-center justify-center gap-1 py-0.5 text-amber-300 select-none">
-              <span class="h-px w-10 sm:w-px sm:flex-1 bg-gradient-to-l sm:bg-gradient-to-b from-transparent via-amber-400/50 to-amber-400/50"></span>
+              <span class="h-px w-10 sm:w-px sm:flex-1 bg-amber-400/45"></span>
               <span class="w-8 h-8 rounded-full bg-slate-900 border border-amber-400/60 shadow flex items-center justify-center text-sm font-black shrink-0">⇄</span>
-              <span class="h-px w-10 sm:w-px sm:flex-1 bg-gradient-to-r sm:bg-gradient-to-t from-transparent via-amber-400/50 to-amber-400/50"></span>
+              <span class="h-px w-10 sm:w-px sm:flex-1 bg-amber-400/45"></span>
             </div>
 
             <!-- Rose Side: Current Player Gives -->
@@ -1227,7 +1213,7 @@
                 </div>
               </div>
               <div id="aiCounterActions" class="hidden flex items-center justify-end gap-1.5">
-                <button id="btnAcceptAICounter" type="button" class="btn-game px-3 py-1 rounded-lg bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-[11px]">
+                <button id="btnAcceptAICounter" type="button" class="btn-game px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[11px]">
                   ✅ قبول
                 </button>
                 <button id="btnApplyAICounter" type="button" class="btn-game px-2.5 py-1 rounded-lg bg-indigo-500/25 border border-indigo-400/50 text-indigo-200 font-bold text-[11px]">
@@ -1239,7 +1225,7 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2 shrink-0">
-          <button id="btnSubmitTrade" type="button" class="btn-game py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">
+          <button id="btnSubmitTrade" type="button" class="btn-game py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
             🤝 إرسال العرض
           </button>
           <button id="btnCancelTrade" type="button" class="btn-game py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">
@@ -1248,26 +1234,40 @@
         </div>
       </div>
 
-      <!-- Step 2: Clean Incoming Trade Review (Only Both Players + Exchange Line + Traded Cards + Price) -->
+      <!-- Step 2: Incoming Trade Review (Displays BOTH players' full owned lands just like Trade Builder!) -->
       <div id="tradeReviewView" class="hidden space-y-3 overflow-y-auto flex-1 pr-0.5">
         <div class="bg-slate-950/85 border border-amber-400/35 rounded-2xl p-3 space-y-3 text-center">
-          <!-- ONLY Both Players Giving Each Other with Exchange Line -->
+          <!-- Both Players Giving Each Other + Their Full Owned Lands -->
           <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-stretch gap-2 text-right">
-            <div class="bg-emerald-950/40 border border-emerald-500/35 rounded-xl p-2.5 space-y-1.5">
-              <div id="reviewGainLabel" class="text-[11px] font-black text-emerald-300">اللاعب الأول يعطي:</div>
+            <div class="bg-emerald-950/40 border border-emerald-500/35 rounded-xl p-2.5 space-y-2 flex flex-col">
+              <div class="flex items-center justify-between gap-1">
+                <span id="reviewGainLabel" class="text-[11px] font-black text-emerald-300">اللاعب الأول يعطي:</span>
+                <span id="reviewSenderCash" class="text-[10px] font-bold text-slate-400">0 د.م</span>
+              </div>
               <div id="reviewGainItems" class="space-y-1"></div>
+              <div class="pt-1.5 border-t border-emerald-500/20 mt-auto space-y-1">
+                <div class="text-[9.5px] font-bold text-emerald-200/80">🏙️ ممتلكاته الحالية:</div>
+                <div id="reviewSenderOwnedCities" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto"></div>
+              </div>
             </div>
 
             <!-- Exchange Connector Line -->
             <div class="flex sm:flex-col items-center justify-center gap-1 py-0.5 text-amber-300 select-none">
-              <span class="h-px w-10 sm:w-px sm:flex-1 bg-gradient-to-l sm:bg-gradient-to-b from-transparent via-amber-400/50 to-amber-400/50"></span>
+              <span class="h-px w-10 sm:w-px sm:flex-1 bg-amber-400/45"></span>
               <span class="w-8 h-8 rounded-full bg-slate-900 border border-amber-400/60 shadow flex items-center justify-center text-sm font-black shrink-0">⇄</span>
-              <span class="h-px w-10 sm:w-px sm:flex-1 bg-gradient-to-r sm:bg-gradient-to-t from-transparent via-amber-400/50 to-amber-400/50"></span>
+              <span class="h-px w-10 sm:w-px sm:flex-1 bg-amber-400/45"></span>
             </div>
 
-            <div class="bg-rose-950/40 border border-rose-500/35 rounded-xl p-2.5 space-y-1.5">
-              <div id="reviewGiveLabel" class="text-[11px] font-black text-rose-300">اللاعب الثاني يعطي:</div>
+            <div class="bg-rose-950/40 border border-rose-500/35 rounded-xl p-2.5 space-y-2 flex flex-col">
+              <div class="flex items-center justify-between gap-1">
+                <span id="reviewGiveLabel" class="text-[11px] font-black text-rose-300">اللاعب الثاني يعطي:</span>
+                <span id="reviewReceiverCash" class="text-[10px] font-bold text-slate-400">0 د.م</span>
+              </div>
               <div id="reviewGiveItems" class="space-y-1"></div>
+              <div class="pt-1.5 border-t border-rose-500/20 mt-auto space-y-1">
+                <div class="text-[9.5px] font-bold text-rose-200/80">🏙️ ممتلكاتك الحالية:</div>
+                <div id="reviewReceiverOwnedCities" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto"></div>
+              </div>
             </div>
           </div>
 
@@ -1285,7 +1285,7 @@
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2 shrink-0">
-          <button id="btnAcceptTrade" type="button" class="btn-game py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">✅ قبول</button>
+          <button id="btnAcceptTrade" type="button" class="btn-game py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">✅ قبول</button>
           <button id="btnRejectTrade" type="button" class="btn-game py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">❌ رفض</button>
         </div>
       </div>
@@ -1348,7 +1348,7 @@
             <button id="btnAucQuick100" type="button" class="btn-game px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">+100</button>
           </div>
           <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="btnAuctionBid" type="button" class="btn-game py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-amber-500 text-slate-950 font-black text-sm">
+            <button id="btnAuctionBid" type="button" class="btn-game py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">
               🔨 زايد بهذا المبلغ
             </button>
             <button id="btnAuctionFold" type="button" class="btn-game py-2.5 rounded-xl bg-rose-600/85 hover:bg-rose-500 text-white font-black text-sm">
@@ -1391,7 +1391,7 @@
       <div id="debtAssetsList" class="flex-1 overflow-y-auto space-y-2 max-h-72 pr-0.5"></div>
 
       <div class="flex items-center gap-2 pt-1">
-        <button id="btnDebtSurvived" type="button" class="hidden btn-game flex-1 py-2.5 rounded-xl bg-gradient-to-l from-emerald-500 to-teal-500 text-slate-950 font-black text-sm">
+        <button id="btnDebtSurvived" type="button" class="hidden btn-game flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
           ✅ نجوتي من الإفلاس! كمل اللعب
         </button>
         <button id="btnDeclareBankrupt" type="button" class="btn-game flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm">
@@ -1434,7 +1434,7 @@
         <li><strong class="text-yellow-300">4. الكهرباء ⚡ والماء 💧:</strong> اللي نزل عليها كيخلص <strong class="text-white">مجموع النرد × 8 درهم</strong>، وإلا كان المالك عندو <strong class="text-amber-300">الماء والكهرباء معاً</strong> كيخلص <strong class="text-white">مجموع النرد × 20 درهم</strong>!</li>
         <li><strong class="text-indigo-300">5. ذكاء اصطناعي للتفاوض وعروض الروبوتات 🤝:</strong> الروبوتات حتى هوما كيقدّمو ليك عروض صفقات، وتقدر تتفاوض معاهم غير على الثمن (بشريط الفوليم 🔊) بأسعار واقعية وعادلة!</li>
         <li><strong class="text-rose-300">6. الإنقاذ من الدين 🏦 والمزاد العلني 🔨:</strong> إلا طحتي فـ الدين بيع المنازل (+50%) أو ارهن المدن (+50%). وإلا ما قدّيتيش تشري أرض كتتحط فـ المزاد العلني.</li>
-        <li><strong class="text-purple-300">7. بطاقات الحظ المطورة 🎴:</strong> بطاقة تخفيض -50% على كراء أي مدينة 🏷️، الإعصار لهدم منزل من كل مدينة في سلسلة كاملة 🌪️، الخروج المجاني من الحبس 🎟️، درع الحماية 🛡️، عيد ميلادك 🎂، وصناديق الهدايا 🎁!</li>
+        <li><strong class="text-purple-300">7. بطاقات الحظ المطورة 🎴:</strong> تخفيض -50% على الكراء لمدة <strong class="text-white">3 دورات</strong> 🏷️، رحلة عشوائية لأي مدينة (+200 د.م إلا فتي الانطلاق!) ✈️، درع حماية اختياري تستعملو وقت ما بغيتي 🛡️، الإعصار 🌪️، الخروج من الحبس 🎟️، وصناديق الهدايا 🎁!</li>
       </ul>
       <button id="btnGotRules" type="button" class="btn-game w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">فهمت، يالاه نلعبو!</button>
     </div>
@@ -1451,7 +1451,7 @@
         <p id="eventMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
       </div>
       <div id="eventExtra" class="text-xs font-bold text-emerald-300 bg-slate-950/75 border border-slate-800 rounded-xl py-2 px-3 hidden"></div>
-      <button id="btnCloseEvent" type="button" class="btn-game w-full py-2.5 rounded-xl bg-gradient-to-l from-amber-500 to-orange-500 text-slate-950 font-black text-sm">تمام</button>
+      <button id="btnCloseEvent" type="button" class="btn-game w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm">تمام</button>
     </div>
   </div>
 
@@ -1547,58 +1547,63 @@
     };
 
     const JAIL_TILE_ID = 10;
-    const REST_TILE_ID = 18;
+    const REST_TILE_ID = 20;
+    const DISCOUNT_50_ROUNDS = 3;
     const STATION_RENTS = [0, 35, 75, 150, 300];
     const UTILITY_MULTIPLIER_ONE = 8;
     const UTILITY_MULTIPLIER_BOTH = 20;
 
-    // --- 36-Tile Rectangular Board (11 cols x 9 rows, COUNTER-CLOCKWISE from Bottom-Left) ---
+    // --- 40-Tile 10x10 Square Board (11 cols x 11 rows = 10 spaces per side, COUNTER-CLOCKWISE from Bottom-Left) ---
     // Strictly ordered from cheapest (60 MAD) near Start to most expensive (500 MAD) at End!
-    // Movement: Bottom-Left (9,1) -> Right along bottom -> Up right column -> Left along top -> Down left column.
+    // Movement: Bottom-Left (11,1) -> Right along bottom -> Up right column -> Left along top -> Down left column.
     const BOARD_TILES = [
-      // Bottom row (row 9, col 1 -> 11) — CHEAPEST ZONE
-      { id: 0,  row: 9, col: 1,  type: 'start',      name: 'الانطلاق ↺',   subtitle: '+200 د.م', icon: '🚩', color: '#10b981', desc: 'تاخد +200 درهم كل مرة تفوت ولا تنزل هنا (الحركة عكس عقارب الساعة)' },
-      { id: 1,  row: 9, col: 2,  type: 'property',   groupId: 'desert',   name: 'زاكورة',        color: COLOR_GROUPS.desert.color,   price: 60,  rent: 6,  houseCost: 50 },
-      { id: 2,  row: 9, col: 3,  type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
-      { id: 3,  row: 9, col: 4,  type: 'property',   groupId: 'desert',   name: 'مرزوكة',        color: COLOR_GROUPS.desert.color,   price: 75,  rent: 8,  houseCost: 50 },
-      { id: 4,  row: 9, col: 5,  type: 'tax',        name: 'ضريبة الدخل', subtitle: '-120 د.م', icon: '💸', color: '#dc2626', taxAmount: 120, desc: 'أدّي ضريبة الدخل بقيمة 120 درهم' },
-      { id: 5,  row: 9, col: 6,  type: 'station',    name: 'محطة طنجة',   subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة قطار البراق — يمكنك السفر منها لأي محطة أخرى!' },
-      { id: 6,  row: 9, col: 7,  type: 'property',   groupId: 'north',    name: 'شفشاون',        color: COLOR_GROUPS.north.color,    price: 100, rent: 10, houseCost: 60 },
-      { id: 7,  row: 9, col: 8,  type: 'property',   groupId: 'north',    name: 'تطوان',         color: COLOR_GROUPS.north.color,    price: 110, rent: 12, houseCost: 60 },
-      { id: 8,  row: 9, col: 9,  type: 'chance',     name: 'مفاجأة',      subtitle: 'بطاقة',    icon: '✨', color: '#a855f7', desc: 'بطاقة مفاجأة (درع، إعصار، هدايا...)' },
-      { id: 9,  row: 9, col: 10, type: 'property',   groupId: 'north',    name: 'طنجة',          color: COLOR_GROUPS.north.color,    price: 130, rent: 14, houseCost: 65 },
-      { id: 10, row: 9, col: 11, type: 'jail',       name: 'الحبس',       subtitle: 'زيارة',    icon: '🏛️', color: '#f97316', desc: 'زيارة عادية أو حبس إلا جاك أمر الدخول' },
+      // Bottom row (row 11, col 1 -> 11) — CHEAPEST ZONE
+      { id: 0,  row: 11, col: 1,  type: 'start',      name: 'الانطلاق ↺',   subtitle: '+200 د.م', icon: '🚩', color: '#10b981', desc: 'تاخد +200 درهم كل مرة تفوت ولا تنزل هنا (الحركة عكس عقارب الساعة)' },
+      { id: 1,  row: 11, col: 2,  type: 'property',   groupId: 'desert',   name: 'زاكورة',        color: COLOR_GROUPS.desert.color,   price: 60,  rent: 6,  houseCost: 50 },
+      { id: 2,  row: 11, col: 3,  type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
+      { id: 3,  row: 11, col: 4,  type: 'property',   groupId: 'desert',   name: 'مرزوكة',        color: COLOR_GROUPS.desert.color,   price: 75,  rent: 8,  houseCost: 50 },
+      { id: 4,  row: 11, col: 5,  type: 'tax',        name: 'ضريبة الدخل', subtitle: '-120 د.م', icon: '💸', color: '#dc2626', taxAmount: 120, desc: 'أدّي ضريبة الدخل بقيمة 120 درهم' },
+      { id: 5,  row: 11, col: 6,  type: 'station',    name: 'محطة طنجة',   subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة قطار البراق — يمكنك السفر منها لمحطاتك الأخرى!' },
+      { id: 6,  row: 11, col: 7,  type: 'property',   groupId: 'north',    name: 'شفشاون',        color: COLOR_GROUPS.north.color,    price: 100, rent: 10, houseCost: 60 },
+      { id: 7,  row: 11, col: 8,  type: 'property',   groupId: 'north',    name: 'تطوان',         color: COLOR_GROUPS.north.color,    price: 110, rent: 12, houseCost: 60 },
+      { id: 8,  row: 11, col: 9,  type: 'chance',     name: 'مفاجأة',      subtitle: 'بطاقة',    icon: '✨', color: '#a855f7', desc: 'بطاقة مفاجأة (رحلة عشوائية، درع، إعصار، هدايا...)' },
+      { id: 9,  row: 11, col: 10, type: 'property',   groupId: 'north',    name: 'طنجة',          color: COLOR_GROUPS.north.color,    price: 130, rent: 14, houseCost: 65 },
+      { id: 10, row: 11, col: 11, type: 'jail',       name: 'الحبس',       subtitle: 'زيارة',    icon: '🏛️', color: '#f97316', desc: 'زيارة عادية أو حبس إلا جاك أمر الدخول' },
 
-      // Right column (row 8 -> 2, col 11) — LOW-MID ZONE (moving UP)
-      { id: 11, row: 8, col: 11, type: 'property',   groupId: 'imperial', name: 'إفران',         color: COLOR_GROUPS.imperial.color, price: 150, rent: 16, houseCost: 80 },
-      { id: 12, row: 7, col: 11, type: 'utility',    utilityKind: 'electric', name: 'شركة الكهرباء', subtitle: '×النرد', icon: '⚡', color: '#eab308', price: 160, desc: 'فاتورة الكهرباء: النرد × 8 (أو × 20 إلا كان المالك عندو الماء والكهرباء)' },
-      { id: 13, row: 6, col: 11, type: 'property',   groupId: 'imperial', name: 'مكناس',         color: COLOR_GROUPS.imperial.color, price: 170, rent: 18, houseCost: 85 },
-      { id: 14, row: 5, col: 11, type: 'station',    name: 'محطة فاس',    subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة القطار — تنقل سريع بين المحطات الأربع!' },
-      { id: 15, row: 4, col: 11, type: 'property',   groupId: 'imperial', name: 'فاس',           color: COLOR_GROUPS.imperial.color, price: 190, rent: 22, houseCost: 90 },
-      { id: 16, row: 3, col: 11, type: 'property',   groupId: 'coast',    name: 'الجديدة',       color: COLOR_GROUPS.coast.color,    price: 200, rent: 24, houseCost: 100 },
-      { id: 17, row: 2, col: 11, type: 'property',   groupId: 'coast',    name: 'الصويرة',       color: COLOR_GROUPS.coast.color,    price: 220, rent: 26, houseCost: 105 },
+      // Right column (row 10 -> 2, col 11) — LOW-MID ZONE (moving UP)
+      { id: 11, row: 10, col: 11, type: 'property',   groupId: 'imperial', name: 'إفران',         color: COLOR_GROUPS.imperial.color, price: 150, rent: 16, houseCost: 80 },
+      { id: 12, row: 9,  col: 11, type: 'utility',    utilityKind: 'electric', name: 'شركة الكهرباء', subtitle: '×النرد', icon: '⚡', color: '#eab308', price: 160, desc: 'فاتورة الكهرباء: النرد × 8 (أو × 20 إلا كان المالك عندو الماء والكهرباء)' },
+      { id: 13, row: 8,  col: 11, type: 'property',   groupId: 'imperial', name: 'مكناس',         color: COLOR_GROUPS.imperial.color, price: 170, rent: 18, houseCost: 85 },
+      { id: 14, row: 7,  col: 11, type: 'property',   groupId: 'imperial', name: 'فاس',           color: COLOR_GROUPS.imperial.color, price: 190, rent: 22, houseCost: 90 },
+      { id: 15, row: 6,  col: 11, type: 'station',    name: 'محطة فاس',    subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة القطار — تنقل سريع بين محطاتك!' },
+      { id: 16, row: 5,  col: 11, type: 'property',   groupId: 'coast',    name: 'الجديدة',       color: COLOR_GROUPS.coast.color,    price: 200, rent: 24, houseCost: 100 },
+      { id: 17, row: 4,  col: 11, type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
+      { id: 18, row: 3,  col: 11, type: 'property',   groupId: 'coast',    name: 'آسفي',          color: COLOR_GROUPS.coast.color,    price: 210, rent: 25, houseCost: 100 },
+      { id: 19, row: 2,  col: 11, type: 'property',   groupId: 'coast',    name: 'الصويرة',       color: COLOR_GROUPS.coast.color,    price: 220, rent: 26, houseCost: 105 },
 
       // Top row (row 1, col 11 -> 1) — MID-HIGH ZONE (moving LEFT)
-      { id: 18, row: 1, col: 11, type: 'rest',       name: 'استراحة',     subtitle: '+50 د.م',  icon: '🍵', color: '#14b8a6', desc: 'استراحة أتاي بالنعناع! خود +50 درهم' },
-      { id: 19, row: 1, col: 10, type: 'property',   groupId: 'souss',    name: 'تيزنيت',        color: COLOR_GROUPS.souss.color,    price: 240, rent: 28, houseCost: 120 },
-      { id: 20, row: 1, col: 9,  type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🧧', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
-      { id: 21, row: 1, col: 8,  type: 'property',   groupId: 'souss',    name: 'تارودانت',      color: COLOR_GROUPS.souss.color,    price: 260, rent: 30, houseCost: 125 },
-      { id: 22, row: 1, col: 7,  type: 'property',   groupId: 'souss',    name: 'أكادير',        color: COLOR_GROUPS.souss.color,    price: 280, rent: 34, houseCost: 135 },
-      { id: 23, row: 1, col: 6,  type: 'station',    name: 'محطة مراكش',  subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة قطار مراكش — تنقل فوري عبر الشبكة!' },
-      { id: 24, row: 1, col: 5,  type: 'property',   groupId: 'oasis',    name: 'تنغير',         color: COLOR_GROUPS.oasis.color,    price: 300, rent: 36, houseCost: 150 },
-      { id: 25, row: 1, col: 4,  type: 'property',   groupId: 'oasis',    name: 'ورزازات',       color: COLOR_GROUPS.oasis.color,    price: 320, rent: 40, houseCost: 155 },
-      { id: 26, row: 1, col: 3,  type: 'utility',    utilityKind: 'water', name: 'شركة الماء',   subtitle: '×النرد', icon: '💧', color: '#06b6d4', price: 160, desc: 'فاتورة الماء: النرد × 8 (أو × 20 إلا كان المالك عندو الماء والكهرباء)' },
-      { id: 27, row: 1, col: 2,  type: 'property',   groupId: 'orient',   name: 'الحسيمة',       color: COLOR_GROUPS.orient.color,   price: 340, rent: 44, houseCost: 170 },
-      { id: 28, row: 1, col: 1,  type: 'go_to_jail', name: 'للحبس',       subtitle: 'مخالفة',   icon: '🚔', color: '#dc2626', desc: 'تجاوزت السرعة! توجه مباشرة للحبس' },
+      { id: 20, row: 1,  col: 11, type: 'rest',       name: 'استراحة',     subtitle: '+50 د.م',  icon: '🍵', color: '#14b8a6', desc: 'استراحة أتاي بالنعناع! خود +50 درهم' },
+      { id: 21, row: 1,  col: 10, type: 'property',   groupId: 'souss',    name: 'تيزنيت',        color: COLOR_GROUPS.souss.color,    price: 240, rent: 28, houseCost: 120 },
+      { id: 22, row: 1,  col: 9,  type: 'chance',     name: 'حظ',          subtitle: 'بطاقة',    icon: '🧧', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
+      { id: 23, row: 1,  col: 8,  type: 'property',   groupId: 'souss',    name: 'تارودانت',      color: COLOR_GROUPS.souss.color,    price: 260, rent: 30, houseCost: 125 },
+      { id: 24, row: 1,  col: 7,  type: 'property',   groupId: 'souss',    name: 'أكادير',        color: COLOR_GROUPS.souss.color,    price: 280, rent: 34, houseCost: 135 },
+      { id: 25, row: 1,  col: 6,  type: 'station',    name: 'محطة مراكش',  subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة قطار مراكش — تنقل فوري عبر الشبكة!' },
+      { id: 26, row: 1,  col: 5,  type: 'property',   groupId: 'oasis',    name: 'تنغير',         color: COLOR_GROUPS.oasis.color,    price: 300, rent: 36, houseCost: 150 },
+      { id: 27, row: 1,  col: 4,  type: 'property',   groupId: 'oasis',    name: 'ورزازات',       color: COLOR_GROUPS.oasis.color,    price: 320, rent: 40, houseCost: 155 },
+      { id: 28, row: 1,  col: 3,  type: 'utility',    utilityKind: 'water', name: 'شركة الماء',   subtitle: '×النرد', icon: '💧', color: '#06b6d4', price: 160, desc: 'فاتورة الماء: النرد × 8 (أو × 20 إلا كان المالك عندو الماء والكهرباء)' },
+      { id: 29, row: 1,  col: 2,  type: 'property',   groupId: 'oasis',    name: 'الراشيدية',     color: COLOR_GROUPS.oasis.color,    price: 330, rent: 42, houseCost: 160 },
+      { id: 30, row: 1,  col: 1,  type: 'go_to_jail', name: 'للحبس',       subtitle: 'مخالفة',   icon: '🚔', color: '#dc2626', desc: 'تجاوزت السرعة! توجه مباشرة للحبس' },
 
-      // Left column (row 2 -> 8, col 1) — MOST EXPENSIVE LUXURY ZONE (moving DOWN)
-      { id: 29, row: 2, col: 1,  type: 'property',   groupId: 'orient',   name: 'وجدة',          color: COLOR_GROUPS.orient.color,   price: 360, rent: 48, houseCost: 180 },
-      { id: 30, row: 3, col: 1,  type: 'chance',     name: 'مفاجأة',      subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
-      { id: 31, row: 4, col: 1,  type: 'tax',        name: 'ضريبة الفخامة', subtitle: '-200 د.م', icon: '🧾', color: '#dc2626', taxAmount: 200, desc: 'أدّي ضريبة الفخامة بقيمة 200 درهم' },
-      { id: 32, row: 5, col: 1,  type: 'station',    name: 'محطة كازا',   subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة الدار البيضاء — سافر لأي محطة أخرى!' },
-      { id: 33, row: 6, col: 1,  type: 'property',   groupId: 'royal',    name: 'مراكش',         color: COLOR_GROUPS.royal.color,    price: 400, rent: 56, houseCost: 210 },
-      { id: 34, row: 7, col: 1,  type: 'property',   groupId: 'royal',    name: 'الرباط',        color: COLOR_GROUPS.royal.color,    price: 440, rent: 64, houseCost: 230 },
-      { id: 35, row: 8, col: 1,  type: 'property',   groupId: 'royal',    name: 'الدار البيضاء', color: COLOR_GROUPS.royal.color,    price: 500, rent: 75, houseCost: 260 }
+      // Left column (row 2 -> 10, col 1) — MOST EXPENSIVE LUXURY ZONE (moving DOWN)
+      { id: 31, row: 2,  col: 1,  type: 'property',   groupId: 'orient',   name: 'الحسيمة',       color: COLOR_GROUPS.orient.color,   price: 340, rent: 44, houseCost: 170 },
+      { id: 32, row: 3,  col: 1,  type: 'property',   groupId: 'orient',   name: 'الناظور',       color: COLOR_GROUPS.orient.color,   price: 350, rent: 46, houseCost: 175 },
+      { id: 33, row: 4,  col: 1,  type: 'property',   groupId: 'orient',   name: 'وجدة',          color: COLOR_GROUPS.orient.color,   price: 360, rent: 48, houseCost: 180 },
+      { id: 34, row: 5,  col: 1,  type: 'chance',     name: 'مفاجأة',      subtitle: 'بطاقة',    icon: '🎴', color: '#a855f7', desc: 'اسحب بطاقة حظ ومفاجأة' },
+      { id: 35, row: 6,  col: 1,  type: 'station',    name: 'محطة كازا',   subtitle: 'قطار',     icon: '🚆', color: '#38bdf8', price: 200, desc: 'محطة الدار البيضاء — سافر لمحطاتك الأخرى!' },
+      { id: 36, row: 7,  col: 1,  type: 'tax',        name: 'ضريبة الفخامة', subtitle: '-200 د.م', icon: '🧾', color: '#dc2626', taxAmount: 200, desc: 'أدّي ضريبة الفخامة بقيمة 200 درهم' },
+      { id: 37, row: 8,  col: 1,  type: 'property',   groupId: 'royal',    name: 'مراكش',         color: COLOR_GROUPS.royal.color,    price: 400, rent: 56, houseCost: 210 },
+      { id: 38, row: 9,  col: 1,  type: 'property',   groupId: 'royal',    name: 'الرباط',        color: COLOR_GROUPS.royal.color,    price: 440, rent: 64, houseCost: 230 },
+      { id: 39, row: 10, col: 1,  type: 'property',   groupId: 'royal',    name: 'الدار البيضاء', color: COLOR_GROUPS.royal.color,    price: 500, rent: 75, houseCost: 260 }
     ];
 
     const STATION_TILE_IDS = BOARD_TILES.filter(t => t.type === 'station').map(t => t.id);
@@ -1616,9 +1621,23 @@
       {
         id: 'shield',
         kind: 'shield',
-        title: '🛡️ درع الحماية لمرة واحدة!',
-        msg: 'ربحتي درع واقي! المرة الجاية اللي تنزل فيها على عقار ديال شي خصم ما غادي تخلص حتى درهم!',
+        title: '🛡️ درع الحماية الاختياري!',
+        msg: 'ربحتي درع واقي! ملي تنزل على عقار خصم تقدر تختار تستعملو باش تلغي الكراء (0 د.م) ولا تحتفظ بيه لمرة أخرى!',
         icon: '🛡️'
+      },
+      {
+        id: 'random_city_flight',
+        kind: 'random_city',
+        title: '✈️ رحلة جوية لمدينة عشوائية!',
+        msg: 'ركبتي فـ الطيارة ونزلتي فـ مدينة مغربية عشوائية! وإلا فتي على الانطلاق فـ الطريق كتاخد +200 درهم!',
+        icon: '✈️'
+      },
+      {
+        id: 'random_city_tour',
+        kind: 'random_city',
+        title: '🚌 جولة سياحية عشوائية!',
+        msg: 'الحافلة السياحية داتك مباشرة لمدينة عشوائية فـ المغرب! وإلا قطعتي خانة الانطلاق كتربح +200 درهم!',
+        icon: '🚌'
       },
       {
         id: 'birthday',
@@ -1638,8 +1657,8 @@
       {
         id: 'rent_discount_50',
         kind: 'rent_discount_50',
-        title: '🏷️ تخفيض -50% على الكراء!',
-        msg: 'ختار أي مدينة مملوكة فـ اللوحة باش اللي نزل عليها يخلّص نص الكراء فقط (-50%)!',
+        title: '🏷️ تخفيض -50% على الكراء (3 دورات)!',
+        msg: 'ختار أي مدينة مملوكة فـ اللوحة باش يولي الكراء ديالها بنص الثمن (-50%) لمدة 3 دورات كاملة!',
         icon: '🏷️'
       },
       {
@@ -1728,9 +1747,8 @@
     ];
 
     const CAMERA_PRESETS = [
-      { label: '3D مائل',   tilt: '24deg', rotZ: '0deg',  scale: '0.97' },
-      { label: '3D سينمائي', tilt: '34deg', rotZ: '-6deg', scale: '0.93' },
-      { label: '2D علوي',   tilt: '0deg',  rotZ: '0deg',  scale: '0.99' }
+      { label: '2D علوي', tilt: '0deg',  rotZ: '0deg', scale: '0.99' },
+      { label: '3D مائل', tilt: '22deg', rotZ: '0deg', scale: '0.97' }
     ];
 
     // --- Central Game State ---
@@ -1760,6 +1778,7 @@
       setupConfigs: DEFAULT_PLAYER_CONFIGS.map(c => ({ ...c })),
       botTimer: null,
       botLastOfferRound: {},
+      botLastBotTradeRound: {},
       inAuction: false,
       inDebtModal: false,
       inBotOffer: false,
@@ -1781,6 +1800,7 @@
     // --- DOM References ---
     const dom = {
       boardStage: document.getElementById('boardStage'),
+      boardToast: document.getElementById('boardToast'),
       boardSlab3D: document.getElementById('boardSlab3D'),
       boardGrid: document.getElementById('boardGrid'),
       boardCenter: document.getElementById('boardCenter'),
@@ -1882,9 +1902,13 @@
       btnAcceptAICounter: document.getElementById('btnAcceptAICounter'),
       btnApplyAICounter: document.getElementById('btnApplyAICounter'),
       reviewGainLabel: document.getElementById('reviewGainLabel'),
+      reviewSenderCash: document.getElementById('reviewSenderCash'),
       reviewGainItems: document.getElementById('reviewGainItems'),
+      reviewSenderOwnedCities: document.getElementById('reviewSenderOwnedCities'),
       reviewGiveLabel: document.getElementById('reviewGiveLabel'),
+      reviewReceiverCash: document.getElementById('reviewReceiverCash'),
       reviewGiveItems: document.getElementById('reviewGiveItems'),
+      reviewReceiverOwnedCities: document.getElementById('reviewReceiverOwnedCities'),
       incomingNegPanel: document.getElementById('incomingNegPanel'),
       incomingCounterSlider: document.getElementById('incomingCounterSlider'),
       incomingCounterCashLabel: document.getElementById('incomingCounterCashLabel'),
@@ -2033,7 +2057,7 @@
           const prog = getGroupProgress(propState.ownerId, tile.groupId);
           if (prog.complete && !prog.anyMortgaged) rent = Math.round(tile.rent * 2);
         }
-        if (propState.discount50) rent = Math.max(1, Math.round(rent * 0.5));
+        if ((propState.discount50RoundsLeft || 0) > 0) rent = Math.max(1, Math.round(rent * 0.5));
         return rent;
       }
       return 0;
@@ -2083,6 +2107,17 @@
 
     // History log panel removed per user request — keep harmless no-op
     function addLog() {}
+
+    let boardToastTimer = null;
+    function showBoardToast(text, duration = 3200) {
+      if (!dom.boardToast) return;
+      dom.boardToast.textContent = text;
+      dom.boardToast.classList.remove('hidden');
+      clearTimeout(boardToastTimer);
+      boardToastTimer = setTimeout(() => {
+        dom.boardToast.classList.add('hidden');
+      }, duration);
+    }
 
     // --- Modals ---
     function showEventModal({ icon = '🎴', title = 'إشعار', message = '', extra = '' }) {
@@ -2227,7 +2262,8 @@
     }
 
     function applyCameraPreset() {
-      const preset = CAMERA_PRESETS[state.cameraIndex % CAMERA_PRESETS.length];
+      const idx = state.cameraIndex % CAMERA_PRESETS.length;
+      const preset = CAMERA_PRESETS[idx];
       const isCompact = state.layoutMode === 'phone-portrait' || state.layoutMode === 'phone-landscape';
       let tilt = preset.tilt;
       let rotZ = preset.rotZ;
@@ -2235,9 +2271,8 @@
 
       // Keep 3D tilt gentler on compact phone screens so top tiles stay crisp and legible
       if (isCompact) {
-        if (state.cameraIndex % CAMERA_PRESETS.length === 0) { tilt = '14deg'; scale = '0.98'; }
-        else if (state.cameraIndex % CAMERA_PRESETS.length === 1) { tilt = '20deg'; rotZ = '-3deg'; scale = '0.95'; }
-        else { tilt = '0deg'; rotZ = '0deg'; scale = '1'; }
+        if (idx === 0) { tilt = '0deg'; rotZ = '0deg'; scale = '1'; }
+        else { tilt = '14deg'; rotZ = '0deg'; scale = '0.97'; }
       }
 
       document.documentElement.style.setProperty('--board-tilt', tilt);
@@ -2254,7 +2289,7 @@
       if (stageW < 40 || stageH < 40) return;
 
       const mode = state.layoutMode;
-      const is2D = (state.cameraIndex % CAMERA_PRESETS.length) === 2;
+      const is2D = (state.cameraIndex % CAMERA_PRESETS.length) === 0;
       const padX = mode === 'phone-portrait' ? 6 : mode === 'phone-landscape' ? 8 : 16;
       const padY = is2D
         ? (mode === 'phone-portrait' || mode === 'phone-landscape' ? 6 : 12)
@@ -2263,16 +2298,16 @@
       const availW = Math.max(120, stageW - padX);
       const availH = Math.max(120, stageH - padY);
 
-      // Slightly squarer board ratio on phone portrait gives every row extra height for crisp text!
+      // True 10x10 square board (11x11 grid = 40 tiles)
       const ratio = mode === 'phone-portrait'
-        ? 1.08
+        ? 0.98
         : mode === 'phone-landscape'
-          ? 1.24
+          ? 1.08
           : mode === 'tablet-portrait'
-            ? 1.28
-            : (11.4 / 8.7);
+            ? 1.05
+            : 1.08;
 
-      const maxCapW = mode === 'desktop' ? 1060 : availW;
+      const maxCapW = mode === 'desktop' ? 920 : availW;
       let w = Math.min(availW, maxCapW);
       let h = w / ratio;
       if (h > availH) {
@@ -2319,7 +2354,7 @@
 
       if (changed) {
         if (!state.userPickedCamera) {
-          state.cameraIndex = (nextMode === 'phone-portrait' || nextMode === 'phone-landscape') ? 2 : 0;
+          state.cameraIndex = 0; // Always start cleanly in 2D علوي!
         }
 
         if (nextMode === 'phone-portrait') {
@@ -2515,8 +2550,9 @@
                   : 'tile-meta text-[7px] sm:text-[9px] font-extrabold mt-0.5 leading-none text-sky-300';
               } else {
                 const rent = computeTileRent(tile, prop);
-                metaEl.textContent = prop.discount50 ? `${rent}↓50%` : `${rent} د.م`;
-                metaEl.className = prop.discount50
+                const discLeft = prop.discount50RoundsLeft || 0;
+                metaEl.textContent = discLeft > 0 ? `${rent}↓(${discLeft})` : `${rent} د.م`;
+                metaEl.className = discLeft > 0
                   ? 'tile-meta text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-cyan-300'
                   : fullSet
                     ? 'tile-meta text-[7px] sm:text-[9.5px] font-black mt-0.5 leading-none text-emerald-300'
@@ -2581,7 +2617,6 @@
 
           const fig = document.createElement('span');
           fig.className = `pawn-3d-figure ${figSize}`;
-          fig.style.background = `radial-gradient(circle at 32% 28%, #ffffff55, ${p.color} 55%, #00000066 100%)`;
           fig.style.backgroundColor = p.color;
           fig.textContent = p.token;
 
@@ -2613,7 +2648,8 @@
           const rent = computeTileRent(tile, prop);
           const prog = getGroupProgress(prop.ownerId, tile.groupId);
           const stage = prop.mortgaged ? '🏦 مرهون (كراء 0)' : prop.level === 3 ? '🏨 فندق' : prop.level === 2 ? '🏠🏠 منزلين' : prop.level === 1 ? '🏠 منزل' : (prog.complete ? '★ مكتملة' : `${prog.owned}/${prog.total}`);
-          const discLabel = prop.discount50 ? ' • 🏷️ -50%' : '';
+          const discLeft = prop.discount50RoundsLeft || 0;
+          const discLabel = discLeft > 0 ? ` • 🏷️ -50% (باقي ${discLeft} دورات)` : '';
           dom.inspDetails.textContent = `الثمن ${tile.price} • الكراء ${rent} د.م (${stage}${discLabel})`;
           dom.inspOwnerBadge.textContent = owner ? `ملك: ${owner.name}` : 'مملوك';
           dom.inspOwnerBadge.className = 'shrink-0 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
@@ -2964,7 +3000,8 @@
                 titleSpan.type = 'button';
                 titleSpan.className = 'flex items-center gap-1 font-extrabold text-white hover:text-amber-300 text-right truncate';
                 const propVal = getPropertyCardValue(pTile, pInfo);
-                const discTag = pInfo.discount50 ? '<span class="text-[8.5px] font-black text-cyan-300 bg-cyan-500/15 px-1 rounded">-50%</span>' : '';
+                const discLeft = pInfo.discount50RoundsLeft || 0;
+                const discTag = discLeft > 0 ? `<span class="text-[8.5px] font-black text-cyan-300 bg-cyan-500/15 px-1 rounded">-50% (${discLeft}د)</span>` : '';
                 titleSpan.innerHTML = `<span>${pTile.name}</span><span class="text-[9px] font-black text-amber-300/95 bg-amber-500/10 px-1 rounded">${propVal} د.م</span>${discTag}<span class="text-[9px] font-bold ${pInfo.mortgaged ? 'text-rose-400' : 'text-slate-400'}">(${stageText})</span>`;
                 titleSpan.addEventListener('click', () => {
                   SoundFX.click();
@@ -3078,11 +3115,11 @@
         if (state.extraRollPending && !automated) {
           dom.rollDiceIcon.textContent = '🎲✨';
           dom.rollDiceLabel.textContent = `العب مرة أخرى! (${state.doublesCount}/3)`;
-          dom.btnRollDice.className = `btn-game ${rollLayoutClass} rounded-xl bg-gradient-to-l from-amber-400 via-amber-500 to-orange-500 text-slate-950 font-black shadow-lg shadow-amber-500/35 border border-amber-200/60 flex items-center justify-center gap-1.5`;
+          dom.btnRollDice.className = `btn-game ${rollLayoutClass} rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-lg shadow-amber-500/30 border border-amber-200/70 flex items-center justify-center gap-1.5`;
         } else {
           dom.rollDiceIcon.textContent = '🎲';
           dom.rollDiceLabel.textContent = 'ارمي النرد';
-          dom.btnRollDice.className = `btn-game ${rollLayoutClass} rounded-xl bg-gradient-to-l from-emerald-500 via-emerald-600 to-teal-600 text-white font-black shadow-lg shadow-emerald-600/30 border border-emerald-300/35 flex items-center justify-center gap-1.5`;
+          dom.btnRollDice.className = `btn-game ${rollLayoutClass} rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-lg shadow-emerald-600/25 border border-emerald-400/40 flex items-center justify-center gap-1.5`;
         }
 
         dom.mobStatusHint.textContent = automated
@@ -3155,7 +3192,7 @@
         const btnBuy = document.createElement('button');
         btnBuy.type = 'button';
         btnBuy.disabled = current.cash < tile.price;
-        btnBuy.className = 'btn-game px-3.5 py-1.5 rounded-xl bg-gradient-to-l from-amber-400 to-amber-500 text-slate-950 text-xs font-black shadow';
+        btnBuy.className = 'btn-game px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shadow';
         btnBuy.textContent = `🛒 شراء ${tile.name} (${tile.price} د.م)`;
         btnBuy.addEventListener('click', () => handleBuyProperty(current, tile));
         dom.actionButtonsArea.appendChild(btnBuy);
@@ -3180,7 +3217,7 @@
       ) {
         const btnTrain = document.createElement('button');
         btnTrain.type = 'button';
-        btnTrain.className = 'btn-game px-3.5 py-1.5 rounded-xl bg-gradient-to-l from-sky-500 to-cyan-500 text-slate-950 text-xs font-black shadow';
+        btnTrain.className = 'btn-game px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-black shadow';
         btnTrain.textContent = '🚆 السفر إلى محطة أخرى تملكها (مجاني)';
         btnTrain.addEventListener('click', () => openTrainTransportChoice(current, tile));
         dom.actionButtonsArea.appendChild(btnTrain);
@@ -3583,6 +3620,38 @@
       }
     }
 
+    function renderReviewOwnedCities(container, playerId, tradedIds = [], accent = 'emerald') {
+      if (!container) return;
+      container.innerHTML = '';
+      const props = getOrderedPlayerProperties(playerId);
+      if (props.length === 0) {
+        container.innerHTML = '<span class="text-[10.5px] text-slate-500">لا يملك عقارات حالياً</span>';
+        return;
+      }
+
+      const tradedSet = new Set(tradedIds);
+      props.forEach(({ tile, info }) => {
+        const inDeal = tradedSet.has(tile.id);
+        const val = getPropertyCardValue(tile, info);
+        const iconTag = info.mortgaged ? ' 🏦' : info.level === 3 ? ' 🏨' : info.level > 0 ? ` 🏠×${info.level}` : '';
+
+        const badge = document.createElement('span');
+        badge.className = `px-1.5 py-0.5 rounded-lg border text-[10px] font-bold inline-flex items-center gap-1 ${
+          inDeal
+            ? (accent === 'emerald'
+                ? 'bg-emerald-500/30 border-emerald-400 text-white'
+                : 'bg-rose-500/30 border-rose-400 text-white')
+            : 'bg-slate-900/90 border-slate-700/80 text-slate-300'
+        }`;
+        badge.innerHTML = `
+          <span class="w-2 h-3 rounded-sm shrink-0" style="background:${tile.color}"></span>
+          <span>${tile.name}${iconTag}</span>
+          <span class="text-[9.5px] font-black text-amber-300">${val}</span>
+        `;
+        container.appendChild(badge);
+      });
+    }
+
     function renderTradeCityButtons(container, playerId, selectedSet, accent) {
       container.innerHTML = '';
       const props = getOrderedPlayerProperties(playerId);
@@ -3924,61 +3993,9 @@
     }
 
     // =========================================================================
-    // PROACTIVE BOT TRADE OFFERS (Bot -> Human with Price Negotiation, & Bot -> Bot!)
+    // PROACTIVE BOT TRADE OFFERS (Bot <-> Bot Deals + Bot -> Human Offers!)
     // =========================================================================
-    async function automatedConsiderMakingTrade(bot) {
-      if (!bot || bot.bankrupt || state.gameOver || state.inAuction || state.inDebtModal || state.trade.open) return;
-      if (state.round < 2) return;
-      const lastOfferRd = state.botLastOfferRound[bot.id] || 0;
-      if (state.round - lastOfferRd < 2) return;
-      if (bot.cash < 220) return;
-
-      // Find the most strategic target property owned by another active player
-      let bestTarget = null;
-      let bestPriority = 0;
-
-      const others = state.players.filter(p => !p.bankrupt && p.id !== bot.id);
-      for (const owner of others) {
-        const ownerProps = getOrderedPlayerProperties(owner.id);
-        for (const { tile, info } of ownerProps) {
-          if (info.level > 0) continue; // Don't try to buy built properties
-          let priority = 0;
-          let completesBotSet = false;
-
-          if (tile.type === 'property') {
-            const ownerProg = getGroupProgress(owner.id, tile.groupId);
-            if (ownerProg.complete) continue; // Unlikely to sell complete set
-            const botProg = getGroupProgress(bot.id, tile.groupId);
-            if (botProg.owned === botProg.total - 1) {
-              priority = 100 + tile.price * 0.1;
-              completesBotSet = true;
-            } else if (botProg.owned >= 1) {
-              priority = 55;
-            }
-          } else if (tile.type === 'utility') {
-            if (countOwnedUtilities(owner.id, false) >= 2) continue;
-            if (countOwnedUtilities(bot.id, false) === 1) {
-              priority = 92;
-              completesBotSet = true;
-            }
-          } else if (tile.type === 'station') {
-            const botSt = countOwnedStations(bot.id, false);
-            if (botSt >= 1 && countOwnedStations(owner.id, false) <= 1) {
-              priority = 60 + botSt * 10;
-            }
-          }
-
-          if (priority > bestPriority) {
-            bestPriority = priority;
-            bestTarget = { owner, tile, completesBotSet };
-          }
-        }
-      }
-
-      if (!bestTarget || bestPriority < 55) return;
-
-      const { owner, tile: wantedTile, completesBotSet } = bestTarget;
-
+    function buildBotProposalForTarget(bot, owner, wantedTile, completesBotSet) {
       // Check if bot has a spare unbuilt city that helps the owner (win-win swap!)
       const botSpares = getOrderedPlayerProperties(bot.id).filter(({ tile, info }) => {
         if (info.level > 0 || info.mortgaged) return false;
@@ -3988,65 +4005,174 @@
           const ownerProg = getGroupProgress(owner.id, tile.groupId);
           return ownerProg.owned >= 1;
         }
+        if (tile.type === 'utility') {
+          return countOwnedUtilities(bot.id, false) === 1 && countOwnedUtilities(owner.id, false) === 1;
+        }
+        if (tile.type === 'station') {
+          return countOwnedStations(bot.id, false) === 1 && countOwnedStations(owner.id, false) >= 1;
+        }
         return false;
       });
 
       let offerCities = [];
       let offerCash = 0;
+      let requestCash = 0;
       let maxWillingCash = 0;
 
       if (botSpares.length > 0) {
         const spare = botSpares[0].tile;
         offerCities = [spare.id];
-        const diff = Math.max(0, wantedTile.price - spare.price);
-        offerCash = Math.min(
-          Math.floor(Math.max(0, bot.cash - 150) / 10) * 10,
-          Math.ceil((diff + (completesBotSet ? 40 : 20)) / 10) * 10
-        );
-        maxWillingCash = Math.min(
-          Math.floor(Math.max(0, bot.cash - 120) / 10) * 10,
-          Math.ceil((diff + wantedTile.price * (completesBotSet ? 0.45 : 0.25)) / 10) * 10
-        );
+        const diff = wantedTile.price - spare.price;
+        if (diff >= 0) {
+          offerCash = Math.min(
+            Math.floor(Math.max(0, bot.cash - 130) / 10) * 10,
+            Math.ceil((diff + (completesBotSet ? 40 : 20)) / 10) * 10
+          );
+          maxWillingCash = Math.min(
+            Math.floor(Math.max(0, bot.cash - 110) / 10) * 10,
+            Math.ceil((diff + wantedTile.price * (completesBotSet ? 0.45 : 0.25)) / 10) * 10
+          );
+        } else {
+          // Bot's spare city is more valuable than wantedTile -> ask a modest cash balance if owner can pay
+          const fairAsk = Math.floor((Math.abs(diff) * 0.7) / 10) * 10;
+          requestCash = Math.min(Math.floor(Math.max(0, owner.cash - 160) / 10) * 10, fairAsk);
+          offerCash = 0;
+          maxWillingCash = Math.min(Math.floor(Math.max(0, bot.cash - 130) / 10) * 10, 60);
+        }
       } else {
-        const initialMult = completesBotSet ? 1.32 : 1.22;
-        const maxMult = completesBotSet ? 1.65 : 1.42;
+        const initialMult = completesBotSet ? 1.32 : 1.24;
+        const maxMult = completesBotSet ? 1.65 : 1.45;
         offerCash = Math.ceil((wantedTile.price * initialMult) / 10) * 10;
         maxWillingCash = Math.ceil((wantedTile.price * maxMult) / 10) * 10;
-        const maxBudget = Math.floor(Math.max(0, bot.cash - 150) / 10) * 10;
-        if (maxBudget < offerCash) return;
+        const maxBudget = Math.floor(Math.max(0, bot.cash - 140) / 10) * 10;
+        if (maxBudget < offerCash) return null;
         maxWillingCash = Math.min(maxBudget, maxWillingCash);
       }
 
-      const offer = {
-        fromPlayer: bot,
-        toPlayer: owner,
-        offerCities,
-        requestCities: [wantedTile.id],
-        offerCash,
-        requestCash: 0
+      return {
+        offer: {
+          fromPlayer: bot,
+          toPlayer: owner,
+          offerCities,
+          requestCities: [wantedTile.id],
+          offerCash,
+          requestCash
+        },
+        maxWillingCash
       };
+    }
 
-      state.botLastOfferRound[bot.id] = state.round;
+    function tryExecuteBotToBotNegotiation(bot, owner, proposal) {
+      const { offer, maxWillingCash } = proposal;
+      const decision = evaluateOfflineAITrade(offer);
 
-      // Case 1: Target is another Bot (or Auto-Play) -> Offline AI-to-AI negotiation!
-      if (isAutomated(owner)) {
-        const decision = evaluateOfflineAITrade(offer);
-        if (decision.accepted) {
-          executeTrade(offer);
-        } else if (
-          decision.tone === 'counter' &&
-          decision.counterOffer &&
-          decision.counterOffer.offerCities.length === offerCities.length &&
-          decision.counterOffer.offerCash <= maxWillingCash &&
-          bot.cash - decision.counterOffer.offerCash >= 130
-        ) {
-          executeTrade({ fromPlayer: bot, toPlayer: owner, ...decision.counterOffer });
-        }
-        return;
+      if (decision.accepted) {
+        return executeTrade(offer, true);
       }
 
-      // Case 2: Target is an active Human -> Present interactive offer with Price Negotiation!
-      await presentBotOfferToHuman(offer, maxWillingCash);
+      if ((decision.tone === 'counter' || decision.tone === 'argue') && decision.counterOffer) {
+        const c = decision.counterOffer;
+        // Make sure counterOffer doesn't break any complete set owned by `bot`
+        const breaksBotSet = c.offerCities.some(tId => {
+          const t = BOARD_TILES[tId];
+          if (!t) return false;
+          if (t.type === 'property') return hasCompleteColorGroup(bot.id, t.groupId);
+          if (t.type === 'utility') return countOwnedUtilities(bot.id, false) >= 2;
+          return false;
+        });
+        const affordable = bot.cash - c.offerCash >= 110 && owner.cash >= c.requestCash;
+        const fairCap = c.offerCities.length > offer.offerCities.length
+          ? c.offerCash <= Math.max(maxWillingCash, 120)
+          : c.offerCash <= maxWillingCash + 40;
+
+        if (!breaksBotSet && affordable && fairCap) {
+          return executeTrade({ fromPlayer: bot, toPlayer: owner, ...c }, true);
+        }
+      }
+      return false;
+    }
+
+    async function automatedConsiderMakingTrade(bot) {
+      if (!bot || bot.bankrupt || state.gameOver || state.inAuction || state.inDebtModal || state.trade.open) return;
+      if (state.round < 2) return;
+      if (bot.cash < 180) return;
+
+      const others = state.players.filter(p => !p.bankrupt && p.id !== bot.id);
+      if (others.length === 0) return;
+
+      const collectBestTargetFrom = (pool) => {
+        let best = null;
+        let bestPriority = 0;
+        for (const owner of pool) {
+          const ownerProps = getOrderedPlayerProperties(owner.id);
+          for (const { tile, info } of ownerProps) {
+            if (info.level > 0) continue;
+            let priority = 0;
+            let completesBotSet = false;
+
+            if (tile.type === 'property') {
+              const ownerProg = getGroupProgress(owner.id, tile.groupId);
+              if (ownerProg.complete) continue;
+              const botProg = getGroupProgress(bot.id, tile.groupId);
+              if (botProg.owned === botProg.total - 1) {
+                priority = 100 + tile.price * 0.1;
+                completesBotSet = true;
+              } else if (botProg.owned >= 1) {
+                priority = 60;
+              }
+            } else if (tile.type === 'utility') {
+              if (countOwnedUtilities(owner.id, false) >= 2) continue;
+              if (countOwnedUtilities(bot.id, false) === 1) {
+                priority = 92;
+                completesBotSet = true;
+              }
+            } else if (tile.type === 'station') {
+              const botSt = countOwnedStations(bot.id, false);
+              if (botSt >= 1 && countOwnedStations(owner.id, false) <= 1) {
+                priority = 62 + botSt * 10;
+              }
+            }
+
+            if (priority > bestPriority) {
+              bestPriority = priority;
+              best = { owner, tile, completesBotSet };
+            }
+          }
+        }
+        return bestPriority >= 55 ? best : null;
+      };
+
+      // 1. PRIORITY: Bot-to-Bot Deals (bots actively negotiate and trade with each other!)
+      const otherBots = others.filter(p => isAutomated(p));
+      const lastBotDealRd = state.botLastBotTradeRound[bot.id] || 0;
+      if (otherBots.length > 0 && state.round - lastBotDealRd >= 1) {
+        const botTarget = collectBestTargetFrom(otherBots);
+        if (botTarget) {
+          const proposal = buildBotProposalForTarget(bot, botTarget.owner, botTarget.tile, botTarget.completesBotSet);
+          if (proposal) {
+            const done = tryExecuteBotToBotNegotiation(bot, botTarget.owner, proposal);
+            if (done) {
+              state.botLastBotTradeRound[bot.id] = state.round;
+              await delay(420);
+              return;
+            }
+          }
+        }
+      }
+
+      // 2. Bot -> Human Offer (respects 2-round cooldown so human isn't spammed)
+      const humanOthers = others.filter(p => !isAutomated(p));
+      const lastHumanOfferRd = state.botLastOfferRound[bot.id] || 0;
+      if (humanOthers.length === 0 || state.round - lastHumanOfferRd < 2) return;
+
+      const humanTarget = collectBestTargetFrom(humanOthers);
+      if (!humanTarget) return;
+
+      const proposal = buildBotProposalForTarget(bot, humanTarget.owner, humanTarget.tile, humanTarget.completesBotSet);
+      if (!proposal) return;
+
+      state.botLastOfferRound[bot.id] = state.round;
+      await presentBotOfferToHuman(proposal.offer, proposal.maxWillingCash);
     }
 
     function presentBotOfferToHuman(offer, botMaxCash) {
@@ -4063,9 +4189,14 @@
 
         const refreshIncomingUI = () => {
           dom.reviewGainLabel.textContent = `${bot.token} ${bot.name} يعطي:`;
+          if (dom.reviewSenderCash) dom.reviewSenderCash.textContent = `${bot.cash.toLocaleString('en-US')} د.م`;
           renderRichTradeBundle(dom.reviewGainItems, offer.offerCities, offer.offerCash);
+          renderReviewOwnedCities(dom.reviewSenderOwnedCities, bot.id, offer.offerCities, 'emerald');
+
           dom.reviewGiveLabel.textContent = `${human.token} ${human.name} يعطي:`;
+          if (dom.reviewReceiverCash) dom.reviewReceiverCash.textContent = `${human.cash.toLocaleString('en-US')} د.م`;
           renderRichTradeBundle(dom.reviewGiveItems, offer.requestCities, offer.requestCash);
+          renderReviewOwnedCities(dom.reviewReceiverOwnedCities, human.id, offer.requestCities, 'rose');
 
           dom.incomingCounterSlider.min = String(offer.offerCash);
           dom.incomingCounterSlider.max = String(Math.max(offer.offerCash, maxPossible));
@@ -4085,7 +4216,7 @@
       });
     }
 
-    function executeTrade(offer) {
+    function executeTrade(offer, isBotToBot = false) {
       const { fromPlayer, toPlayer, offerCities, requestCities, offerCash, requestCash } = offer;
       if (fromPlayer.cash < offerCash || toPlayer.cash < requestCash) return false;
 
@@ -4105,13 +4236,16 @@
       });
 
       SoundFX.trade();
-      addLog(
-        `🤝 تمت الصفقة! ${fromPlayer.name} عطى (${formatTradeBundle(offerCities, offerCash)}) مقابل (${formatTradeBundle(requestCities, requestCash)}) من ${toPlayer.name}.`,
-        'trade'
-      );
-      dom.centerPrompt.textContent = `🤝 تمت صفقة ناجحة بين ${fromPlayer.name} و ${toPlayer.name}!`;
+      const summaryMsg = `🤝 ${fromPlayer.name} (${formatTradeBundle(offerCities, offerCash)}) ⇄ ${toPlayer.name} (${formatTradeBundle(requestCities, requestCash)})`;
+      addLog(summaryMsg, 'trade');
+      dom.centerPrompt.textContent = isBotToBot
+        ? `🤖🤝 صفقة بين الروبوتات! ${fromPlayer.name} و ${toPlayer.name} تبادلو العقارات!`
+        : `🤝 تمت صفقة ناجحة بين ${fromPlayer.name} و ${toPlayer.name}!`;
+      if (isBotToBot) {
+        showBoardToast(summaryMsg, 4200);
+      }
 
-      closeTradeModal(true);
+      if (!isBotToBot) closeTradeModal(true);
       renderPlayersAndControls();
       renderBoardHighlights();
       renderInspector();
@@ -4194,13 +4328,18 @@
         return;
       }
 
-      // Active Human target -> Clean Review View
+      // Active Human target -> Clean Review View with BOTH players' owned lands
       state.trade.pendingOffer = offer;
       dom.incomingNegPanel.classList.add('hidden');
       dom.reviewGainLabel.textContent = `${fromPlayer.token} ${fromPlayer.name} يعطي:`;
+      if (dom.reviewSenderCash) dom.reviewSenderCash.textContent = `${fromPlayer.cash.toLocaleString('en-US')} د.م`;
       renderRichTradeBundle(dom.reviewGainItems, offer.offerCities, offer.offerCash);
+      renderReviewOwnedCities(dom.reviewSenderOwnedCities, fromPlayer.id, offer.offerCities, 'emerald');
+
       dom.reviewGiveLabel.textContent = `${toPlayer.token} ${toPlayer.name} يعطي:`;
+      if (dom.reviewReceiverCash) dom.reviewReceiverCash.textContent = `${toPlayer.cash.toLocaleString('en-US')} د.م`;
       renderRichTradeBundle(dom.reviewGiveItems, offer.requestCities, offer.requestCash);
+      renderReviewOwnedCities(dom.reviewReceiverOwnedCities, toPlayer.id, offer.requestCities, 'rose');
 
       dom.tradeBuilderView.classList.add('hidden');
       dom.tradeReviewView.classList.remove('hidden');
@@ -4681,25 +4820,52 @@
           dom.centerPrompt.textContent = `"${tile.name}" مرهونة — كراء 0 درهم!`;
           addLog(`🏦 ${player.name} نزل فـ "${tile.name}" (مرهونة — ما خلّص والو).`, 'info');
         } else {
-          // Owned by an opponent & active -> Check One-Time Rent Shield first!
+          // Owned by an opponent & active -> Optional Rent Shield Choice!
           const owner = state.players.find(p => p.id === prop.ownerId);
           const rent = computeTileRent(tile, prop, state.lastDiceTotal);
 
+          let useShieldNow = false;
           if (player.shields > 0 && rent > 0) {
+            if (automated) {
+              // Bots save their shield for meaningful rent instead of wasting it on cheap tiles!
+              useShieldNow = rent >= 75 || rent >= Math.round(player.cash * 0.25) || (player.cash - rent < 150);
+            } else {
+              const choice = await showChoiceModal({
+                icon: '🛡️',
+                title: 'عندك درع حماية! واش تستعملو دابا؟',
+                message: `نزلت فـ "${tile.name}" (ملك ${owner ? owner.name : 'خصم'}) والكراء هو ${rent} درهم. عندك ${player.shields} درع حماية:`,
+                options: [
+                  {
+                    value: 'use_shield',
+                    icon: '🛡️',
+                    label: `استعمل درع الحماية الآن (الكراء 0 د.م)`,
+                    sub: `توفّر ${rent} درهم وتبقى عندك ${player.shields - 1} درع`,
+                    badge: 'مجاني',
+                    accentClass: 'bg-sky-950/80 hover:bg-sky-900 border-sky-400/60 text-white'
+                  },
+                  {
+                    value: 'pay_rent',
+                    icon: '💵',
+                    label: `خلّص الكراء (${rent} د.م) واحتفظ بالدرع`,
+                    sub: 'خلّي الدرع لكراء أغلى فـ الجولات الجاية',
+                    badge: `-${rent} د.م`,
+                    accentClass: 'bg-slate-800/90 hover:bg-slate-700 border-amber-400/40 text-amber-200'
+                  }
+                ],
+                allowCancel: false
+              });
+              useShieldNow = choice === 'use_shield';
+            }
+          }
+
+          if (useShieldNow && player.shields > 0 && rent > 0) {
             player.shields -= 1;
             SoundFX.shield();
-            dom.centerPrompt.textContent = `🛡️ درع الحماية أنقذ ${player.name} من دفع ${rent} درهم!`;
+            dom.centerPrompt.textContent = `🛡️ ${player.name} استعمل درع الحماية ووفّر ${rent} درهم!`;
+            showBoardToast(`🛡️ ${player.name} فعّل درع الحماية فـ "${tile.name}" ووفّر ${rent} د.م!`);
             addLog(`🛡️ درع الحماية تفعل! ${player.name} ما خلّص والو فـ "${tile.name}" (وفّر ${rent} درهم).`, 'money');
             renderBoardHighlights();
             renderPlayersAndControls();
-            if (!automated) {
-              await showEventModal({
-                icon: '🛡️',
-                title: 'درع الحماية أنقذك!',
-                message: `نزلت فـ "${tile.name}" وكان خاصك تخلص ${rent} درهم، ولكن درع الحماية مسح الكراء بالكامل (0 درهم)!`,
-                extra: `الدروع المتبقية: ${player.shields}`
-              });
-            }
           } else {
             SoundFX.rent();
             player.cash -= rent;
@@ -4842,11 +5008,41 @@
           SoundFX.tornado();
           dom.centerPrompt.textContent = `🌪️ الإعصار هدم منزلاً من كل مدينة في سلسلة ${pickedSeries.group.name} (${pickedSeries.owner.name})!`;
         }
+      } else if (card.kind === 'random_city') {
+        const cities = BOARD_TILES.filter(t => t.type === 'property' && t.id !== player.position);
+        const targetCity = cities[Math.floor(Math.random() * cities.length)];
+        if (targetCity) {
+          const oldPos = player.position;
+          const passedStart = targetCity.id < oldPos;
+          player.position = targetCity.id;
+          if (passedStart) {
+            player.cash += 200;
+            SoundFX.buy();
+          } else {
+            SoundFX.train();
+          }
+          state.selectedTileId = targetCity.id;
+          dom.centerPrompt.textContent = passedStart
+            ? `${card.icon} ${player.name} سافر لـ "${targetCity.name}" وفات على الانطلاق (+200 د.م)!`
+            : `${card.icon} ${player.name} نزل فـ مدينة عشوائية: "${targetCity.name}"!`;
+          renderBoardHighlights();
+          renderPlayersAndControls();
+          renderInspector();
+          if (!automated) {
+            await showEventModal({
+              icon: card.icon,
+              title: card.title,
+              message: `وصلتي مباشرة لمدينة "${targetCity.name}"${passedStart ? ' وفّتي على خانة الانطلاق فـ الطريق!' : '!'}`,
+              extra: passedStart ? `🎁 مكافأة الانطلاق: +200 درهم! رصيدك: ${formatMAD(player.cash)}` : `المدينة: ${targetCity.name} (${targetCity.price} د.م)`
+            });
+          }
+          await resolveLandingTile(player, targetCity);
+        }
       } else if (card.kind === 'rent_discount_50') {
-        // Put -50% rent discount on any owned city so anyone landing on it pays half rent!
+        // Put -50% rent discount on any owned city for DISCOUNT_50_ROUNDS (3 full rounds)!
         let targets = Object.entries(state.tileOwnership)
           .map(([tId, info]) => ({ tile: BOARD_TILES[Number(tId)], info, owner: state.players.find(p => p.id === info.ownerId) }))
-          .filter(x => x.tile && x.tile.type === 'property' && x.owner && !x.owner.bankrupt && !x.info.mortgaged && !x.info.discount50);
+          .filter(x => x.tile && x.tile.type === 'property' && x.owner && !x.owner.bankrupt && !x.info.mortgaged && !(x.info.discount50RoundsLeft > 0));
 
         // Prioritize opponents' cities first, fallback to any owned city
         const oppTargets = targets.filter(x => x.owner.id !== player.id);
@@ -4869,25 +5065,25 @@
                 value: item.tile.id,
                 icon: '🏷️',
                 label: `${item.tile.name} (ملك ${item.owner.name})`,
-                sub: `الكراء الحالي: ${curRent} د.م ← غادي يولي ${halfRent} د.م (-50%)`,
-                badge: '-50% كراء',
+                sub: `الكراء الحالي: ${curRent} د.م ← غادي يولي ${halfRent} د.م لمدة ${DISCOUNT_50_ROUNDS} دورات`,
+                badge: `${DISCOUNT_50_ROUNDS} دورات`,
                 accentClass: 'bg-cyan-950/75 hover:bg-cyan-900/80 border-cyan-400/50 text-white'
               };
             });
             const chosenId = await showChoiceModal({
               icon: '🏷️',
-              title: 'تخفيض -50% على الكراء!',
-              message: 'ختار أي مدينة مملوكة باش أي لاعب ينزل عليها يخلّص نص الكراء فقط:',
+              title: `تخفيض -50% على الكراء (${DISCOUNT_50_ROUNDS} دورات)!`,
+              message: `ختار أي مدينة مملوكة باش أي لاعب ينزل عليها يخلّص نص الكراء فقط لمدة ${DISCOUNT_50_ROUNDS} دورات:`,
               options: opts,
               allowCancel: false
             });
             picked = targets.find(x => x.tile.id === chosenId) || targets[0];
           }
 
-          picked.info.discount50 = true;
+          picked.info.discount50RoundsLeft = DISCOUNT_50_ROUNDS;
           SoundFX.chance();
           const newRent = computeTileRent(picked.tile, picked.info);
-          dom.centerPrompt.textContent = `🏷️ تخفيض -50% على "${picked.tile.name}"! الكراء ولا ${newRent} د.م فقط!`;
+          dom.centerPrompt.textContent = `🏷️ تخفيض -50% على "${picked.tile.name}" لمدة ${DISCOUNT_50_ROUNDS} دورات! الكراء ولا ${newRent} د.م!`;
         }
       } else if (card.kind === 'mystery_gift') {
         const prizes = [
@@ -5276,6 +5472,19 @@
 
       if (nextIdx <= state.currentPlayerIndex) {
         state.round += 1;
+        // Decrement limited-duration -50% rent discounts each full round
+        Object.entries(state.tileOwnership).forEach(([tId, info]) => {
+          if (info && (info.discount50RoundsLeft || 0) > 0) {
+            info.discount50RoundsLeft -= 1;
+            if (info.discount50RoundsLeft <= 0) {
+              delete info.discount50RoundsLeft;
+              const expiredTile = BOARD_TILES[Number(tId)];
+              if (expiredTile) {
+                showBoardToast(`🏷️ انتهت مدة تخفيض -50% على "${expiredTile.name}" ورجع الكراء العادي.`);
+              }
+            }
+          }
+        });
       }
 
       state.currentPlayerIndex = nextIdx;
@@ -5392,6 +5601,7 @@
       state.inDebtModal = false;
       state.inBotOffer = false;
       state.botLastOfferRound = {};
+      state.botLastBotTradeRound = {};
       state.gameOver = false;
       state.selectedTileId = 0;
       state.tileOwnership = {};
@@ -5608,9 +5818,32 @@
         closeTradeModal(false);
       });
 
-      dom.btnNewSetup.addEventListener('click', () => {
+      dom.btnNewSetup.addEventListener('click', async () => {
         SoundFX.click();
         setPlayersDrawer(false);
+
+        const gameInProgress = state.players.length > 0 && !state.gameOver && dom.setupModal.classList.contains('hidden');
+        if (gameInProgress) {
+          const confirmed = await showChoiceModal({
+            icon: '⚠️',
+            title: 'تأكيد بدء لعبة جديدة',
+            message: 'واش متأكد بغيتي تبدأ لعبة جديدة؟ غادي يتم إنهاء الجولة الحالية والبدء من الصفر.',
+            options: [
+              {
+                value: 'confirm_new',
+                icon: '🔄',
+                label: 'نعم، ابدأ لعبة جديدة',
+                sub: 'فتح شاشة الإعداد وبدء جولة جديدة',
+                badge: 'تأكيد',
+                accentClass: 'bg-rose-900/80 hover:bg-rose-800 border-rose-400/60 text-white'
+              }
+            ],
+            allowCancel: true,
+            cancelText: 'إلغاء والبقاء في اللعبة'
+          });
+          if (confirmed !== 'confirm_new') return;
+        }
+
         clearTimeout(state.botTimer);
         if (state.trade.open) closeTradeModal();
         renderSetupPlayerInputs();
