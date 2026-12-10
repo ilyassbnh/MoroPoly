@@ -909,8 +909,21 @@
 
         <!-- Auto-Fit 2D/3D Board Stage -->
         <div id="boardStage" class="flex-1 min-h-0 bg-slate-900/55 border border-slate-800/80 rounded-2xl sm:rounded-3xl flex items-center justify-center overflow-hidden relative">
-          <!-- Subtle Live Toast for Bot-to-Bot Deals & Highlights -->
+          <!-- Subtle Live Toast for Highlights -->
           <div id="boardToast" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 max-w-[92%] px-3 py-1.5 rounded-xl bg-slate-900/95 border border-indigo-400/60 text-[11px] sm:text-xs font-black text-indigo-100 shadow-xl truncate"></div>
+          <!-- Clickable Pill when Spectator Minimizes an Active Live Trade -->
+          <button id="btnReopenLiveTrade" type="button" class="hidden btn-game absolute top-2 left-1/2 -translate-x-1/2 z-30 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-300/70 text-[11px] sm:text-xs font-black text-white shadow-xl flex items-center gap-1.5">
+            <span>👀</span>
+            <span id="reopenLiveTradeLabel">صفقة جارية الآن — اضغط للمشاهدة</span>
+          </button>
+          <!-- Visual Completed / Rejected Deal Summary Banner (Visible to ALL players!) -->
+          <div id="dealSummaryBanner" class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md bg-slate-900/95 border-2 border-emerald-400/70 rounded-2xl p-2.5 shadow-2xl text-right space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="dealSummaryTitle" class="text-[11px] sm:text-xs font-black text-emerald-300">🤝 تمت الصفقة!</span>
+              <button id="btnCloseDealSummary" type="button" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-black flex items-center justify-center shrink-0">✕</button>
+            </div>
+            <div id="dealSummaryBody" class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 text-[10.5px]"></div>
+          </div>
           <div class="board-3d-viewport">
             <div id="boardSlab3D" class="board-3d-slab">
               <div id="boardGrid" class="board-grid">
@@ -1260,9 +1273,9 @@
   <div id="tradeModal" class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3">
     <div class="modal-anim bg-slate-900 border border-indigo-400/45 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3 sm:p-4 shadow-2xl space-y-2.5 sm:space-y-3 max-h-[94dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="text-base sm:text-lg font-black text-indigo-300 flex items-center gap-2">
+        <h3 id="tradeModalTitle" class="text-base sm:text-lg font-black text-indigo-300 flex items-center gap-2">
           <span>🤝</span>
-          <span>صفقة وتفاوض</span>
+          <span id="tradeModalTitleText">صفقة وتفاوض</span>
         </h3>
         <button id="btnCloseTrade" type="button" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center shrink-0">✕</button>
       </div>
@@ -1379,7 +1392,7 @@
               </div>
               <div id="reviewGiveItems" class="space-y-1"></div>
               <div class="pt-1.5 border-t border-rose-500/20 mt-auto space-y-1">
-                <div class="text-[9.5px] font-bold text-rose-200/80">🏙️ ممتلكاتك الحالية:</div>
+                <div id="reviewReceiverOwnedHeading" class="text-[9.5px] font-bold text-rose-200/80">🏙️ ممتلكاته الحالية:</div>
                 <div id="reviewReceiverOwnedCities" class="flex flex-wrap gap-1 max-h-24 overflow-y-auto"></div>
               </div>
             </div>
@@ -1398,20 +1411,25 @@
             </button>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 shrink-0">
+        <!-- Action Footer: Receiver Accept/Reject -->
+        <div id="tradeReviewActions" class="grid grid-cols-2 gap-2 shrink-0">
           <button id="btnAcceptTrade" type="button" class="btn-game py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">✅ قبول</button>
           <button id="btnRejectTrade" type="button" class="btn-game py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">❌ رفض</button>
         </div>
-      </div>
-
-      <!-- Step 3: Waiting for Remote Online Friend's Reply -->
-      <div id="tradeWaitingView" class="hidden space-y-3 text-center py-4">
-        <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-2xl">⏳</div>
-        <div id="tradeWaitingText" class="text-sm font-black text-white">في انتظار رد صديقك على العرض...</div>
-        <p class="text-xs text-slate-400">غادي يظهر ليه العرض مباشرة فـ الشاشة ديالو باش يقبل ولا يرفض.</p>
-        <button id="btnCancelPendingOnlineTrade" type="button" class="btn-game px-5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-xs">
-          ❌ إلغاء العرض
-        </button>
+        <!-- Sender Waiting Footer (Sender sees the exact deal + Cancel button) -->
+        <div id="tradeSenderWaitBar" class="hidden shrink-0 flex items-center justify-between gap-2 bg-indigo-950/70 border border-indigo-400/45 rounded-xl px-3 py-2">
+          <span id="tradeSenderWaitLabel" class="text-xs font-extrabold text-indigo-200 truncate">⏳ في انتظار الرد على العرض...</span>
+          <button id="btnCancelPendingOnlineTrade" type="button" class="btn-game shrink-0 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black text-xs">
+            ❌ إلغاء العرض
+          </button>
+        </div>
+        <!-- Read-Only Live Spectator Footer (All other online friends see the exact deal!) -->
+        <div id="tradeObserverBar" class="hidden shrink-0 flex items-center justify-between gap-2 bg-slate-950/85 border border-amber-400/45 rounded-xl px-3 py-2">
+          <span id="tradeObserverLabel" class="text-xs font-extrabold text-amber-200 truncate">👀 صفقة جارية — متابعة فقط</span>
+          <button id="btnHideObserverTrade" type="button" class="btn-game shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs">
+            إخفاء مؤقت
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1896,6 +1914,7 @@
       lastDie1: 6,
       lastDie2: 5,
       lastMoveAnim: null,
+      lastTradeResult: null,
       isAnimating: false,
       gameOver: false,
       selectedTileId: 0,
@@ -1929,6 +1948,8 @@
         isSyncing: false,
         lastToastId: '',
         lastMoveAnimId: '',
+        lastTradeResultId: '',
+        dismissedObserverTradeId: '',
         pendingRemoteRoom: null,
         pendingTrade: null,
         activeAuction: null,
@@ -1954,6 +1975,12 @@
     const dom = {
       boardStage: document.getElementById('boardStage'),
       boardToast: document.getElementById('boardToast'),
+      btnReopenLiveTrade: document.getElementById('btnReopenLiveTrade'),
+      reopenLiveTradeLabel: document.getElementById('reopenLiveTradeLabel'),
+      dealSummaryBanner: document.getElementById('dealSummaryBanner'),
+      dealSummaryTitle: document.getElementById('dealSummaryTitle'),
+      dealSummaryBody: document.getElementById('dealSummaryBody'),
+      btnCloseDealSummary: document.getElementById('btnCloseDealSummary'),
       boardSlab3D: document.getElementById('boardSlab3D'),
       boardGrid: document.getElementById('boardGrid'),
       boardCenter: document.getElementById('boardCenter'),
@@ -1985,9 +2012,15 @@
       lobbyGuestNotice: document.getElementById('lobbyGuestNotice'),
       btnStartOnlineGame: document.getElementById('btnStartOnlineGame'),
       btnLeaveOnlineRoom: document.getElementById('btnLeaveOnlineRoom'),
-      tradeWaitingView: document.getElementById('tradeWaitingView'),
-      tradeWaitingText: document.getElementById('tradeWaitingText'),
+      tradeModalTitleText: document.getElementById('tradeModalTitleText'),
+      reviewReceiverOwnedHeading: document.getElementById('reviewReceiverOwnedHeading'),
+      tradeReviewActions: document.getElementById('tradeReviewActions'),
+      tradeSenderWaitBar: document.getElementById('tradeSenderWaitBar'),
+      tradeSenderWaitLabel: document.getElementById('tradeSenderWaitLabel'),
       btnCancelPendingOnlineTrade: document.getElementById('btnCancelPendingOnlineTrade'),
+      tradeObserverBar: document.getElementById('tradeObserverBar'),
+      tradeObserverLabel: document.getElementById('tradeObserverLabel'),
+      btnHideObserverTrade: document.getElementById('btnHideObserverTrade'),
       auctionRemoteWait: document.getElementById('auctionRemoteWait'),
       btnOnlineRematch: document.getElementById('btnOnlineRematch'),
       compactPlayersBar: document.getElementById('compactPlayersBar'),
@@ -2313,6 +2346,49 @@
       }, duration);
     }
 
+    let dealSummaryTimer = null;
+    function buildMiniDealChipsHTML(cityIds = [], cash = 0) {
+      const parts = [];
+      cityIds.forEach(id => {
+        const t = BOARD_TILES[id];
+        if (!t) return;
+        parts.push(`<span class="inline-flex items-center gap-1 bg-slate-950/90 border border-slate-700 rounded px-1.5 py-0.5 font-extrabold text-white text-[10px]"><span class="w-1.5 h-2.5 rounded-sm shrink-0" style="background:${t.color}"></span><span>${t.name}</span></span>`);
+      });
+      if (cash > 0) {
+        parts.push(`<span class="inline-flex items-center bg-emerald-950/80 border border-emerald-500/40 rounded px-1.5 py-0.5 font-black text-emerald-300 text-[10px]">+${cash} د.م</span>`);
+      }
+      return parts.length > 0 ? parts.join(' ') : '<span class="text-slate-500 text-[10px]">لا شيء</span>';
+    }
+
+    function showDealSummaryBanner(result) {
+      if (!result || !dom.dealSummaryBanner) return;
+      const accepted = Boolean(result.accepted);
+      dom.dealSummaryBanner.className = `absolute top-2 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md bg-slate-900/95 border-2 ${
+        accepted ? 'border-emerald-400/75' : 'border-rose-400/75'
+      } rounded-2xl p-2.5 shadow-2xl text-right space-y-1.5`;
+      dom.dealSummaryTitle.className = `text-[11px] sm:text-xs font-black ${accepted ? 'text-emerald-300' : 'text-rose-300'}`;
+      dom.dealSummaryTitle.textContent = accepted
+        ? `🤝 تمت الصفقة بين ${result.fromName} و ${result.toName}!`
+        : `❌ ${result.toName} رفض عرض ${result.fromName}`;
+
+      dom.dealSummaryBody.innerHTML = `
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-1.5 space-y-1 min-w-0">
+          <div class="text-[10px] font-black text-emerald-300 truncate">${result.fromToken} ${result.fromName} أعطى:</div>
+          <div class="flex flex-wrap gap-1">${buildMiniDealChipsHTML(result.offerCities, result.offerCash)}</div>
+        </div>
+        <div class="text-amber-300 font-black text-sm text-center px-0.5">⇄</div>
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-1.5 space-y-1 min-w-0">
+          <div class="text-[10px] font-black text-rose-300 truncate">${result.toToken} ${result.toName} أعطى:</div>
+          <div class="flex flex-wrap gap-1">${buildMiniDealChipsHTML(result.requestCities, result.requestCash)}</div>
+        </div>
+      `;
+      dom.dealSummaryBanner.classList.remove('hidden');
+      clearTimeout(dealSummaryTimer);
+      dealSummaryTimer = setTimeout(() => {
+        dom.dealSummaryBanner.classList.add('hidden');
+      }, 6500);
+    }
+
     // =========================================================================
     // ONLINE MULTIPLAYER ENGINE (Vercel Serverless API + Upstash Redis)
     // =========================================================================
@@ -2471,6 +2547,7 @@
         lastDie1: state.lastDie1,
         lastDie2: state.lastDie2,
         moveAnim: state.lastMoveAnim || (state.online.room?.game?.moveAnim || null),
+        lastTradeResult: state.lastTradeResult || (state.online.room?.game?.lastTradeResult || null),
         gameOver: state.gameOver,
         selectedTileId: state.selectedTileId,
         tileOwnership: state.tileOwnership,
@@ -2715,6 +2792,15 @@
         state.online.lastToastId = g.toastEvent.id;
         showBoardToast(g.toastEvent.text, 3800);
         SoundFX.click();
+      }
+
+      if (g.lastTradeResult && g.lastTradeResult.id && g.lastTradeResult.id !== state.online.lastTradeResultId) {
+        state.online.lastTradeResultId = g.lastTradeResult.id;
+        state.lastTradeResult = g.lastTradeResult;
+        if (!enteredPlaying) {
+          showDealSummaryBanner(g.lastTradeResult);
+          if (g.lastTradeResult.accepted) SoundFX.trade();
+        }
       }
 
       renderBoardHighlights();
@@ -3056,8 +3142,9 @@
       if (!state.online.active) return;
       const pt = state.online.pendingTrade;
       if (!pt) {
-        if (state.trade.open && (state.trade.pendingOffer || !dom.tradeWaitingView.classList.contains('hidden'))) {
-          dom.tradeWaitingView.classList.add('hidden');
+        if (dom.btnReopenLiveTrade) dom.btnReopenLiveTrade.classList.add('hidden');
+        state.online.dismissedObserverTradeId = '';
+        if (state.trade.open && (state.trade.pendingOffer || !dom.tradeReviewView.classList.contains('hidden'))) {
           closeTradeModal(false);
         }
         return;
@@ -3067,12 +3154,27 @@
       const toPlayer = state.players.find(p => p.id === pt.toId);
       if (!fromPlayer || !toPlayer) return;
 
-      // Receiver sees incoming Trade Review modal with BOTH players' owned lands!
-      if (pt.toId === state.online.mySlot) {
-        const alreadyShowingSame = state.trade.open && state.trade.pendingOffer && state.trade.pendingOffer._onlineId === pt.id;
-        if (alreadyShowingSame) return;
+      const isReceiver = pt.toId === state.online.mySlot;
+      const isSender = pt.fromId === state.online.mySlot;
+      const isObserver = !isReceiver && !isSender;
 
-        setPlayersDrawer(false);
+      // Populate the shared visual deal breakdown for ALL roles (Receiver, Sender, AND Observers!)
+      dom.reviewGainLabel.textContent = `${fromPlayer.token} ${fromPlayer.name} يعطي:`;
+      if (dom.reviewSenderCash) dom.reviewSenderCash.textContent = `${fromPlayer.cash.toLocaleString('en-US')} د.م`;
+      renderRichTradeBundle(dom.reviewGainItems, pt.offerCities || [], pt.offerCash || 0);
+      renderReviewOwnedCities(dom.reviewSenderOwnedCities, fromPlayer.id, pt.offerCities || [], 'emerald');
+
+      dom.reviewGiveLabel.textContent = `${toPlayer.token} ${toPlayer.name} يعطي:`;
+      if (dom.reviewReceiverCash) dom.reviewReceiverCash.textContent = `${toPlayer.cash.toLocaleString('en-US')} د.م`;
+      renderRichTradeBundle(dom.reviewGiveItems, pt.requestCities || [], pt.requestCash || 0);
+      if (dom.reviewReceiverOwnedHeading) {
+        dom.reviewReceiverOwnedHeading.textContent = isReceiver ? '🏙️ ممتلكاتك الحالية:' : `🏙️ ممتلكات ${toPlayer.name} الحالية:`;
+      }
+      renderReviewOwnedCities(dom.reviewReceiverOwnedCities, toPlayer.id, pt.requestCities || [], 'rose');
+
+      if (isReceiver) {
+        if (dom.btnReopenLiveTrade) dom.btnReopenLiveTrade.classList.add('hidden');
+        const alreadyShowingSame = state.trade.open && state.trade.pendingOffer && state.trade.pendingOffer._onlineId === pt.id;
         state.trade.open = true;
         state.inBotOffer = Boolean(pt.isBotOffer);
         state.trade.incomingBotMaxCash = pt.botMaxCash || pt.offerCash || 0;
@@ -3087,17 +3189,12 @@
           isBotOffer: Boolean(pt.isBotOffer)
         };
 
-        dom.reviewGainLabel.textContent = `${fromPlayer.token} ${fromPlayer.name} يعطي:`;
-        if (dom.reviewSenderCash) dom.reviewSenderCash.textContent = `${fromPlayer.cash.toLocaleString('en-US')} د.م`;
-        renderRichTradeBundle(dom.reviewGainItems, pt.offerCities || [], pt.offerCash || 0);
-        renderReviewOwnedCities(dom.reviewSenderOwnedCities, fromPlayer.id, pt.offerCities || [], 'emerald');
+        if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = 'عرض صفقة وارد';
+        dom.tradeReviewActions.classList.remove('hidden');
+        dom.tradeSenderWaitBar.classList.add('hidden');
+        dom.tradeObserverBar.classList.add('hidden');
 
-        dom.reviewGiveLabel.textContent = `${toPlayer.token} ${toPlayer.name} يعطي:`;
-        if (dom.reviewReceiverCash) dom.reviewReceiverCash.textContent = `${toPlayer.cash.toLocaleString('en-US')} د.م`;
-        renderRichTradeBundle(dom.reviewGiveItems, pt.requestCities || [], pt.requestCash || 0);
-        renderReviewOwnedCities(dom.reviewReceiverOwnedCities, toPlayer.id, pt.requestCities || [], 'rose');
-
-        if (pt.isBotOffer) {
+        if (pt.isBotOffer && !alreadyShowingSame) {
           const maxPossible = Math.max((pt.offerCash || 0) + 100, Math.floor(Math.max(0, fromPlayer.cash - 80) / 10) * 10);
           dom.incomingCounterSlider.min = String(pt.offerCash || 0);
           dom.incomingCounterSlider.max = String(Math.max(pt.offerCash || 0, maxPossible));
@@ -3105,23 +3202,56 @@
           updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
           dom.incomingBotReply.classList.add('hidden');
           dom.incomingNegPanel.classList.remove('hidden');
-        } else {
+        } else if (!pt.isBotOffer) {
           dom.incomingNegPanel.classList.add('hidden');
         }
 
+        if (!alreadyShowingSame) {
+          setPlayersDrawer(false);
+          dom.tradeBuilderView.classList.add('hidden');
+          dom.tradeReviewView.classList.remove('hidden');
+          dom.tradeModal.classList.remove('hidden');
+          SoundFX.chance();
+        }
+      } else if (isSender) {
+        if (dom.btnReopenLiveTrade) dom.btnReopenLiveTrade.classList.add('hidden');
+        state.trade.open = true;
+        if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = 'عرضك المرسل (في انتظار الرد)';
+        dom.incomingNegPanel.classList.add('hidden');
+        dom.tradeReviewActions.classList.add('hidden');
+        dom.tradeObserverBar.classList.add('hidden');
+        dom.tradeSenderWaitBar.classList.remove('hidden');
+        dom.tradeSenderWaitLabel.textContent = `⏳ في انتظار رد ${toPlayer.token} ${toPlayer.name}...`;
         dom.tradeBuilderView.classList.add('hidden');
-        dom.tradeWaitingView.classList.add('hidden');
         dom.tradeReviewView.classList.remove('hidden');
         dom.tradeModal.classList.remove('hidden');
-        SoundFX.chance();
-      } else if (pt.fromId === state.online.mySlot) {
-        // Sender sees clean waiting state
+      } else if (isObserver) {
+        // Every other player in the room watches the exact deal live (read-only)!
+        if (dom.reopenLiveTradeLabel) {
+          dom.reopenLiveTradeLabel.textContent = `صفقة جارية: ${fromPlayer.name} ⇄ ${toPlayer.name} (اضغط للمشاهدة)`;
+        }
+        if (state.online.dismissedObserverTradeId === pt.id) {
+          if (dom.btnReopenLiveTrade) dom.btnReopenLiveTrade.classList.remove('hidden');
+          dom.tradeModal.classList.add('hidden');
+          state.trade.open = false;
+          return;
+        }
+        if (dom.btnReopenLiveTrade) dom.btnReopenLiveTrade.classList.add('hidden');
+        const wasOpen = state.trade.open;
         state.trade.open = true;
+        if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = '👀 صفقة جارية بين اللاعبين';
+        dom.incomingNegPanel.classList.add('hidden');
+        dom.tradeReviewActions.classList.add('hidden');
+        dom.tradeSenderWaitBar.classList.add('hidden');
+        dom.tradeObserverBar.classList.remove('hidden');
+        dom.tradeObserverLabel.textContent = `👀 متابعة فقط — في انتظار قرار ${toPlayer.token} ${toPlayer.name}...`;
         dom.tradeBuilderView.classList.add('hidden');
-        dom.tradeReviewView.classList.add('hidden');
-        dom.tradeWaitingText.textContent = `في انتظار رد ${toPlayer.token} ${toPlayer.name} على عرض الصفقة...`;
-        dom.tradeWaitingView.classList.remove('hidden');
+        dom.tradeReviewView.classList.remove('hidden');
         dom.tradeModal.classList.remove('hidden');
+        if (!wasOpen) {
+          setPlayersDrawer(false);
+          SoundFX.click();
+        }
       }
     }
 
@@ -4791,9 +4921,12 @@
 
       dom.tradeCashSlider.value = '0';
       dom.aiNegotiationBox.classList.add('hidden');
+      if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = 'صفقة وتفاوض';
+      dom.tradeReviewActions.classList.remove('hidden');
+      dom.tradeSenderWaitBar.classList.add('hidden');
+      dom.tradeObserverBar.classList.add('hidden');
       dom.tradeBuilderView.classList.remove('hidden');
       dom.tradeReviewView.classList.add('hidden');
-      dom.tradeWaitingView.classList.add('hidden');
       dom.tradeModal.classList.remove('hidden');
 
       renderTradeBuilder();
@@ -4806,7 +4939,9 @@
       state.inBotOffer = false;
       dom.incomingNegPanel.classList.add('hidden');
       dom.incomingBotReply.classList.add('hidden');
-      dom.tradeWaitingView.classList.add('hidden');
+      dom.tradeSenderWaitBar.classList.add('hidden');
+      dom.tradeObserverBar.classList.add('hidden');
+      dom.tradeReviewActions.classList.remove('hidden');
       dom.tradeModal.classList.add('hidden');
       if (typeof state.trade.incomingResolve === 'function') {
         const fn = state.trade.incomingResolve;
@@ -5544,6 +5679,10 @@
 
         dom.incomingBotReply.classList.add('hidden');
         dom.incomingNegPanel.classList.remove('hidden');
+        if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = 'عرض صفقة وارد';
+        dom.tradeReviewActions.classList.remove('hidden');
+        dom.tradeSenderWaitBar.classList.add('hidden');
+        dom.tradeObserverBar.classList.add('hidden');
         dom.tradeBuilderView.classList.add('hidden');
         dom.tradeReviewView.classList.remove('hidden');
         dom.tradeModal.classList.remove('hidden');
@@ -5551,6 +5690,24 @@
         SoundFX.chance();
         addLog(`📩 ${bot.name} قدّم عرض صفقة لـ ${human.name}: (${formatTradeBundle(offer.offerCities, offer.offerCash)}) مقابل (${formatTradeBundle(offer.requestCities, offer.requestCash)}).`, 'trade');
         renderPlayersAndControls();
+
+        // Broadcast Bot->Host pending offer so all other online friends can watch live too!
+        if (state.online.active) {
+          const onlineId = `tr_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+          offer._onlineId = onlineId;
+          state.online.pendingTrade = {
+            id: onlineId,
+            fromId: bot.id,
+            toId: human.id,
+            offerCities: offer.offerCities,
+            requestCities: offer.requestCities,
+            offerCash: offer.offerCash,
+            requestCash: offer.requestCash,
+            isBotOffer: true,
+            botMaxCash: Math.max(offer.offerCash, botMaxCash)
+          };
+          pushOnlineState(`📩 ${bot.name} قدّم عرض صفقة لـ ${human.name}!`);
+        }
       });
     }
 
@@ -5579,9 +5736,22 @@
       dom.centerPrompt.textContent = isBotToBot
         ? `🤖🤝 صفقة بين الروبوتات! ${fromPlayer.name} و ${toPlayer.name} تبادلو العقارات!`
         : `🤝 تمت صفقة ناجحة بين ${fromPlayer.name} و ${toPlayer.name}!`;
-      if (isBotToBot) {
-        showBoardToast(summaryMsg, 4200);
-      }
+
+      const resObj = {
+        id: `trres_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        accepted: true,
+        fromName: fromPlayer.name,
+        fromToken: fromPlayer.token,
+        toName: toPlayer.name,
+        toToken: toPlayer.token,
+        offerCities: [...offerCities],
+        offerCash: offerCash || 0,
+        requestCities: [...requestCities],
+        requestCash: requestCash || 0
+      };
+      state.lastTradeResult = resObj;
+      state.online.lastTradeResultId = resObj.id;
+      showDealSummaryBanner(resObj);
 
       const wasOnlineTrade = Boolean(state.online.active);
       if (wasOnlineTrade) {
@@ -5674,7 +5844,7 @@
         return;
       }
 
-      // Online Mode: Send trade offer to remote friend via server!
+      // Online Mode: Send trade offer to remote friend via server (visible to ALL players!)
       if (state.online.active && toPlayer.id !== state.online.mySlot) {
         state.online.pendingTrade = {
           id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
@@ -5686,16 +5856,17 @@
           requestCash: offer.requestCash,
           isBotOffer: false
         };
-        dom.tradeBuilderView.classList.add('hidden');
-        dom.tradeReviewView.classList.add('hidden');
-        dom.tradeWaitingText.textContent = `في انتظار رد ${toPlayer.token} ${toPlayer.name} على عرض الصفقة...`;
-        dom.tradeWaitingView.classList.remove('hidden');
+        syncOnlinePendingTradeUI();
         await pushOnlineState(`📩 ${fromPlayer.name} بعث عرض صفقة لـ ${toPlayer.name}!`);
         return;
       }
 
       // Active Human target (Local pass-and-play) -> Clean Review View with BOTH players' owned lands
       state.trade.pendingOffer = offer;
+      if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = 'مراجعة الصفقة';
+      dom.tradeReviewActions.classList.remove('hidden');
+      dom.tradeSenderWaitBar.classList.add('hidden');
+      dom.tradeObserverBar.classList.add('hidden');
       dom.incomingNegPanel.classList.add('hidden');
       dom.reviewGainLabel.textContent = `${fromPlayer.token} ${fromPlayer.name} يعطي:`;
       if (dom.reviewSenderCash) dom.reviewSenderCash.textContent = `${fromPlayer.cash.toLocaleString('en-US')} د.م`;
@@ -7167,9 +7338,18 @@
       // Unified Trade Modal & single volume slider
       dom.btnCloseTrade.addEventListener('click', () => {
         SoundFX.click();
-        if (state.online.active && state.online.pendingTrade &&
-            (state.online.pendingTrade.fromId === state.online.mySlot || state.online.pendingTrade.toId === state.online.mySlot)) {
-          const wasReceiver = state.online.pendingTrade.toId === state.online.mySlot;
+        if (state.online.active && state.online.pendingTrade) {
+          const pt = state.online.pendingTrade;
+          const isObserver = pt.fromId !== state.online.mySlot && pt.toId !== state.online.mySlot;
+          if (isObserver) {
+            // Observer simply hides modal locally without affecting the active trade!
+            state.online.dismissedObserverTradeId = pt.id;
+            dom.tradeModal.classList.add('hidden');
+            state.trade.open = false;
+            if (dom.btnReopenLiveTrade) dom.btnReopenLiveTrade.classList.remove('hidden');
+            return;
+          }
+          const wasReceiver = pt.toId === state.online.mySlot;
           state.online.pendingTrade = null;
           closeTradeModal(false);
           pushOnlineState(wasReceiver ? '❌ تم رفض عرض الصفقة.' : '🚫 تم إلغاء عرض الصفقة.');
@@ -7177,6 +7357,30 @@
         }
         closeTradeModal();
       });
+      if (dom.btnHideObserverTrade) {
+        dom.btnHideObserverTrade.addEventListener('click', () => {
+          SoundFX.click();
+          if (state.online.pendingTrade) {
+            state.online.dismissedObserverTradeId = state.online.pendingTrade.id;
+          }
+          dom.tradeModal.classList.add('hidden');
+          state.trade.open = false;
+          if (dom.btnReopenLiveTrade) dom.btnReopenLiveTrade.classList.remove('hidden');
+        });
+      }
+      if (dom.btnReopenLiveTrade) {
+        dom.btnReopenLiveTrade.addEventListener('click', () => {
+          SoundFX.click();
+          state.online.dismissedObserverTradeId = '';
+          syncOnlinePendingTradeUI();
+        });
+      }
+      if (dom.btnCloseDealSummary) {
+        dom.btnCloseDealSummary.addEventListener('click', () => {
+          SoundFX.click();
+          dom.dealSummaryBanner.classList.add('hidden');
+        });
+      }
       dom.btnCancelTrade.addEventListener('click', () => { SoundFX.click(); closeTradeModal(); });
       if (dom.btnCancelPendingOnlineTrade) {
         dom.btnCancelPendingOnlineTrade.addEventListener('click', () => {
@@ -7282,7 +7486,21 @@
           addLog(`❌ ${pending.toPlayer.name} رفض عرض الصفقة من ${pending.fromPlayer.name}.`, 'warn');
         }
         const wasOnline = Boolean(state.online.active && state.online.pendingTrade);
-        if (wasOnline) {
+        if (wasOnline && pending) {
+          const rejObj = {
+            id: `trres_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+            accepted: false,
+            fromName: pending.fromPlayer.name,
+            fromToken: pending.fromPlayer.token,
+            toName: pending.toPlayer.name,
+            toToken: pending.toPlayer.token,
+            offerCities: [...(pending.offerCities || [])],
+            offerCash: pending.offerCash || 0,
+            requestCities: [...(pending.requestCities || [])],
+            requestCash: pending.requestCash || 0
+          };
+          state.lastTradeResult = rejObj;
+          state.online.lastTradeResultId = rejObj.id;
           state.online.pendingTrade = null;
         }
         closeTradeModal(false);
