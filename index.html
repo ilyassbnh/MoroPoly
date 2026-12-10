@@ -861,6 +861,10 @@
             <span id="headerRoundPill" class="lg:hidden text-[10px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
               د 1
             </span>
+            <button id="onlineRoomBadge" type="button" title="اضغط لنسخ رابط الدعوة" class="hidden btn-game text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-full bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/50 items-center gap-1 shrink-0">
+              <span>🌐</span>
+              <span id="onlineRoomBadgeCode" class="font-mono tracking-wider">------</span>
+            </button>
             <span class="hidden xl:inline-flex text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
               40 خانة (10×10) • قطارات 🚆 • ماء وكهرباء ⚡💧 • مزاد 🔨
             </span>
@@ -1099,44 +1103,154 @@
        ======================================================================= -->
   <div id="setupModal" class="fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3.5 sm:p-5 shadow-2xl space-y-2.5 sm:space-y-4 max-h-[94dvh] flex flex-col overflow-hidden">
-      <div class="shrink-0">
-        <span class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
-          موروبولي المغرب — النسخة الكاملة
-        </span>
-        <h2 class="text-lg sm:text-2xl font-black text-white leading-tight">إعداد الجلسة الملكية</h2>
-        <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5 hidden sm:block">
-          قطارات قابلة للنقل 🚆 • ماء وكهرباء بمضاعفة النرد ⚡💧 • مزادات 🔨 • رهن وبيع منازل 🏦 • ذكاء اصطناعي تفاوضي 🤖
-        </p>
-      </div>
-
-      <div class="shrink-0">
-        <label class="block text-xs font-bold text-slate-300 mb-1">عدد اللاعبين:</label>
-        <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" id="playerCountGroup">
-          <button type="button" data-count="2" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">2</button>
-          <button type="button" data-count="3" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">3</button>
-          <button type="button" data-count="4" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-amber-500/20 border-amber-400 text-amber-200">4 لاعبين</button>
-          <button type="button" data-count="5" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">5</button>
-          <button type="button" data-count="6" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">6</button>
-          <button type="button" data-count="7" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">7</button>
-          <button type="button" data-count="8" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">8</button>
+      <div class="shrink-0 flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
+            موروبولي المغرب — النسخة الكاملة
+          </span>
+          <h2 class="text-lg sm:text-2xl font-black text-white leading-tight">إعداد الجلسة الملكية</h2>
         </div>
       </div>
 
-      <div id="setupPlayersInputs" class="space-y-1.5 overflow-y-auto flex-1 min-h-0 pr-0.5"></div>
-
-      <div class="shrink-0 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/75 border border-slate-800 rounded-2xl px-3 py-2 text-xs">
-        <span class="text-slate-400 font-bold text-[11px] sm:text-xs">الرصيد الابتدائي:</span>
-        <div class="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-1.5 w-full sm:w-auto" id="cashOptGroup">
-          <button type="button" data-cash="1200" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">1,200</button>
-          <button type="button" data-cash="1500" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-emerald-500/20 border-emerald-400 text-emerald-300">1,500</button>
-          <button type="button" data-cash="2000" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">2,000</button>
-          <button type="button" data-cash="2500" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">2,500</button>
-        </div>
+      <!-- Mode Switcher: Local vs Online With Friends -->
+      <div class="shrink-0 grid grid-cols-2 gap-1.5 bg-slate-950/85 p-1 rounded-2xl border border-slate-800">
+        <button id="btnModeLocal" type="button" class="btn-game py-2 rounded-xl text-xs sm:text-sm font-black bg-amber-500/20 border border-amber-400/60 text-amber-200">
+          🎮 لعب محلي
+        </button>
+        <button id="btnModeOnline" type="button" class="btn-game py-2 rounded-xl text-xs sm:text-sm font-bold bg-transparent border border-transparent text-slate-400 hover:text-slate-200">
+          🌐 أونلاين مع صحابك
+        </button>
       </div>
 
-      <button id="btnStartGame" type="button" class="shrink-0 btn-game w-full py-2.5 sm:py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20">
-        🚀 انطلق فـ اللعب!
-      </button>
+      <!-- LOCAL MODE SETUP VIEW -->
+      <div id="localSetupView" class="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3.5 overflow-hidden">
+        <div class="shrink-0">
+          <label class="block text-xs font-bold text-slate-300 mb-1">عدد اللاعبين:</label>
+          <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" id="playerCountGroup">
+            <button type="button" data-count="2" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">2</button>
+            <button type="button" data-count="3" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">3</button>
+            <button type="button" data-count="4" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-amber-500/20 border-amber-400 text-amber-200">4 لاعبين</button>
+            <button type="button" data-count="5" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">5</button>
+            <button type="button" data-count="6" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">6</button>
+            <button type="button" data-count="7" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">7</button>
+            <button type="button" data-count="8" class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">8</button>
+          </div>
+        </div>
+
+        <div id="setupPlayersInputs" class="space-y-1.5 overflow-y-auto flex-1 min-h-0 pr-0.5"></div>
+
+        <div class="shrink-0 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/75 border border-slate-800 rounded-2xl px-3 py-2 text-xs">
+          <span class="text-slate-400 font-bold text-[11px] sm:text-xs">الرصيد الابتدائي:</span>
+          <div class="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-1.5 w-full sm:w-auto" id="cashOptGroup">
+            <button type="button" data-cash="1200" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">1,200</button>
+            <button type="button" data-cash="1500" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-emerald-500/20 border-emerald-400 text-emerald-300">1,500</button>
+            <button type="button" data-cash="2000" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">2,000</button>
+            <button type="button" data-cash="2500" class="cash-opt px-1.5 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-xs font-black border bg-slate-800 border-slate-700 text-slate-300">2,500</button>
+          </div>
+        </div>
+
+        <button id="btnStartGame" type="button" class="shrink-0 btn-game w-full py-2.5 sm:py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20">
+          🚀 انطلق فـ اللعب!
+        </button>
+      </div>
+
+      <!-- ONLINE MULTIPLAYER SETUP & LOBBY VIEW -->
+      <div id="onlineSetupView" class="hidden flex-1 min-h-0 flex-col gap-2.5 overflow-hidden">
+        <!-- Inline Online Error Banner -->
+        <div id="onlineErrorMsg" class="hidden shrink-0 rounded-xl bg-rose-950/75 border border-rose-500/50 px-3 py-2 text-xs font-bold text-rose-200"></div>
+
+        <!-- Step A: Create or Join Room -->
+        <div id="onlineEntryView" class="flex-1 min-h-0 flex flex-col justify-center gap-3 overflow-y-auto py-1">
+          <div class="space-y-1">
+            <label for="onlineNameInput" class="block text-xs font-bold text-slate-300">اسمك فـ الغرفة:</label>
+            <input id="onlineNameInput" type="text" maxlength="20" placeholder="مثلاً: أمين" class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none" />
+          </div>
+
+          <button id="btnCreateOnlineRoom" type="button" class="btn-game w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm sm:text-base flex items-center justify-center gap-2">
+            <span>✨</span>
+            <span>إنشاء غرفة جديدة ومشاركة الرابط</span>
+          </button>
+
+          <div class="flex items-center gap-2 text-[11px] font-bold text-slate-500">
+            <span class="h-px flex-1 bg-slate-800"></span>
+            <span>أو انضم لغرفة صاحبيك</span>
+            <span class="h-px flex-1 bg-slate-800"></span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <input id="onlineJoinCodeInput" type="text" maxlength="8" dir="ltr" placeholder="رمز الغرفة (MR4K8P)" class="flex-1 min-w-0 bg-slate-950 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-sm font-mono font-black tracking-widest uppercase text-center text-amber-300 outline-none" />
+            <button id="btnJoinOnlineRoom" type="button" class="btn-game shrink-0 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
+              🚪 دخول
+            </button>
+          </div>
+        </div>
+
+        <!-- Step B: Live Room Lobby -->
+        <div id="onlineLobbyView" class="hidden flex-1 min-h-0 flex-col gap-2.5 overflow-hidden">
+          <!-- Shareable Invite Card -->
+          <div class="shrink-0 bg-slate-950/90 border border-sky-400/45 rounded-2xl p-2.5 sm:p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-bold text-slate-400">رمز الغرفة:</div>
+                <div id="lobbyRoomCode" dir="ltr" class="text-lg sm:text-xl font-mono font-black tracking-widest text-amber-300">------</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="btnCopyInviteLink" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-black">
+                  📋 نسخ الرابط
+                </button>
+                <button id="btnShareInviteLink" type="button" class="btn-game px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-emerald-200 text-xs font-black">
+                  📤 مشاركة
+                </button>
+              </div>
+            </div>
+            <div id="lobbyInviteUrl" dir="ltr" class="text-[10.5px] font-mono text-slate-400 bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-1 truncate"></div>
+          </div>
+
+          <!-- Live Connected Players & Bots Roster -->
+          <div class="flex-1 min-h-0 flex flex-col gap-1 overflow-hidden">
+            <div class="flex items-center justify-between text-xs shrink-0">
+              <span class="font-bold text-slate-300">اللاعبون في الغرفة:</span>
+              <span id="lobbyCountBadge" class="text-[11px] font-black text-emerald-300">1/8</span>
+            </div>
+            <div id="lobbyPlayersList" class="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5"></div>
+          </div>
+
+          <!-- Host Controls (Add Bots + Starting Cash) -->
+          <div id="lobbyHostControls" class="hidden shrink-0 bg-slate-950/80 border border-slate-800 rounded-2xl p-2.5 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-slate-300">🤖 إضافة روبوتات (اختياري):</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnLobbyBotMinus" type="button" class="btn-game w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-black text-white">-</button>
+                <span id="lobbyBotCountLabel" class="w-6 text-center font-black text-amber-300">0</span>
+                <button id="btnLobbyBotPlus" type="button" class="btn-game w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 font-black text-white">+</button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="text-slate-400 font-bold text-[11px]">الرصيد الابتدائي:</span>
+              <div class="grid grid-cols-4 gap-1" id="lobbyCashGroup">
+                <button type="button" data-lobby-cash="1200" class="lobby-cash-opt px-2 py-1 rounded-lg text-[11px] font-black border bg-slate-800 border-slate-700 text-slate-300">1,200</button>
+                <button type="button" data-lobby-cash="1500" class="lobby-cash-opt px-2 py-1 rounded-lg text-[11px] font-black border bg-emerald-500/20 border-emerald-400 text-emerald-300">1,500</button>
+                <button type="button" data-lobby-cash="2000" class="lobby-cash-opt px-2 py-1 rounded-lg text-[11px] font-black border bg-slate-800 border-slate-700 text-slate-300">2,000</button>
+                <button type="button" data-lobby-cash="2500" class="lobby-cash-opt px-2 py-1 rounded-lg text-[11px] font-black border bg-slate-800 border-slate-700 text-slate-300">2,500</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="lobbyGuestNotice" class="hidden shrink-0 text-center bg-slate-950/80 border border-slate-800 rounded-xl py-2 px-3 text-xs font-bold text-sky-300">
+            ⏳ في انتظار منشئ الغرفة باش يبدأ اللعبة...
+          </div>
+
+          <!-- Lobby Footer Actions -->
+          <div class="shrink-0 flex items-center gap-2">
+            <button id="btnStartOnlineGame" type="button" class="hidden btn-game flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
+              🚀 بدء اللعبة أونلاين!
+            </button>
+            <button id="btnLeaveOnlineRoom" type="button" class="btn-game px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-rose-300 font-black text-xs sm:text-sm">
+              🚪 مغادرة
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1289,6 +1403,16 @@
           <button id="btnRejectTrade" type="button" class="btn-game py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">❌ رفض</button>
         </div>
       </div>
+
+      <!-- Step 3: Waiting for Remote Online Friend's Reply -->
+      <div id="tradeWaitingView" class="hidden space-y-3 text-center py-4">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-400/50 flex items-center justify-center text-2xl">⏳</div>
+        <div id="tradeWaitingText" class="text-sm font-black text-white">في انتظار رد صديقك على العرض...</div>
+        <p class="text-xs text-slate-400">غادي يظهر ليه العرض مباشرة فـ الشاشة ديالو باش يقبل ولا يرفض.</p>
+        <button id="btnCancelPendingOnlineTrade" type="button" class="btn-game px-5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-xs">
+          ❌ إلغاء العرض
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1359,6 +1483,9 @@
 
         <div id="auctionBotThinking" class="hidden text-center py-2 text-xs font-bold text-sky-300">
           🤖 الذكاء الاصطناعي كيحسب القيمة ديال المزاد...
+        </div>
+        <div id="auctionRemoteWait" class="hidden text-center py-2 text-xs font-bold text-amber-300">
+          ⏳ في انتظار مزايدة اللاعب...
         </div>
       </div>
 
@@ -1451,7 +1578,10 @@
         <p id="eventMessage" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
       </div>
       <div id="eventExtra" class="text-xs font-bold text-emerald-300 bg-slate-950/75 border border-slate-800 rounded-xl py-2 px-3 hidden"></div>
-      <button id="btnCloseEvent" type="button" class="btn-game w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm">تمام</button>
+      <div class="flex flex-col gap-2">
+        <button id="btnCloseEvent" type="button" class="btn-game w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm">تمام</button>
+        <button id="btnOnlineRematch" type="button" class="hidden btn-game w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">🔄 جولة جديدة مع نفس الغرفة</button>
+      </div>
     </div>
   </div>
 
@@ -1763,6 +1893,8 @@
       hasUsedTrainThisTurn: false,
       auctionedTileThisTurn: null,
       lastDiceTotal: 7,
+      lastDie1: 6,
+      lastDie2: 5,
       isAnimating: false,
       gameOver: false,
       selectedTileId: 0,
@@ -1782,6 +1914,24 @@
       inAuction: false,
       inDebtModal: false,
       inBotOffer: false,
+      online: {
+        active: false,
+        code: '',
+        clientId: '',
+        mySlot: -1,
+        isHost: false,
+        status: 'idle',
+        version: 0,
+        room: null,
+        pollTimer: null,
+        isPolling: false,
+        isSyncing: false,
+        lastToastId: '',
+        pendingTrade: null,
+        activeAuction: null,
+        botAuctionTimer: null,
+        awaitingRemoteTradeEndTurn: false
+      },
       trade: {
         open: false,
         targetId: null,
@@ -1806,6 +1956,37 @@
       boardCenter: document.getElementById('boardCenter'),
       diceTapArea: document.getElementById('diceTapArea'),
       headerRoundPill: document.getElementById('headerRoundPill'),
+      onlineRoomBadge: document.getElementById('onlineRoomBadge'),
+      onlineRoomBadgeCode: document.getElementById('onlineRoomBadgeCode'),
+      btnModeLocal: document.getElementById('btnModeLocal'),
+      btnModeOnline: document.getElementById('btnModeOnline'),
+      localSetupView: document.getElementById('localSetupView'),
+      onlineSetupView: document.getElementById('onlineSetupView'),
+      onlineErrorMsg: document.getElementById('onlineErrorMsg'),
+      onlineEntryView: document.getElementById('onlineEntryView'),
+      onlineLobbyView: document.getElementById('onlineLobbyView'),
+      onlineNameInput: document.getElementById('onlineNameInput'),
+      btnCreateOnlineRoom: document.getElementById('btnCreateOnlineRoom'),
+      onlineJoinCodeInput: document.getElementById('onlineJoinCodeInput'),
+      btnJoinOnlineRoom: document.getElementById('btnJoinOnlineRoom'),
+      lobbyRoomCode: document.getElementById('lobbyRoomCode'),
+      lobbyInviteUrl: document.getElementById('lobbyInviteUrl'),
+      btnCopyInviteLink: document.getElementById('btnCopyInviteLink'),
+      btnShareInviteLink: document.getElementById('btnShareInviteLink'),
+      lobbyCountBadge: document.getElementById('lobbyCountBadge'),
+      lobbyPlayersList: document.getElementById('lobbyPlayersList'),
+      lobbyHostControls: document.getElementById('lobbyHostControls'),
+      btnLobbyBotMinus: document.getElementById('btnLobbyBotMinus'),
+      lobbyBotCountLabel: document.getElementById('lobbyBotCountLabel'),
+      btnLobbyBotPlus: document.getElementById('btnLobbyBotPlus'),
+      lobbyGuestNotice: document.getElementById('lobbyGuestNotice'),
+      btnStartOnlineGame: document.getElementById('btnStartOnlineGame'),
+      btnLeaveOnlineRoom: document.getElementById('btnLeaveOnlineRoom'),
+      tradeWaitingView: document.getElementById('tradeWaitingView'),
+      tradeWaitingText: document.getElementById('tradeWaitingText'),
+      btnCancelPendingOnlineTrade: document.getElementById('btnCancelPendingOnlineTrade'),
+      auctionRemoteWait: document.getElementById('auctionRemoteWait'),
+      btnOnlineRematch: document.getElementById('btnOnlineRematch'),
       compactPlayersBar: document.getElementById('compactPlayersBar'),
       centerControlsSlot: document.getElementById('centerControlsSlot'),
       centerActionsSlot: document.getElementById('centerActionsSlot'),
@@ -1978,6 +2159,16 @@
       return Boolean(player && (player.isBot || player.autoPlay));
     }
 
+    function isLocalHumanTurn(player) {
+      if (!player || player.bankrupt || isAutomated(player)) return false;
+      if (!state.online.active) return true;
+      return player.id === state.online.mySlot;
+    }
+
+    function canRunBotsLocally() {
+      return !state.online.active || state.online.isHost;
+    }
+
     function getGroupTiles(groupId) {
       return BOARD_TILES.filter(t => t.type === 'property' && t.groupId === groupId);
     }
@@ -2117,6 +2308,973 @@
       boardToastTimer = setTimeout(() => {
         dom.boardToast.classList.add('hidden');
       }, duration);
+    }
+
+    // =========================================================================
+    // ONLINE MULTIPLAYER ENGINE (Vercel Serverless API + Upstash Redis)
+    // =========================================================================
+    function getOrCreateClientId() {
+      if (state.online.clientId) return state.online.clientId;
+      try {
+        let id = localStorage.getItem('moropoly_client_id');
+        if (!id) {
+          id = 'mp_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+          localStorage.setItem('moropoly_client_id', id);
+        }
+        state.online.clientId = id;
+        return id;
+      } catch (_) {
+        state.online.clientId = 'mp_' + Math.random().toString(36).slice(2, 12);
+        return state.online.clientId;
+      }
+    }
+
+    function getInviteLink(code) {
+      try {
+        const u = new URL(window.location.href);
+        u.search = '';
+        u.hash = '';
+        u.searchParams.set('room', code);
+        return u.toString();
+      } catch (_) {
+        return `https://moropoly-3d.vercel.app/?room=${code}`;
+      }
+    }
+
+    function syncUrlRoomCode(code) {
+      try {
+        if (!window.history || !window.history.replaceState) return;
+        const u = new URL(window.location.href);
+        if (code) u.searchParams.set('room', code);
+        else u.searchParams.delete('room');
+        window.history.replaceState({}, '', u.toString());
+      } catch (_) {}
+    }
+
+    function setOnlineError(msg) {
+      if (!dom.onlineErrorMsg) return;
+      if (msg) {
+        dom.onlineErrorMsg.textContent = msg;
+        dom.onlineErrorMsg.classList.remove('hidden');
+      } else {
+        dom.onlineErrorMsg.textContent = '';
+        dom.onlineErrorMsg.classList.add('hidden');
+      }
+    }
+
+    function setSetupMode(mode) {
+      const isOnline = mode === 'online';
+      dom.localSetupView.classList.toggle('hidden', isOnline);
+      dom.localSetupView.classList.toggle('flex', !isOnline);
+      dom.onlineSetupView.classList.toggle('hidden', !isOnline);
+      dom.onlineSetupView.classList.toggle('flex', isOnline);
+
+      dom.btnModeLocal.className = `btn-game py-2 rounded-xl text-xs sm:text-sm border ${
+        !isOnline
+          ? 'font-black bg-amber-500/20 border-amber-400/60 text-amber-200'
+          : 'font-bold bg-transparent border-transparent text-slate-400 hover:text-slate-200'
+      }`;
+      dom.btnModeOnline.className = `btn-game py-2 rounded-xl text-xs sm:text-sm border ${
+        isOnline
+          ? 'font-black bg-sky-500/20 border-sky-400/60 text-sky-200'
+          : 'font-bold bg-transparent border-transparent text-slate-400 hover:text-slate-200'
+      }`;
+      setOnlineError('');
+    }
+
+    async function apiRoomRequest(method, data = {}) {
+      if (window.location.protocol === 'file:') {
+        throw new Error('اللعب أونلاين كيخدم عبر رابط الموقع المباشر (moropoly-3d.vercel.app) ماشي من ملف محلي.');
+      }
+      const clientId = getOrCreateClientId();
+      if (method === 'GET') {
+        const params = new URLSearchParams({
+          code: data.code || '',
+          clientId,
+          since: String(data.since || 0)
+        });
+        const resp = await fetch(`/api/room?${params.toString()}`, { cache: 'no-store' });
+        const json = await resp.json().catch(() => ({ ok: false, error: 'تعذر الاتصال بالخادم.' }));
+        if (!resp.ok && !json.stale) throw new Error(json.error || 'تعذر قراءة حالة الغرفة.');
+        return json;
+      }
+      const resp = await fetch('/api/room', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...data, clientId })
+      });
+      const json = await resp.json().catch(() => ({ ok: false, error: 'تعذر الاتصال بالخادم.' }));
+      if (!resp.ok && !json.stale) throw new Error(json.error || 'فشل الإجراء على الخادم.');
+      return json;
+    }
+
+    async function copyInviteLink(code) {
+      const link = getInviteLink(code);
+      try {
+        await navigator.clipboard.writeText(link);
+        showBoardToast('📋 تم نسخ رابط الدعوة! صيفطو لصحابك فـ واتساب.');
+        if (dom.btnCopyInviteLink) {
+          dom.btnCopyInviteLink.textContent = '✅ تم النسخ!';
+          setTimeout(() => { dom.btnCopyInviteLink.textContent = '📋 نسخ الرابط'; }, 1800);
+        }
+      } catch (_) {
+        window.prompt('انسخ رابط الدعوة وشاركو مع صحابك:', link);
+      }
+    }
+
+    async function shareInviteLink(code) {
+      const link = getInviteLink(code);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'موروبولي المغرب — دعوة للعب أونلاين',
+            text: `تعال تلعب معايا موروبولي المغرب أونلاين! رمز الغرفة: ${code}`,
+            url: link
+          });
+          return;
+        } catch (_) {}
+      }
+      copyInviteLink(code);
+    }
+
+    function updateOnlineHeaderBadge() {
+      if (!dom.onlineRoomBadge) return;
+      if (state.online.active && state.online.code) {
+        dom.onlineRoomBadgeCode.textContent = state.online.code;
+        dom.onlineRoomBadge.classList.remove('hidden');
+        dom.onlineRoomBadge.classList.add('inline-flex');
+      } else {
+        dom.onlineRoomBadge.classList.add('hidden');
+        dom.onlineRoomBadge.classList.remove('inline-flex');
+      }
+    }
+
+    function serializeGameState(toastText = null) {
+      const toastEvent = toastText
+        ? { id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, text: toastText }
+        : (state.online.room?.game?.toastEvent || null);
+      if (toastEvent && toastText) state.online.lastToastId = toastEvent.id;
+
+      return {
+        players: state.players,
+        currentPlayerIndex: state.currentPlayerIndex,
+        round: state.round,
+        hasRolled: state.hasRolled,
+        doublesCount: state.doublesCount,
+        extraRollPending: state.extraRollPending,
+        hasUsedTrainThisTurn: state.hasUsedTrainThisTurn,
+        auctionedTileThisTurn: state.auctionedTileThisTurn,
+        lastDiceTotal: state.lastDiceTotal,
+        lastDie1: state.lastDie1,
+        lastDie2: state.lastDie2,
+        gameOver: state.gameOver,
+        selectedTileId: state.selectedTileId,
+        tileOwnership: state.tileOwnership,
+        centerPrompt: dom.centerPrompt.textContent || '',
+        pendingTrade: state.online.pendingTrade,
+        activeAuction: state.online.activeAuction,
+        toastEvent
+      };
+    }
+
+    async function pushOnlineState(toastText = null, opts = {}) {
+      if (!state.online.active || state.online.status !== 'playing' || !state.online.code) return false;
+      state.online.isSyncing = true;
+      try {
+        const res = await apiRoomRequest('POST', {
+          action: 'sync',
+          code: state.online.code,
+          baseVersion: state.online.version,
+          selfAutoPlayToggle: Boolean(opts.selfAutoPlayToggle),
+          game: serializeGameState(toastText)
+        });
+        if (res.stale && res.room) {
+          applyRemoteRoom(res.room, { force: true });
+          return false;
+        }
+        if (res.ok && res.version) {
+          state.online.version = res.version;
+          if (res.room) state.online.room = res.room;
+        }
+        return true;
+      } catch (err) {
+        console.warn('Online sync warning:', err.message);
+        return false;
+      } finally {
+        state.online.isSyncing = false;
+      }
+    }
+
+    function renderOnlineLobby() {
+      const room = state.online.room;
+      if (!room) {
+        dom.onlineEntryView.classList.remove('hidden');
+        dom.onlineLobbyView.classList.add('hidden');
+        return;
+      }
+
+      dom.onlineEntryView.classList.add('hidden');
+      dom.onlineLobbyView.classList.remove('hidden');
+      dom.onlineLobbyView.classList.add('flex');
+
+      dom.lobbyRoomCode.textContent = room.code;
+      dom.lobbyInviteUrl.textContent = getInviteLink(room.code);
+
+      const totalCount = room.seats.length + (room.botCount || 0);
+      dom.lobbyCountBadge.textContent = `${totalCount}/8 (${room.seats.length} أصدقاء${room.botCount > 0 ? ` + ${room.botCount} روبوت` : ''})`;
+
+      dom.lobbyPlayersList.innerHTML = '';
+      room.seats.forEach((seat, idx) => {
+        const pal = PLAYER_PALETTE[idx % PLAYER_PALETTE.length];
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-950/80 border border-slate-800 rounded-xl px-2.5 py-2';
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-lg flex items-center justify-center text-base border-2 border-white/80 shrink-0" style="background:${pal.color}">${pal.token}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-black text-white truncate flex items-center gap-1">
+                <span>${seat.name}</span>
+                ${seat.isMe ? '<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">أنت</span>' : ''}
+                ${seat.isHost ? '<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">👑 المضيف</span>' : ''}
+              </div>
+              <div class="text-[10px] text-emerald-400 font-bold">متصل الآن</div>
+            </div>
+          </div>
+        `;
+        if (room.isHost && !seat.isHost) {
+          const kickBtn = document.createElement('button');
+          kickBtn.type = 'button';
+          kickBtn.className = 'btn-game px-2 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-300 text-[10px] font-black';
+          kickBtn.textContent = 'إزالة';
+          kickBtn.addEventListener('click', () => kickOnlinePlayer(seat.slot));
+          row.appendChild(kickBtn);
+        }
+        dom.lobbyPlayersList.appendChild(row);
+      });
+
+      // Preview bots that will join when Host starts
+      for (let b = 0; b < (room.botCount || 0); b++) {
+        const palIdx = (room.seats.length + b) % PLAYER_PALETTE.length;
+        const pal = PLAYER_PALETTE[palIdx];
+        const botName = (DEFAULT_PLAYER_CONFIGS[(b + 1) % DEFAULT_PLAYER_CONFIGS.length]?.name || `روبوت ${b + 1}`).replace(/\s*\(روبوت\)/g, '') + ' (روبوت)';
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-950/50 border border-slate-800/70 border-dashed rounded-xl px-2.5 py-1.5';
+        row.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm border border-white/60 shrink-0" style="background:${pal.color}">${pal.token}</span>
+            <span class="text-xs font-bold text-slate-300 truncate">${botName}</span>
+          </div>
+          <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-800 text-sky-300">🤖 AI</span>
+        `;
+        dom.lobbyPlayersList.appendChild(row);
+      }
+
+      const isHost = Boolean(room.isHost);
+      dom.lobbyHostControls.classList.toggle('hidden', !isHost);
+      dom.lobbyGuestNotice.classList.toggle('hidden', isHost);
+      dom.btnStartOnlineGame.classList.toggle('hidden', !isHost);
+
+      if (isHost) {
+        dom.lobbyBotCountLabel.textContent = String(room.botCount || 0);
+        dom.btnLobbyBotMinus.disabled = (room.botCount || 0) <= 0;
+        dom.btnLobbyBotPlus.disabled = totalCount >= 8;
+        dom.btnStartOnlineGame.disabled = totalCount < 2;
+        document.querySelectorAll('.lobby-cash-opt').forEach(btn => {
+          const active = Number(btn.dataset.lobbyCash) === room.startingCash;
+          btn.className = `lobby-cash-opt px-2 py-1 rounded-lg text-[11px] font-black border ${
+            active ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-300'
+          }`;
+        });
+      }
+    }
+
+    function applyRemoteRoom(room, opts = {}) {
+      if (!room) return;
+      if (!opts.force && room.version < state.online.version) return;
+
+      const prevStatus = state.online.status;
+      const prevGameOver = state.gameOver;
+
+      state.online.room = room;
+      state.online.code = room.code;
+      state.online.version = room.version;
+      state.online.mySlot = room.mySlot;
+      state.online.isHost = Boolean(room.isHost);
+      state.online.status = room.status;
+      updateOnlineHeaderBadge();
+
+      if (room.status === 'lobby') {
+        clearTimeout(state.botTimer);
+        clearTimeout(state.online.botAuctionTimer);
+        state.online.pendingTrade = null;
+        state.online.activeAuction = null;
+        state.inAuction = false;
+        dom.auctionModal.classList.add('hidden');
+        dom.tradeModal.classList.add('hidden');
+        dom.eventModal.classList.add('hidden');
+        setSetupMode('online');
+        renderOnlineLobby();
+        dom.setupModal.classList.remove('hidden');
+        return;
+      }
+
+      // Status === 'playing'
+      if (!room.game) return;
+      const g = room.game;
+      const enteredPlaying = prevStatus !== 'playing' || !dom.setupModal.classList.contains('hidden');
+
+      state.players = g.players || [];
+      state.currentPlayerIndex = g.currentPlayerIndex || 0;
+      state.round = g.round || 1;
+      state.hasRolled = Boolean(g.hasRolled);
+      state.doublesCount = g.doublesCount || 0;
+      state.extraRollPending = Boolean(g.extraRollPending);
+      state.hasUsedTrainThisTurn = Boolean(g.hasUsedTrainThisTurn);
+      state.auctionedTileThisTurn = g.auctionedTileThisTurn ?? null;
+      state.lastDiceTotal = g.lastDiceTotal || 7;
+      state.lastDie1 = g.lastDie1 || 6;
+      state.lastDie2 = g.lastDie2 || 5;
+      state.gameOver = Boolean(g.gameOver);
+      state.selectedTileId = g.selectedTileId ?? 0;
+      state.tileOwnership = g.tileOwnership || {};
+      state.online.pendingTrade = g.pendingTrade || null;
+      state.online.activeAuction = g.activeAuction || null;
+
+      setDiceCubeFace(dom.dieCube1, state.lastDie1);
+      setDiceCubeFace(dom.dieCube2, state.lastDie2);
+      if (g.centerPrompt) dom.centerPrompt.textContent = g.centerPrompt;
+
+      if (enteredPlaying) {
+        dom.setupModal.classList.add('hidden');
+        state.expandedPlayerId = state.online.mySlot >= 0 ? state.online.mySlot : 0;
+        requestAnimationFrame(fitBoardToStage);
+      }
+
+      if (g.toastEvent && g.toastEvent.id && g.toastEvent.id !== state.online.lastToastId) {
+        state.online.lastToastId = g.toastEvent.id;
+        showBoardToast(g.toastEvent.text, 3800);
+        SoundFX.click();
+      }
+
+      renderBoardHighlights();
+      renderPlayersAndControls();
+      renderInspector();
+      syncOnlinePendingTradeUI();
+      syncOnlineAuctionUI();
+
+      // If remote trade just resolved during a bot turn on Host, resume bot turn cleanly!
+      if (state.online.isHost && state.online.awaitingRemoteTradeEndTurn && !state.online.pendingTrade) {
+        state.online.awaitingRemoteTradeEndTurn = false;
+        const curr = getCurrentPlayer();
+        if (curr && isAutomated(curr) && !state.gameOver && !state.online.activeAuction) {
+          state.botTimer = setTimeout(() => advanceToNextAlivePlayer(), 420);
+        }
+      }
+
+      if (!prevGameOver && state.gameOver) {
+        const winner = state.players.find(p => !p.bankrupt) || state.players[0];
+        if (winner) {
+          SoundFX.win();
+          if (dom.btnOnlineRematch) {
+            dom.btnOnlineRematch.classList.toggle('hidden', !state.online.isHost);
+          }
+          showEventModal({
+            icon: '🏆',
+            title: `البطل هو: ${winner.name}!`,
+            message: `برافو ${winner.name}! فاز بجولة موروبولي المغرب أونلاين.`,
+            extra: `السيولة: ${formatMAD(winner.cash)} • رأس المال الإجمالي: ${formatMAD(getNetWorth(winner))}`
+          });
+        }
+      } else {
+        maybeTriggerAutomatedTurn();
+      }
+    }
+
+    function stopRoomPolling() {
+      clearInterval(state.online.pollTimer);
+      state.online.pollTimer = null;
+    }
+
+    function startRoomPolling() {
+      stopRoomPolling();
+      state.online.pollTimer = setInterval(async () => {
+        if (!state.online.active || !state.online.code || state.online.isPolling || state.online.isSyncing || state.isAnimating || state.inDebtModal) {
+          return;
+        }
+        state.online.isPolling = true;
+        try {
+          const res = await apiRoomRequest('GET', {
+            code: state.online.code,
+            since: state.online.version
+          });
+          if (res.ok && !res.unchanged && res.room) {
+            applyRemoteRoom(res.room);
+          }
+        } catch (err) {
+          if (/غير موجودة/.test(err.message)) {
+            stopRoomPolling();
+            state.online.active = false;
+            state.online.room = null;
+            updateOnlineHeaderBadge();
+            setOnlineError(err.message);
+            dom.setupModal.classList.remove('hidden');
+            setSetupMode('online');
+            renderOnlineLobby();
+          }
+        } finally {
+          state.online.isPolling = false;
+        }
+      }, 950);
+    }
+
+    async function createOnlineRoom() {
+      setOnlineError('');
+      const name = (dom.onlineNameInput.value || '').trim() || 'أمين';
+      try { localStorage.setItem('moropoly_player_name', name); } catch (_) {}
+      dom.btnCreateOnlineRoom.disabled = true;
+      try {
+        const res = await apiRoomRequest('POST', {
+          action: 'create',
+          name,
+          startingCash: 1500,
+          botCount: 0
+        });
+        state.online.active = true;
+        syncUrlRoomCode(res.room.code);
+        try { localStorage.setItem('moropoly_last_room', res.room.code); } catch (_) {}
+        applyRemoteRoom(res.room, { force: true });
+        startRoomPolling();
+        SoundFX.buy();
+      } catch (err) {
+        setOnlineError(err.message);
+      } finally {
+        dom.btnCreateOnlineRoom.disabled = false;
+      }
+    }
+
+    async function joinOnlineRoom(rawCode, silent = false) {
+      setOnlineError('');
+      const code = String(rawCode || dom.onlineJoinCodeInput.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      if (!code || code.length < 4) {
+        if (!silent) setOnlineError('أدخل رمز الغرفة بشكل صحيح (مثلاً MR4K8P).');
+        return;
+      }
+      const name = (dom.onlineNameInput.value || '').trim() || 'لاعب';
+      try { localStorage.setItem('moropoly_player_name', name); } catch (_) {}
+      dom.btnJoinOnlineRoom.disabled = true;
+      try {
+        const res = await apiRoomRequest('POST', { action: 'join', code, name });
+        state.online.active = true;
+        syncUrlRoomCode(res.room.code);
+        try { localStorage.setItem('moropoly_last_room', res.room.code); } catch (_) {}
+        applyRemoteRoom(res.room, { force: true });
+        startRoomPolling();
+        if (res.spectator) {
+          showBoardToast('👀 دخلتي كمتفرج حيت الجولة بدات بالفعل!', 4000);
+        } else if (!silent) {
+          SoundFX.buy();
+        }
+      } catch (err) {
+        if (!silent) setOnlineError(err.message);
+      } finally {
+        dom.btnJoinOnlineRoom.disabled = false;
+      }
+    }
+
+    async function updateOnlineLobbyConfig(patch) {
+      if (!state.online.active || !state.online.isHost) return;
+      try {
+        const res = await apiRoomRequest('POST', {
+          action: 'config',
+          code: state.online.code,
+          ...patch
+        });
+        if (res.room) applyRemoteRoom(res.room, { force: true });
+      } catch (err) {
+        setOnlineError(err.message);
+      }
+    }
+
+    async function kickOnlinePlayer(targetSlot) {
+      if (!state.online.active || !state.online.isHost) return;
+      SoundFX.click();
+      try {
+        const res = await apiRoomRequest('POST', {
+          action: 'kick',
+          code: state.online.code,
+          targetSlot
+        });
+        if (res.room) applyRemoteRoom(res.room, { force: true });
+      } catch (err) {
+        setOnlineError(err.message);
+      }
+    }
+
+    async function leaveOnlineRoom() {
+      SoundFX.click();
+      const code = state.online.code;
+      stopRoomPolling();
+      clearTimeout(state.botTimer);
+      clearTimeout(state.online.botAuctionTimer);
+      state.online.active = false;
+      state.online.code = '';
+      state.online.room = null;
+      state.online.status = 'idle';
+      state.online.version = 0;
+      state.online.mySlot = -1;
+      state.online.isHost = false;
+      state.online.pendingTrade = null;
+      state.online.activeAuction = null;
+      syncUrlRoomCode('');
+      try { localStorage.removeItem('moropoly_last_room'); } catch (_) {}
+      updateOnlineHeaderBadge();
+      if (code) {
+        apiRoomRequest('POST', { action: 'leave', code }).catch(() => {});
+      }
+      renderOnlineLobby();
+    }
+
+    async function startOnlineGameFromLobby() {
+      const room = state.online.room;
+      if (!state.online.active || !state.online.isHost || !room) return;
+      const total = room.seats.length + (room.botCount || 0);
+      if (total < 2) {
+        setOnlineError('خاص على الأقل لاعبين اثنين (أصدقاء أو روبوتات) باش تبدا اللعبة.');
+        return;
+      }
+
+      dom.btnStartOnlineGame.disabled = true;
+      try {
+        const orderedSeats = [...room.seats].sort((a, b) => a.slot - b.slot);
+        const players = [];
+        orderedSeats.forEach((seat, i) => {
+          const pal = PLAYER_PALETTE[i % PLAYER_PALETTE.length];
+          players.push({
+            id: i,
+            name: seat.name,
+            isBot: false,
+            autoPlay: false,
+            cash: room.startingCash,
+            position: 0,
+            inJail: false,
+            jailTurns: 0,
+            shields: 0,
+            jailFreeCards: 0,
+            bankrupt: false,
+            color: pal.color,
+            token: pal.token
+          });
+        });
+
+        for (let b = 0; b < (room.botCount || 0); b++) {
+          const idx = players.length;
+          const pal = PLAYER_PALETTE[idx % PLAYER_PALETTE.length];
+          const baseName = (DEFAULT_PLAYER_CONFIGS[(b + 1) % DEFAULT_PLAYER_CONFIGS.length]?.name || `روبوت ${b + 1}`).replace(/\s*\(روبوت\)/g, '');
+          players.push({
+            id: idx,
+            name: `${baseName} (روبوت)`,
+            isBot: true,
+            autoPlay: false,
+            cash: room.startingCash,
+            position: 0,
+            inJail: false,
+            jailTurns: 0,
+            shields: 0,
+            jailFreeCards: 0,
+            bankrupt: false,
+            color: pal.color,
+            token: pal.token
+          });
+        }
+
+        const first = players[0];
+        const initialGame = {
+          players,
+          currentPlayerIndex: 0,
+          round: 1,
+          hasRolled: false,
+          doublesCount: 0,
+          extraRollPending: false,
+          hasUsedTrainThisTurn: false,
+          auctionedTileThisTurn: null,
+          lastDiceTotal: 7,
+          lastDie1: 6,
+          lastDie2: 5,
+          gameOver: false,
+          selectedTileId: 0,
+          tileOwnership: {},
+          centerPrompt: `🌐 بدات اللعبة أونلاين! دور ${first.token} ${first.name} دابا.`,
+          pendingTrade: null,
+          activeAuction: null,
+          toastEvent: { id: `start_${Date.now()}`, text: `🚀 بدات جولة موروبولي أونلاين (${players.length} لاعبين)!` }
+        };
+
+        const res = await apiRoomRequest('POST', {
+          action: 'start',
+          code: room.code,
+          game: initialGame
+        });
+        SoundFX.buy();
+        if (res.room) applyRemoteRoom(res.room, { force: true });
+      } catch (err) {
+        setOnlineError(err.message);
+      } finally {
+        dom.btnStartOnlineGame.disabled = false;
+      }
+    }
+
+    async function requestOnlineRematch() {
+      if (!state.online.active || !state.online.isHost) return;
+      SoundFX.click();
+      try {
+        const res = await apiRoomRequest('POST', { action: 'rematch', code: state.online.code });
+        if (res.room) applyRemoteRoom(res.room, { force: true });
+      } catch (err) {
+        showBoardToast(err.message);
+      }
+    }
+
+    function syncOnlinePendingTradeUI() {
+      if (!state.online.active) return;
+      const pt = state.online.pendingTrade;
+      if (!pt) {
+        if (state.trade.open && (state.trade.pendingOffer || !dom.tradeWaitingView.classList.contains('hidden'))) {
+          dom.tradeWaitingView.classList.add('hidden');
+          closeTradeModal(false);
+        }
+        return;
+      }
+
+      const fromPlayer = state.players.find(p => p.id === pt.fromId);
+      const toPlayer = state.players.find(p => p.id === pt.toId);
+      if (!fromPlayer || !toPlayer) return;
+
+      // Receiver sees incoming Trade Review modal with BOTH players' owned lands!
+      if (pt.toId === state.online.mySlot) {
+        const alreadyShowingSame = state.trade.open && state.trade.pendingOffer && state.trade.pendingOffer._onlineId === pt.id;
+        if (alreadyShowingSame) return;
+
+        setPlayersDrawer(false);
+        state.trade.open = true;
+        state.inBotOffer = Boolean(pt.isBotOffer);
+        state.trade.incomingBotMaxCash = pt.botMaxCash || pt.offerCash || 0;
+        state.trade.pendingOffer = {
+          _onlineId: pt.id,
+          fromPlayer,
+          toPlayer,
+          offerCities: pt.offerCities || [],
+          requestCities: pt.requestCities || [],
+          offerCash: pt.offerCash || 0,
+          requestCash: pt.requestCash || 0,
+          isBotOffer: Boolean(pt.isBotOffer)
+        };
+
+        dom.reviewGainLabel.textContent = `${fromPlayer.token} ${fromPlayer.name} يعطي:`;
+        if (dom.reviewSenderCash) dom.reviewSenderCash.textContent = `${fromPlayer.cash.toLocaleString('en-US')} د.م`;
+        renderRichTradeBundle(dom.reviewGainItems, pt.offerCities || [], pt.offerCash || 0);
+        renderReviewOwnedCities(dom.reviewSenderOwnedCities, fromPlayer.id, pt.offerCities || [], 'emerald');
+
+        dom.reviewGiveLabel.textContent = `${toPlayer.token} ${toPlayer.name} يعطي:`;
+        if (dom.reviewReceiverCash) dom.reviewReceiverCash.textContent = `${toPlayer.cash.toLocaleString('en-US')} د.م`;
+        renderRichTradeBundle(dom.reviewGiveItems, pt.requestCities || [], pt.requestCash || 0);
+        renderReviewOwnedCities(dom.reviewReceiverOwnedCities, toPlayer.id, pt.requestCities || [], 'rose');
+
+        if (pt.isBotOffer) {
+          const maxPossible = Math.max((pt.offerCash || 0) + 100, Math.floor(Math.max(0, fromPlayer.cash - 80) / 10) * 10);
+          dom.incomingCounterSlider.min = String(pt.offerCash || 0);
+          dom.incomingCounterSlider.max = String(Math.max(pt.offerCash || 0, maxPossible));
+          dom.incomingCounterSlider.value = String(pt.offerCash || 0);
+          updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
+          dom.incomingBotReply.classList.add('hidden');
+          dom.incomingNegPanel.classList.remove('hidden');
+        } else {
+          dom.incomingNegPanel.classList.add('hidden');
+        }
+
+        dom.tradeBuilderView.classList.add('hidden');
+        dom.tradeWaitingView.classList.add('hidden');
+        dom.tradeReviewView.classList.remove('hidden');
+        dom.tradeModal.classList.remove('hidden');
+        SoundFX.chance();
+      } else if (pt.fromId === state.online.mySlot) {
+        // Sender sees clean waiting state
+        state.trade.open = true;
+        dom.tradeBuilderView.classList.add('hidden');
+        dom.tradeReviewView.classList.add('hidden');
+        dom.tradeWaitingText.textContent = `في انتظار رد ${toPlayer.token} ${toPlayer.name} على عرض الصفقة...`;
+        dom.tradeWaitingView.classList.remove('hidden');
+        dom.tradeModal.classList.remove('hidden');
+      }
+    }
+
+    // --- Online Synced Public Auction Engine ---
+    function findNextOnlineAuctionBidder(auc) {
+      const remaining = auc.bidders.filter(b => !b.folded);
+      if (remaining.length === 0) return null;
+      if (remaining.length === 1 && auc.highestBidderId !== null && remaining[0].playerId === auc.highestBidderId) {
+        return null;
+      }
+      const n = auc.bidders.length;
+      for (let k = 0; k < n; k++) {
+        const idx = (auc.turnPtr + k) % n;
+        const cand = auc.bidders[idx];
+        if (!cand.folded && (auc.highestBidderId === null || cand.playerId !== auc.highestBidderId)) {
+          const pl = state.players.find(p => p.id === cand.playerId);
+          const minBid = auc.currentBid === 0 ? auc.startPrice : auc.currentBid + 10;
+          if (!pl || pl.bankrupt || pl.cash < minBid) {
+            cand.folded = true;
+            if (pl) auc.logs.unshift(`✋ ${pl.name} انسحب (رصيد غير كافي).`);
+            continue;
+          }
+          auc.turnPtr = (idx + 1) % n;
+          return cand.playerId;
+        }
+      }
+      return null;
+    }
+
+    async function startOnlineAuction(tile, triggerPlayerId, advanceTurnAfter = false) {
+      if (!isBuyableTile(tile) || state.tileOwnership[tile.id] || state.online.activeAuction || state.gameOver) return;
+      const eligible = state.players.filter(p => !p.bankrupt && p.cash >= 10);
+      if (eligible.length === 0) {
+        if (advanceTurnAfter) advanceToNextAlivePlayer();
+        return;
+      }
+
+      const startPrice = Math.max(10, Math.floor((tile.price * 0.3) / 10) * 10);
+      let bidders = eligible.map(p => ({
+        playerId: p.id,
+        folded: false,
+        aiMax: isAutomated(p) ? computeAIBidLimit(p, tile) : 0
+      }));
+
+      const startIdx = bidders.findIndex(b => b.playerId === triggerPlayerId);
+      if (startIdx >= 0 && bidders.length > 1) {
+        bidders = [...bidders.slice(startIdx + 1), ...bidders.slice(0, startIdx + 1)];
+      }
+
+      const auc = {
+        id: `auc_${Date.now()}`,
+        tileId: tile.id,
+        startPrice,
+        currentBid: 0,
+        highestBidderId: null,
+        bidders,
+        turnPtr: 0,
+        currentBidderId: null,
+        advanceTurnAfter: Boolean(advanceTurnAfter),
+        logs: [`🔨 انطلق المزاد العلني على ${tile.name} ابتداءً من ${startPrice} د.م.`]
+      };
+
+      auc.currentBidderId = findNextOnlineAuctionBidder(auc);
+      state.auctionedTileThisTurn = tile.id;
+      state.online.activeAuction = auc;
+      SoundFX.auction();
+
+      if (auc.currentBidderId === null) {
+        await finishOnlineAuction();
+        return;
+      }
+
+      syncOnlineAuctionUI();
+      await pushOnlineState(`🔨 انطلق المزاد العلني على "${tile.name}"!`);
+    }
+
+    async function finishOnlineAuction() {
+      const auc = state.online.activeAuction;
+      if (!auc) return;
+      const tile = BOARD_TILES[auc.tileId];
+      const shouldAdvance = Boolean(auc.advanceTurnAfter);
+      const winner = auc.highestBidderId !== null ? state.players.find(p => p.id === auc.highestBidderId) : null;
+      const winBid = auc.currentBid;
+
+      state.online.activeAuction = null;
+      state.inAuction = false;
+      dom.auctionModal.classList.add('hidden');
+
+      let toastMsg = `🔨 انتهى المزاد على "${tile.name}" بدون مشتري.`;
+      if (winner && winBid > 0) {
+        handleBuyProperty(winner, tile, winBid, true);
+        toastMsg = `🔨🏆 ${winner.name} ربح مزاد "${tile.name}" بـ ${winBid} د.م!`;
+        dom.centerPrompt.textContent = toastMsg;
+      }
+
+      if (shouldAdvance) {
+        advanceToNextAlivePlayer();
+      } else {
+        renderPlayersAndControls();
+        renderBoardHighlights();
+        renderInspector();
+        await pushOnlineState(toastMsg);
+        maybeTriggerAutomatedTurn();
+      }
+    }
+
+    async function submitOnlineAuctionAction(action, amount = 0) {
+      const auc = state.online.activeAuction;
+      if (!auc) return;
+      const bidderId = auc.currentBidderId;
+      const entry = auc.bidders.find(b => b.playerId === bidderId);
+      const player = state.players.find(p => p.id === bidderId);
+      if (!entry || !player) return;
+
+      const minNextBid = auc.currentBid === 0 ? auc.startPrice : auc.currentBid + 10;
+
+      if (action === 'bid') {
+        const chosen = Math.max(minNextBid, Math.min(player.cash, amount));
+        auc.currentBid = chosen;
+        auc.highestBidderId = player.id;
+        auc.logs.unshift(`🔨 ${player.name} زايد بـ ${chosen} د.م!`);
+        SoundFX.auction();
+      } else {
+        entry.folded = true;
+        auc.logs.unshift(`✋ ${player.name} انسحب من المزاد.`);
+        SoundFX.click();
+      }
+
+      auc.logs = auc.logs.slice(0, 12);
+      auc.currentBidderId = findNextOnlineAuctionBidder(auc);
+
+      if (auc.currentBidderId === null) {
+        await finishOnlineAuction();
+      } else {
+        syncOnlineAuctionUI();
+        await pushOnlineState();
+      }
+    }
+
+    let onlineAuctionControlsBound = false;
+    function syncOnlineAuctionUI() {
+      if (!state.online.active) return;
+      clearTimeout(state.online.botAuctionTimer);
+      const auc = state.online.activeAuction;
+      if (!auc) {
+        if (state.inAuction) {
+          state.inAuction = false;
+          dom.auctionModal.classList.add('hidden');
+        }
+        return;
+      }
+
+      const tile = BOARD_TILES[auc.tileId];
+      if (!tile) return;
+
+      setPlayersDrawer(false);
+      state.inAuction = true;
+      dom.auctionModal.classList.remove('hidden');
+
+      dom.auctionOrigPrice.textContent = `السعر الأصلي: ${tile.price} د.م`;
+      dom.auctionTileColor.style.backgroundColor = tile.color;
+      dom.auctionTileBanner.style.borderColor = tile.color;
+      dom.auctionTileName.textContent = tile.name;
+      dom.auctionTileMeta.textContent = tile.type === 'property'
+        ? `مجموعة ${COLOR_GROUPS[tile.groupId].name} • كراء أساسي ${tile.rent} د.م`
+        : tile.type === 'station'
+          ? 'محطة قطار البراق • كراء 35 → 300 د.م'
+          : 'شركة مرفق عام • النرد × 8 (أو × 20 معاً)';
+
+      const highestBidder = auc.highestBidderId !== null ? state.players.find(p => p.id === auc.highestBidderId) : null;
+      dom.auctionHighestBid.textContent = auc.currentBid > 0 ? `${auc.currentBid} د.م` : `البداية: ${auc.startPrice} د.م`;
+      dom.auctionHighestBidder.textContent = highestBidder ? `أعلى مزايد: ${highestBidder.token} ${highestBidder.name}` : 'ما كاين حتى مزايد بعد';
+
+      dom.auctionBiddersList.innerHTML = '';
+      auc.bidders.forEach(entry => {
+        const pl = state.players.find(p => p.id === entry.playerId);
+        if (!pl) return;
+        const isHigh = auc.highestBidderId === pl.id;
+        const isNow = auc.currentBidderId === pl.id;
+        const pill = document.createElement('span');
+        pill.className = `px-2 py-1 rounded-xl text-[10.5px] font-bold border flex items-center gap-1 ${
+          entry.folded
+            ? 'bg-slate-900 border-slate-800 text-slate-500 line-through opacity-55'
+            : isHigh
+              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+              : isNow
+                ? 'bg-amber-500/20 border-amber-400 text-amber-200'
+                : 'bg-slate-800 border-slate-700 text-slate-300'
+        }`;
+        pill.textContent = `${pl.token} ${pl.name} (${pl.cash})`;
+        dom.auctionBiddersList.appendChild(pill);
+      });
+
+      dom.auctionLog.innerHTML = '';
+      (auc.logs || []).forEach(txt => {
+        const d = document.createElement('div');
+        d.textContent = txt;
+        dom.auctionLog.appendChild(d);
+      });
+
+      const currentBidder = state.players.find(p => p.id === auc.currentBidderId);
+      if (!currentBidder) return;
+
+      dom.auctionTurnLabel.textContent = `دور المزايدة: ${currentBidder.token} ${currentBidder.name}`;
+      dom.auctionBidderCash.textContent = `الرصيد: ${currentBidder.cash} د.م`;
+
+      const isBotTurn = isAutomated(currentBidder);
+      const isMyTurn = !isBotTurn && currentBidder.id === state.online.mySlot;
+
+      dom.auctionHumanControls.classList.toggle('hidden', !isMyTurn);
+      dom.auctionBotThinking.classList.toggle('hidden', !isBotTurn);
+      dom.auctionRemoteWait.classList.toggle('hidden', isMyTurn || isBotTurn);
+      if (!isMyTurn && !isBotTurn) {
+        dom.auctionRemoteWait.textContent = `⏳ في انتظار مزايدة ${currentBidder.token} ${currentBidder.name}...`;
+      }
+
+      if (isMyTurn) {
+        const minNextBid = auc.currentBid === 0 ? auc.startPrice : auc.currentBid + 10;
+        const maxSlider = Math.max(minNextBid, Math.floor(currentBidder.cash / 10) * 10);
+        dom.auctionBidSlider.min = String(minNextBid);
+        dom.auctionBidSlider.max = String(maxSlider);
+        dom.auctionBidSlider.value = String(minNextBid);
+        updateVolumeSliderVisual(dom.auctionBidSlider, dom.auctionBidSliderLabel, null, '#f59e0b');
+      } else if (isBotTurn && state.online.isHost) {
+        state.online.botAuctionTimer = setTimeout(() => {
+          const curAuc = state.online.activeAuction;
+          if (!curAuc || curAuc.currentBidderId !== currentBidder.id) return;
+          const entry = curAuc.bidders.find(b => b.playerId === currentBidder.id);
+          const minNextBid = curAuc.currentBid === 0 ? curAuc.startPrice : curAuc.currentBid + 10;
+          if (entry && minNextBid <= entry.aiMax && currentBidder.cash >= minNextBid) {
+            const bump = entry.aiMax - minNextBid >= 40 ? 20 : 10;
+            const bidVal = Math.min(entry.aiMax, Math.min(currentBidder.cash, curAuc.currentBid === 0 ? curAuc.startPrice : curAuc.currentBid + bump));
+            submitOnlineAuctionAction('bid', Math.max(minNextBid, bidVal));
+          } else {
+            submitOnlineAuctionAction('fold', 0);
+          }
+        }, 450);
+      }
+
+      if (!onlineAuctionControlsBound) {
+        onlineAuctionControlsBound = true;
+        const bumpOnline = (amt) => {
+          if (!state.online.active || !state.online.activeAuction) return;
+          SoundFX.click();
+          const curAuc = state.online.activeAuction;
+          const minNext = curAuc.currentBid === 0 ? curAuc.startPrice : curAuc.currentBid + 10;
+          const base = curAuc.currentBid === 0 ? curAuc.startPrice : curAuc.currentBid;
+          const maxS = Number(dom.auctionBidSlider.max) || minNext;
+          dom.auctionBidSlider.value = String(Math.min(maxS, Math.max(minNext, base + amt)));
+          updateVolumeSliderVisual(dom.auctionBidSlider, dom.auctionBidSliderLabel, null, '#f59e0b');
+        };
+        dom.auctionBidSlider.addEventListener('input', () => {
+          if (state.online.active && state.online.activeAuction) {
+            updateVolumeSliderVisual(dom.auctionBidSlider, dom.auctionBidSliderLabel, null, '#f59e0b');
+          }
+        });
+        dom.btnAucQuick10.addEventListener('click', () => bumpOnline(10));
+        dom.btnAucQuick25.addEventListener('click', () => bumpOnline(25));
+        dom.btnAucQuick50.addEventListener('click', () => bumpOnline(50));
+        dom.btnAucQuick100.addEventListener('click', () => bumpOnline(100));
+        dom.btnAuctionBid.addEventListener('click', () => {
+          if (state.online.active && state.online.activeAuction && state.online.activeAuction.currentBidderId === state.online.mySlot) {
+            submitOnlineAuctionAction('bid', Number(dom.auctionBidSlider.value) || 0);
+          }
+        });
+        dom.btnAuctionFold.addEventListener('click', () => {
+          if (state.online.active && state.online.activeAuction && state.online.activeAuction.currentBidderId === state.online.mySlot) {
+            submitOnlineAuctionAction('fold', 0);
+          }
+        });
+      }
     }
 
     // --- Modals ---
@@ -2717,7 +3875,7 @@
         const orderedProps = getOrderedPlayerProperties(p.id);
         const assetsVal = getAssetsValue(p);
         const netWorth = Math.max(0, p.cash) + assetsVal;
-        const canManage = isTurn && !isAutomated(p) && !state.isAnimating && !state.inAuction && !state.inDebtModal;
+        const canManage = isTurn && isLocalHumanTurn(p) && !state.isAnimating && !state.inAuction && !state.inDebtModal && !state.online.pendingTrade;
 
         // 1. Phone Portrait Compact Top Players Strip Chip
         if (dom.compactPlayersBar) {
@@ -2878,7 +4036,7 @@
         capDiv.textContent = `الثروة: ${netWorth.toLocaleString('en-US')} • ${orderedProps.length} عقار`;
         rightCol.appendChild(capDiv);
 
-        if (!p.isBot && !p.bankrupt && !state.gameOver) {
+        if (!p.isBot && !p.bankrupt && !state.gameOver && (!state.online.active || p.id === state.online.mySlot)) {
           const autoBtn = document.createElement('button');
           autoBtn.type = 'button';
           autoBtn.className = `btn-game mt-0.5 px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold border ${
@@ -3092,8 +4250,10 @@
       }
 
       const automated = isAutomated(current);
+      const isMyLocalTurn = isLocalHumanTurn(current);
+      const waitingOnRemoteFriend = state.online.active && !automated && !isMyLocalTurn;
       const otherActiveCount = state.players.filter(p => !p.bankrupt && p.id !== current.id).length;
-      const busy = state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer;
+      const busy = state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || Boolean(state.online.pendingTrade);
       const rollLayoutClass = state.layoutMode === 'phone-portrait'
         ? 'flex-1 py-2 px-3 text-xs'
         : state.layoutMode === 'phone-landscape'
@@ -3109,27 +4269,29 @@
         dom.rollDiceLabel.textContent = 'ارمي النرد';
       } else {
         dom.currentTurnBadge.textContent = `دور: ${current.name}`;
-        const canRoll = !automated && (!state.hasRolled || state.extraRollPending) && !busy && !current.bankrupt;
-        const canEnd = !automated && state.hasRolled && !state.extraRollPending && !busy && !current.bankrupt;
+        const canRoll = isMyLocalTurn && (!state.hasRolled || state.extraRollPending) && !busy && !current.bankrupt;
+        const canEnd = isMyLocalTurn && state.hasRolled && !state.extraRollPending && !busy && !current.bankrupt;
 
-        if (state.extraRollPending && !automated) {
+        if (state.extraRollPending && isMyLocalTurn) {
           dom.rollDiceIcon.textContent = '🎲✨';
           dom.rollDiceLabel.textContent = `العب مرة أخرى! (${state.doublesCount}/3)`;
           dom.btnRollDice.className = `btn-game ${rollLayoutClass} rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black shadow-lg shadow-amber-500/30 border border-amber-200/70 flex items-center justify-center gap-1.5`;
         } else {
           dom.rollDiceIcon.textContent = '🎲';
-          dom.rollDiceLabel.textContent = 'ارمي النرد';
+          dom.rollDiceLabel.textContent = waitingOnRemoteFriend ? `دور ${current.name}` : 'ارمي النرد';
           dom.btnRollDice.className = `btn-game ${rollLayoutClass} rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black shadow-lg shadow-emerald-600/25 border border-emerald-400/40 flex items-center justify-center gap-1.5`;
         }
 
         dom.mobStatusHint.textContent = automated
           ? 'الذكاء الاصطناعي كيلعب...'
-          : state.extraRollPending
-            ? 'رقمين متشابهين! عاود الرمي'
-            : (state.hasRolled ? 'اشري/سافر ولا سالي الدور' : 'ارمي النرد');
+          : waitingOnRemoteFriend
+            ? `⏳ في انتظار ${current.name}...`
+            : state.extraRollPending
+              ? 'رقمين متشابهين! عاود الرمي'
+              : (state.hasRolled ? 'اشري/سافر ولا سالي الدور' : 'ارمي النرد');
         dom.btnRollDice.disabled = !canRoll;
         dom.btnEndTurn.disabled = !canEnd;
-        dom.btnOpenTradeCenter.disabled = automated || busy || current.bankrupt || otherActiveCount === 0;
+        dom.btnOpenTradeCenter.disabled = !isMyLocalTurn || busy || current.bankrupt || otherActiveCount === 0;
       }
 
       renderActionButtons(current);
@@ -3142,9 +4304,9 @@
         return;
       }
 
-      const automated = isAutomated(current);
-      const busy = state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer;
-      if (automated || busy) {
+      const isMyTurn = isLocalHumanTurn(current);
+      const busy = state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || Boolean(state.online.pendingTrade);
+      if (!isMyTurn || busy) {
         requestAnimationFrame(fitBoardToStage);
         return;
       }
@@ -3163,6 +4325,7 @@
             current.jailTurns = 0;
             addLog(`🎟️ ${current.name} استعمل بطاقة الخروج المجاني وخرج من الحبس!`, 'money');
             renderPlayersAndControls();
+            if (state.online.active) pushOnlineState(`🎟️ ${current.name} خرج من الحبس ببطاقة مجانية!`);
           });
           dom.actionButtonsArea.appendChild(btnFree);
         }
@@ -3181,6 +4344,7 @@
           current.jailTurns = 0;
           addLog(`🔓 ${current.name} خلّص ${fine} درهم وخرج من الحبس.`, 'money');
           renderPlayersAndControls();
+          if (state.online.active) pushOnlineState(`🔓 ${current.name} خلّص كفالة الحبس وخرج!`);
         });
         dom.actionButtonsArea.appendChild(btnBail);
       }
@@ -3229,6 +4393,7 @@
     function togglePlayerAutoPlay(playerId) {
       const player = state.players.find(p => p.id === playerId);
       if (!player || player.isBot || player.bankrupt || state.gameOver) return;
+      if (state.online.active && player.id !== state.online.mySlot) return;
       SoundFX.click();
 
       player.autoPlay = !player.autoPlay;
@@ -3253,12 +4418,18 @@
 
       renderPlayersAndControls();
       renderBoardHighlights();
+      if (state.online.active) {
+        pushOnlineState(
+          player.autoPlay ? `🤖 ${player.name} فعّل اللعب التلقائي.` : `🧑 ${player.name} رجع للتحكم اليدوي.`,
+          { selfAutoPlayToggle: true }
+        );
+      }
     }
 
     // =========================================================================
     // PROPERTY BUYING, BUILDING, SELLING & MORTGAGING
     // =========================================================================
-    function handleBuyProperty(player, tile, customPrice = null) {
+    function handleBuyProperty(player, tile, customPrice = null, suppressSync = false) {
       if (!isBuyableTile(tile) || state.tileOwnership[tile.id]) return false;
       const cost = customPrice !== null ? customPrice : tile.price;
       if (player.cash < cost) return false;
@@ -3291,6 +4462,9 @@
       renderPlayersAndControls();
       renderBoardHighlights();
       renderInspector();
+      if (!suppressSync && state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
+        pushOnlineState(`🛒 ${player.name} اشترى "${tile.name}" بـ ${cost} د.م!`);
+      }
       return true;
     }
 
@@ -3311,6 +4485,9 @@
       renderPlayersAndControls();
       renderBoardHighlights();
       renderInspector();
+      if (state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
+        pushOnlineState(`🏗️ ${player.name} بنى ${label} فـ "${tile.name}"!`);
+      }
     }
 
     function handleSellBuilding(player, tile, propInfo) {
@@ -3323,6 +4500,9 @@
       renderPlayersAndControls();
       renderBoardHighlights();
       renderInspector();
+      if (state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
+        pushOnlineState(`🏚️ ${player.name} باع بناءً فـ "${tile.name}" (+${refund} د.م)`);
+      }
       return true;
     }
 
@@ -3336,6 +4516,9 @@
       renderPlayersAndControls();
       renderBoardHighlights();
       renderInspector();
+      if (state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
+        pushOnlineState(`🏦 ${player.name} رهن "${tile.name}" (+${mVal} د.م)`);
+      }
       return true;
     }
 
@@ -3350,6 +4533,9 @@
       renderPlayersAndControls();
       renderBoardHighlights();
       renderInspector();
+      if (state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
+        pushOnlineState(`🔓 ${player.name} فك رهن "${tile.name}"`);
+      }
       return true;
     }
 
@@ -3415,6 +4601,9 @@
       renderBoardHighlights();
       renderPlayersAndControls();
       renderInspector();
+      if (state.online.active) {
+        pushOnlineState(`🚆 ${player.name} سافر بالقطار إلى ${destStation.name}!`);
+      }
     }
 
     // =========================================================================
@@ -3453,7 +4642,7 @@
 
     function openTradeModal() {
       const current = getCurrentPlayer();
-      if (!current || isAutomated(current) || state.isAnimating || state.inAuction || state.inDebtModal || state.gameOver) return;
+      if (!current || !isLocalHumanTurn(current) || state.isAnimating || state.inAuction || state.inDebtModal || state.gameOver || state.online.pendingTrade) return;
 
       const others = state.players.filter(p => !p.bankrupt && p.id !== current.id);
       if (others.length === 0) return;
@@ -3474,6 +4663,7 @@
       dom.aiNegotiationBox.classList.add('hidden');
       dom.tradeBuilderView.classList.remove('hidden');
       dom.tradeReviewView.classList.add('hidden');
+      dom.tradeWaitingView.classList.add('hidden');
       dom.tradeModal.classList.remove('hidden');
 
       renderTradeBuilder();
@@ -3486,6 +4676,7 @@
       state.inBotOffer = false;
       dom.incomingNegPanel.classList.add('hidden');
       dom.incomingBotReply.classList.add('hidden');
+      dom.tradeWaitingView.classList.add('hidden');
       dom.tradeModal.classList.add('hidden');
       if (typeof state.trade.incomingResolve === 'function') {
         const fn = state.trade.incomingResolve;
@@ -4176,6 +5367,23 @@
     }
 
     function presentBotOfferToHuman(offer, botMaxCash) {
+      // Online Mode: If the bot is offering to a remote human friend, send via room sync!
+      if (state.online.active && offer.toPlayer.id !== state.online.mySlot) {
+        state.online.pendingTrade = {
+          id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          fromId: offer.fromPlayer.id,
+          toId: offer.toPlayer.id,
+          offerCities: offer.offerCities,
+          requestCities: offer.requestCities,
+          offerCash: offer.offerCash,
+          requestCash: offer.requestCash,
+          isBotOffer: true,
+          botMaxCash: Math.max(offer.offerCash, botMaxCash)
+        };
+        state.online.awaitingRemoteTradeEndTurn = true;
+        return pushOnlineState(`📩 ${offer.fromPlayer.name} قدّم عرض صفقة لـ ${offer.toPlayer.name}!`);
+      }
+
       return new Promise(resolve => {
         setPlayersDrawer(false);
         state.inBotOffer = true;
@@ -4245,10 +5453,18 @@
         showBoardToast(summaryMsg, 4200);
       }
 
+      const wasOnlineTrade = Boolean(state.online.active);
+      if (wasOnlineTrade) {
+        state.online.pendingTrade = null;
+      }
+
       if (!isBotToBot) closeTradeModal(true);
       renderPlayersAndControls();
       renderBoardHighlights();
       renderInspector();
+      if (wasOnlineTrade) {
+        pushOnlineState(summaryMsg);
+      }
       return true;
     }
 
@@ -4328,7 +5544,27 @@
         return;
       }
 
-      // Active Human target -> Clean Review View with BOTH players' owned lands
+      // Online Mode: Send trade offer to remote friend via server!
+      if (state.online.active && toPlayer.id !== state.online.mySlot) {
+        state.online.pendingTrade = {
+          id: `tr_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+          fromId: fromPlayer.id,
+          toId: toPlayer.id,
+          offerCities: offer.offerCities,
+          requestCities: offer.requestCities,
+          offerCash: offer.offerCash,
+          requestCash: offer.requestCash,
+          isBotOffer: false
+        };
+        dom.tradeBuilderView.classList.add('hidden');
+        dom.tradeReviewView.classList.add('hidden');
+        dom.tradeWaitingText.textContent = `في انتظار رد ${toPlayer.token} ${toPlayer.name} على عرض الصفقة...`;
+        dom.tradeWaitingView.classList.remove('hidden');
+        await pushOnlineState(`📩 ${fromPlayer.name} بعث عرض صفقة لـ ${toPlayer.name}!`);
+        return;
+      }
+
+      // Active Human target (Local pass-and-play) -> Clean Review View with BOTH players' owned lands
       state.trade.pendingOffer = offer;
       dom.incomingNegPanel.classList.add('hidden');
       dom.reviewGainLabel.textContent = `${fromPlayer.token} ${fromPlayer.name} يعطي:`;
@@ -4377,8 +5613,12 @@
       return Math.min(maxSpendable, Math.floor(valuation / 10) * 10);
     }
 
-    async function runAuction(tile, triggerPlayerId) {
+    async function runAuction(tile, triggerPlayerId, advanceTurnAfter = false) {
       if (!isBuyableTile(tile) || state.tileOwnership[tile.id] || state.inAuction || state.gameOver) return;
+      if (state.online.active) {
+        await startOnlineAuction(tile, triggerPlayerId, advanceTurnAfter);
+        return;
+      }
 
       const eligible = state.players.filter(p => !p.bankrupt && p.cash >= 10);
       if (eligible.length === 0) return;
@@ -4769,8 +6009,14 @@
         clearTimeout(state.botTimer);
         const winner = alive[0] || state.players[0];
         SoundFX.win();
-        addLog(`🏆 مبروك! ${winner.name} فاز بلعبة موروبولي المغرب 3D!`, 'money');
+        addLog(`🏆 مبروك! ${winner.name} فاز بلعبة موروبولي المغرب!`, 'money');
         renderPlayersAndControls();
+        if (state.online.active) {
+          pushOnlineState(`🏆 ${winner.name} فاز باللعبة!`);
+        }
+        if (dom.btnOnlineRematch) {
+          dom.btnOnlineRematch.classList.toggle('hidden', !(state.online.active && state.online.isHost));
+        }
         await showEventModal({
           icon: '🏆',
           title: `البطل هو: ${winner.name}!`,
@@ -5225,7 +6471,8 @@
     async function rollDiceForCurrentPlayer() {
       const player = getCurrentPlayer();
       const canRollNow = !state.hasRolled || state.extraRollPending;
-      if (!player || !canRollNow || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
+      if (!player || !canRollNow || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.online.pendingTrade || state.online.activeAuction || state.gameOver) return;
+      if (state.online.active && !isLocalHumanTurn(player) && !(isAutomated(player) && canRunBotsLocally())) return;
 
       // Failsafe: if current player is somehow already bankrupt, advance cleanly!
       if (player.bankrupt) {
@@ -5292,6 +6539,8 @@
         // Main Dice Roll
         dom.centerPrompt.textContent = `🎲 ${player.name} كيرمي النرد...`;
         const { d1, d2, total } = await animateDiceRoll3D(automated);
+        state.lastDie1 = d1;
+        state.lastDie2 = d2;
         state.lastDiceTotal = total;
         const isDoubles = d1 === d2 && !escapedJailViaRoll;
 
@@ -5363,12 +6612,18 @@
         renderPlayersAndControls();
         renderBoardHighlights();
 
+        if (state.online.active && !state.online.activeAuction) {
+          await pushOnlineState();
+        }
+
         // CRITICAL BUG FIX:
         // If the current player (bot OR human) went bankrupt during their turn,
         // automatically advance to the next alive player so the app NEVER freezes!
         const curr = getCurrentPlayer();
         if (!state.gameOver && (!curr || curr.bankrupt)) {
-          state.botTimer = setTimeout(() => advanceToNextAlivePlayer(), 450);
+          if (!state.online.active || state.online.isHost || (curr && curr.id === state.online.mySlot)) {
+            state.botTimer = setTimeout(() => advanceToNextAlivePlayer(), 450);
+          }
         } else {
           maybeTriggerAutomatedTurn();
         }
@@ -5377,7 +6632,8 @@
 
     function maybeTriggerAutomatedTurn() {
       clearTimeout(state.botTimer);
-      if (state.gameOver || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer) return;
+      if (state.gameOver || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.online.pendingTrade || state.online.activeAuction) return;
+      if (!canRunBotsLocally()) return;
 
       const current = getCurrentPlayer();
       if (!current) return;
@@ -5425,9 +6681,11 @@
             await automatedTryUpgradeAndUnmortgage(active);
           }
           // Bots can proactively propose strategic deals (with price negotiation!)
-          if (!active.bankrupt && !state.gameOver) {
+          if (!active.bankrupt && !state.gameOver && !state.online.activeAuction) {
             await automatedConsiderMakingTrade(active);
           }
+          // If bot just sent a remote trade offer to an online friend, pause until they reply!
+          if (state.online.pendingTrade || state.online.activeAuction) return;
           const stillCurr = getCurrentPlayer();
           if (!state.gameOver && (stillCurr?.bankrupt || isAutomated(stillCurr))) {
             advanceToNextAlivePlayer();
@@ -5437,14 +6695,16 @@
     }
 
     async function endCurrentTurn() {
-      if (state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver || state.extraRollPending) return;
+      if (state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.online.pendingTrade || state.online.activeAuction || state.gameOver || state.extraRollPending) return;
       const current = getCurrentPlayer();
+      if (state.online.active && !isLocalHumanTurn(current)) return;
 
       // If human ended turn on an unowned land without buying -> put it to auction!
       if (current && !current.bankrupt && state.hasRolled) {
         const tile = BOARD_TILES[current.position];
         if (isBuyableTile(tile) && !state.tileOwnership[tile.id] && state.auctionedTileThisTurn !== tile.id) {
-          await runAuction(tile, current.id);
+          await runAuction(tile, current.id, true);
+          if (state.online.active) return; // Online auction will advance turn when finished
         }
       }
 
@@ -5495,12 +6755,16 @@
       state.auctionedTileThisTurn = null;
 
       const nextPlayer = getCurrentPlayer();
-      state.expandedPlayerId = nextPlayer.id;
+      if (!state.online.active) state.expandedPlayerId = nextPlayer.id;
       dom.centerPrompt.textContent = `دور ${nextPlayer.token} ${nextPlayer.name} دابا!`;
 
       renderPlayersAndControls();
       renderBoardHighlights();
-      maybeTriggerAutomatedTurn();
+      if (state.online.active) {
+        pushOnlineState().then(() => maybeTriggerAutomatedTurn());
+      } else {
+        maybeTriggerAutomatedTurn();
+      }
     }
 
     // =========================================================================
@@ -5558,11 +6822,15 @@
     }
 
     function startNewGame() {
+      if (state.online.active) {
+        leaveOnlineRoom();
+      }
       clearTimeout(state.botTimer);
       if (state.trade.open) closeTradeModal();
       dom.auctionModal.classList.add('hidden');
       dom.debtModal.classList.add('hidden');
       dom.choiceModal.classList.add('hidden');
+      if (dom.btnOnlineRematch) dom.btnOnlineRematch.classList.add('hidden');
       SoundFX.click();
 
       state.players = [];
@@ -5721,8 +6989,29 @@
       });
 
       // Unified Trade Modal & single volume slider
-      dom.btnCloseTrade.addEventListener('click', () => { SoundFX.click(); closeTradeModal(); });
+      dom.btnCloseTrade.addEventListener('click', () => {
+        SoundFX.click();
+        if (state.online.active && state.online.pendingTrade &&
+            (state.online.pendingTrade.fromId === state.online.mySlot || state.online.pendingTrade.toId === state.online.mySlot)) {
+          const wasReceiver = state.online.pendingTrade.toId === state.online.mySlot;
+          state.online.pendingTrade = null;
+          closeTradeModal(false);
+          pushOnlineState(wasReceiver ? '❌ تم رفض عرض الصفقة.' : '🚫 تم إلغاء عرض الصفقة.');
+          return;
+        }
+        closeTradeModal();
+      });
       dom.btnCancelTrade.addEventListener('click', () => { SoundFX.click(); closeTradeModal(); });
+      if (dom.btnCancelPendingOnlineTrade) {
+        dom.btnCancelPendingOnlineTrade.addEventListener('click', () => {
+          SoundFX.click();
+          if (state.online.active && state.online.pendingTrade) {
+            state.online.pendingTrade = null;
+            closeTradeModal(false);
+            pushOnlineState('🚫 تم إلغاء عرض الصفقة.');
+          }
+        });
+      }
       dom.btnSubmitTrade.addEventListener('click', handleSubmitTrade);
 
       dom.btnCashModeOffer.addEventListener('click', () => {
@@ -5812,11 +7101,107 @@
 
       dom.btnRejectTrade.addEventListener('click', () => {
         SoundFX.click();
-        if (state.trade.pendingOffer) {
-          addLog(`❌ ${state.trade.pendingOffer.toPlayer.name} رفض عرض الصفقة من ${state.trade.pendingOffer.fromPlayer.name}.`, 'warn');
+        const pending = state.trade.pendingOffer;
+        if (pending) {
+          addLog(`❌ ${pending.toPlayer.name} رفض عرض الصفقة من ${pending.fromPlayer.name}.`, 'warn');
+        }
+        const wasOnline = Boolean(state.online.active && state.online.pendingTrade);
+        if (wasOnline) {
+          state.online.pendingTrade = null;
         }
         closeTradeModal(false);
+        if (wasOnline) {
+          pushOnlineState(`❌ ${pending ? pending.toPlayer.name : 'اللاعب'} رفض عرض الصفقة.`);
+        }
       });
+
+      // Online Multiplayer Mode & Lobby Event Listeners
+      if (dom.btnModeLocal) {
+        dom.btnModeLocal.addEventListener('click', () => {
+          SoundFX.click();
+          setSetupMode('local');
+        });
+      }
+      if (dom.btnModeOnline) {
+        dom.btnModeOnline.addEventListener('click', () => {
+          SoundFX.click();
+          setSetupMode('online');
+          renderOnlineLobby();
+        });
+      }
+      if (dom.btnCreateOnlineRoom) {
+        dom.btnCreateOnlineRoom.addEventListener('click', () => {
+          SoundFX.click();
+          createOnlineRoom();
+        });
+      }
+      if (dom.btnJoinOnlineRoom) {
+        dom.btnJoinOnlineRoom.addEventListener('click', () => {
+          SoundFX.click();
+          joinOnlineRoom(dom.onlineJoinCodeInput.value, false);
+        });
+      }
+      if (dom.onlineJoinCodeInput) {
+        dom.onlineJoinCodeInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') joinOnlineRoom(dom.onlineJoinCodeInput.value, false);
+        });
+      }
+      if (dom.btnCopyInviteLink) {
+        dom.btnCopyInviteLink.addEventListener('click', () => {
+          SoundFX.click();
+          if (state.online.code) copyInviteLink(state.online.code);
+        });
+      }
+      if (dom.btnShareInviteLink) {
+        dom.btnShareInviteLink.addEventListener('click', () => {
+          SoundFX.click();
+          if (state.online.code) shareInviteLink(state.online.code);
+        });
+      }
+      if (dom.onlineRoomBadge) {
+        dom.onlineRoomBadge.addEventListener('click', () => {
+          SoundFX.click();
+          if (state.online.code) copyInviteLink(state.online.code);
+        });
+      }
+      if (dom.btnLobbyBotMinus) {
+        dom.btnLobbyBotMinus.addEventListener('click', () => {
+          SoundFX.click();
+          const cur = state.online.room?.botCount || 0;
+          if (cur > 0) updateOnlineLobbyConfig({ botCount: cur - 1 });
+        });
+      }
+      if (dom.btnLobbyBotPlus) {
+        dom.btnLobbyBotPlus.addEventListener('click', () => {
+          SoundFX.click();
+          const cur = state.online.room?.botCount || 0;
+          const seats = state.online.room?.seats?.length || 1;
+          if (seats + cur < 8) updateOnlineLobbyConfig({ botCount: cur + 1 });
+        });
+      }
+      document.querySelectorAll('.lobby-cash-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          updateOnlineLobbyConfig({ startingCash: Number(btn.dataset.lobbyCash) });
+        });
+      });
+      if (dom.btnStartOnlineGame) {
+        dom.btnStartOnlineGame.addEventListener('click', () => {
+          SoundFX.click();
+          startOnlineGameFromLobby();
+        });
+      }
+      if (dom.btnLeaveOnlineRoom) {
+        dom.btnLeaveOnlineRoom.addEventListener('click', () => {
+          leaveOnlineRoom();
+        });
+      }
+      if (dom.btnOnlineRematch) {
+        dom.btnOnlineRematch.addEventListener('click', () => {
+          dom.eventModal.classList.add('hidden');
+          requestOnlineRematch();
+        });
+      }
 
       dom.btnNewSetup.addEventListener('click', async () => {
         SoundFX.click();
@@ -5824,29 +7209,50 @@
 
         const gameInProgress = state.players.length > 0 && !state.gameOver && dom.setupModal.classList.contains('hidden');
         if (gameInProgress) {
+          const opts = [];
+          if (state.online.active && state.online.isHost) {
+            opts.push({
+              value: 'online_rematch',
+              icon: '🌐',
+              label: 'الرجوع لغرفة الأونلاين (نفس الأصدقاء)',
+              sub: 'بدء جولة جديدة مع نفس رابط الغرفة',
+              badge: 'أونلاين',
+              accentClass: 'bg-sky-900/80 hover:bg-sky-800 border-sky-400/60 text-white'
+            });
+          }
+          opts.push({
+            value: 'confirm_new',
+            icon: '🔄',
+            label: state.online.active ? 'مغادرة الغرفة وبدء لعبة جديدة' : 'نعم، ابدأ لعبة جديدة',
+            sub: 'فتح شاشة الإعداد وبدء جولة جديدة',
+            badge: 'تأكيد',
+            accentClass: 'bg-rose-900/80 hover:bg-rose-800 border-rose-400/60 text-white'
+          });
+
           const confirmed = await showChoiceModal({
             icon: '⚠️',
             title: 'تأكيد بدء لعبة جديدة',
-            message: 'واش متأكد بغيتي تبدأ لعبة جديدة؟ غادي يتم إنهاء الجولة الحالية والبدء من الصفر.',
-            options: [
-              {
-                value: 'confirm_new',
-                icon: '🔄',
-                label: 'نعم، ابدأ لعبة جديدة',
-                sub: 'فتح شاشة الإعداد وبدء جولة جديدة',
-                badge: 'تأكيد',
-                accentClass: 'bg-rose-900/80 hover:bg-rose-800 border-rose-400/60 text-white'
-              }
-            ],
+            message: state.online.active
+              ? 'أنت حالياً فـ جولة أونلاين! واش بغيتي ترجع للغرفة ولا تغادر وتبدأ لعبة جديدة؟'
+              : 'واش متأكد بغيتي تبدأ لعبة جديدة؟ غادي يتم إنهاء الجولة الحالية والبدء من الصفر.',
+            options: opts,
             allowCancel: true,
             cancelText: 'إلغاء والبقاء في اللعبة'
           });
-          if (confirmed !== 'confirm_new') return;
+          if (!confirmed) return;
+          if (confirmed === 'online_rematch') {
+            requestOnlineRematch();
+            return;
+          }
         }
 
+        if (state.online.active) {
+          leaveOnlineRoom();
+        }
         clearTimeout(state.botTimer);
         if (state.trade.open) closeTradeModal();
         renderSetupPlayerInputs();
+        setSetupMode('local');
         dom.setupModal.classList.remove('hidden');
       });
 
@@ -5871,6 +7277,27 @@
       bindEvents();
       syncResponsiveLayout(true);
       renderInspector();
+
+      // Initialize online player identity & check ?room=XXXXXX invite link!
+      getOrCreateClientId();
+      try {
+        const savedName = localStorage.getItem('moropoly_player_name');
+        if (savedName && dom.onlineNameInput) dom.onlineNameInput.value = savedName;
+      } catch (_) {}
+
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlRoom = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+        if (urlRoom && urlRoom.length >= 4) {
+          setSetupMode('online');
+          if (dom.onlineJoinCodeInput) dom.onlineJoinCodeInput.value = urlRoom;
+          // Auto-reconnect silently if we already hold a seat in this room!
+          const lastRoom = localStorage.getItem('moropoly_last_room');
+          if (lastRoom === urlRoom && window.location.protocol !== 'file:') {
+            joinOnlineRoom(urlRoom, true);
+          }
+        }
+      } catch (_) {}
     }
 
     window.addEventListener('DOMContentLoaded', init);
