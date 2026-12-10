@@ -1895,6 +1895,7 @@
       lastDiceTotal: 7,
       lastDie1: 6,
       lastDie2: 5,
+      lastMoveAnim: null,
       isAnimating: false,
       gameOver: false,
       selectedTileId: 0,
@@ -1927,6 +1928,8 @@
         isPolling: false,
         isSyncing: false,
         lastToastId: '',
+        lastMoveAnimId: '',
+        pendingRemoteRoom: null,
         pendingTrade: null,
         activeAuction: null,
         botAuctionTimer: null,
@@ -2467,6 +2470,7 @@
         lastDiceTotal: state.lastDiceTotal,
         lastDie1: state.lastDie1,
         lastDie2: state.lastDie2,
+        moveAnim: state.lastMoveAnim || (state.online.room?.game?.moveAnim || null),
         gameOver: state.gameOver,
         selectedTileId: state.selectedTileId,
         tileOwnership: state.tileOwnership,
@@ -2588,41 +2592,97 @@
       }
     }
 
-    function applyRemoteRoom(room, opts = {}) {
-      if (!room) return;
-      if (!opts.force && room.version < state.online.version) return;
-
-      const prevStatus = state.online.status;
-      const prevGameOver = state.gameOver;
-
-      state.online.room = room;
-      state.online.code = room.code;
-      state.online.version = room.version;
-      state.online.mySlot = room.mySlot;
-      state.online.isHost = Boolean(room.isHost);
-      state.online.status = room.status;
-      updateOnlineHeaderBadge();
-
-      if (room.status === 'lobby') {
-        clearTimeout(state.botTimer);
-        clearTimeout(state.online.botAuctionTimer);
-        state.online.pendingTrade = null;
-        state.online.activeAuction = null;
-        state.inAuction = false;
-        dom.auctionModal.classList.add('hidden');
-        dom.tradeModal.classList.add('hidden');
-        dom.eventModal.classList.add('hidden');
-        setSetupMode('online');
-        renderOnlineLobby();
-        dom.setupModal.classList.remove('hidden');
+    async function playRemoteMoveAnimation(room, g, enteredPlaying, prevGameOver) {
+      const anim = g.moveAnim;
+      if (!anim) {
+        finalizeRemoteGameApply(room, g, enteredPlaying, prevGameOver);
         return;
       }
 
-      // Status === 'playing'
-      if (!room.game) return;
-      const g = room.game;
-      const enteredPlaying = prevStatus !== 'playing' || !dom.setupModal.classList.contains('hidden');
+      state.isAnimating = true;
+      try {
+        // Clone players and place the moving player back at fromPos to animate step-by-step
+        const animPlayers = (g.players || []).map(pl => ({ ...pl }));
+        const moverIdx = animPlayers.findIndex(pl => pl.id === anim.playerId);
+        const mover = moverIdx >= 0 ? animPlayers[moverIdx] : null;
 
+        if (mover) {
+          mover.position = anim.fromPos;
+          state.players = animPlayers;
+          state.currentPlayerIndex = moverIdx;
+          renderBoardHighlights();
+          renderPlayersAndControls();
+
+          // 1. Dice tumble animation for roll / jail_roll
+          if (anim.kind === 'roll' || anim.kind === 'jail_roll') {
+            dom.centerPrompt.textContent = `🎲 ${mover.token} ${mover.name} كيرمي النرد...`;
+            dom.dieCube1.classList.remove('landed');
+            dom.dieCube2.classList.remove('landed');
+            dom.dieCube1.classList.add('rolling');
+            dom.dieCube2.classList.add('rolling');
+
+            for (const waitMs of [55, 65, 75, 90]) {
+              SoundFX.diceTick();
+              setDiceCubeFace(dom.dieCube1, 1 + Math.floor(Math.random() * 6));
+              setDiceCubeFace(dom.dieCube2, 1 + Math.floor(Math.random() * 6));
+              await delay(waitMs);
+            }
+
+            dom.dieCube1.classList.remove('rolling');
+            dom.dieCube2.classList.remove('rolling');
+            setDiceCubeFace(dom.dieCube1, anim.d1 || 6);
+            setDiceCubeFace(dom.dieCube2, anim.d2 || 5);
+            dom.dieCube1.classList.add('landed');
+            dom.dieCube2.classList.add('landed');
+            await delay(140);
+          }
+
+          // 2. Step-by-step pawn hopping animation around the board
+          if (anim.kind === 'roll' && anim.steps > 0) {
+            dom.centerPrompt.textContent = `${mover.token} ${mover.name} جاب ${anim.d1} + ${anim.d2} = ${anim.steps}!`;
+            const hopDelay = mover.isBot ? 85 : 105;
+            for (let s = 0; s < anim.steps; s++) {
+              const nextPos = (mover.position + 1) % BOARD_TILES.length;
+              if (nextPos === 0) SoundFX.buy();
+              else SoundFX.step();
+              mover.position = nextPos;
+              renderBoardHighlights();
+              await delay(hopDelay);
+            }
+
+            // If a card/corner teleported the player after landing (Go to Jail / Random City / Nearest Train)
+            if (typeof anim.toPos === 'number' && anim.toPos !== mover.position) {
+              await delay(160);
+              SoundFX.train();
+              mover.position = anim.toPos;
+              renderBoardHighlights();
+              await delay(180);
+            }
+          } else if (typeof anim.toPos === 'number' && anim.toPos !== mover.position) {
+            SoundFX.train();
+            mover.position = anim.toPos;
+            renderBoardHighlights();
+            await delay(220);
+          }
+        }
+      } catch (err) {
+        console.warn('Remote move animation recovered:', err);
+      } finally {
+        state.isAnimating = false;
+        finalizeRemoteGameApply(room, g, enteredPlaying, prevGameOver);
+
+        // Apply any newer room update that arrived while animating
+        if (state.online.pendingRemoteRoom) {
+          const queued = state.online.pendingRemoteRoom;
+          state.online.pendingRemoteRoom = null;
+          if (queued.version > state.online.version) {
+            applyRemoteRoom(queued);
+          }
+        }
+      }
+    }
+
+    function finalizeRemoteGameApply(room, g, enteredPlaying, prevGameOver) {
       state.players = g.players || [];
       state.currentPlayerIndex = g.currentPlayerIndex || 0;
       state.round = g.round || 1;
@@ -2634,6 +2694,7 @@
       state.lastDiceTotal = g.lastDiceTotal || 7;
       state.lastDie1 = g.lastDie1 || 6;
       state.lastDie2 = g.lastDie2 || 5;
+      state.lastMoveAnim = g.moveAnim || null;
       state.gameOver = Boolean(g.gameOver);
       state.selectedTileId = g.selectedTileId ?? 0;
       state.tileOwnership = g.tileOwnership || {};
@@ -2688,6 +2749,63 @@
       } else {
         maybeTriggerAutomatedTurn();
       }
+    }
+
+    function applyRemoteRoom(room, opts = {}) {
+      if (!room) return;
+      if (!opts.force && room.version < state.online.version) return;
+
+      // Queue updates arriving mid-animation so pawn hopping never snaps abruptly
+      if (state.isAnimating && !opts.force) {
+        state.online.pendingRemoteRoom = room;
+        return;
+      }
+
+      const prevStatus = state.online.status;
+      const prevGameOver = state.gameOver;
+
+      state.online.room = room;
+      state.online.code = room.code;
+      state.online.version = room.version;
+      state.online.mySlot = room.mySlot;
+      state.online.isHost = Boolean(room.isHost);
+      state.online.status = room.status;
+      updateOnlineHeaderBadge();
+
+      if (room.status === 'lobby') {
+        clearTimeout(state.botTimer);
+        clearTimeout(state.online.botAuctionTimer);
+        state.online.pendingTrade = null;
+        state.online.activeAuction = null;
+        state.online.lastMoveAnimId = '';
+        state.online.pendingRemoteRoom = null;
+        state.inAuction = false;
+        dom.auctionModal.classList.add('hidden');
+        dom.tradeModal.classList.add('hidden');
+        dom.eventModal.classList.add('hidden');
+        setSetupMode('online');
+        renderOnlineLobby();
+        dom.setupModal.classList.remove('hidden');
+        return;
+      }
+
+      // Status === 'playing'
+      if (!room.game) return;
+      const g = room.game;
+      const enteredPlaying = prevStatus !== 'playing' || !dom.setupModal.classList.contains('hidden');
+
+      if (enteredPlaying && g.moveAnim && g.moveAnim.id) {
+        // Joining/reconnecting mid-game: jump directly to current state without replaying old move
+        state.online.lastMoveAnimId = g.moveAnim.id;
+      }
+
+      if (!enteredPlaying && g.moveAnim && g.moveAnim.id && g.moveAnim.id !== state.online.lastMoveAnimId) {
+        state.online.lastMoveAnimId = g.moveAnim.id;
+        playRemoteMoveAnimation(room, g, enteredPlaying, prevGameOver);
+        return;
+      }
+
+      finalizeRemoteGameApply(room, g, enteredPlaying, prevGameOver);
     }
 
     function stopRoomPolling() {
@@ -4602,6 +4720,18 @@
       renderPlayersAndControls();
       renderInspector();
       if (state.online.active) {
+        const animId = `tp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+        state.lastMoveAnim = {
+          id: animId,
+          playerId: player.id,
+          fromPos: fromStation.id,
+          toPos: destStation.id,
+          steps: 0,
+          d1: state.lastDie1,
+          d2: state.lastDie2,
+          kind: 'teleport'
+        };
+        state.online.lastMoveAnimId = animId;
         pushOnlineState(`🚆 ${player.name} سافر بالقطار إلى ${destStation.name}!`);
       }
     }
@@ -6532,6 +6662,20 @@
           } else {
             addLog(`🔒 ${player.name} باقي فـ الحبس (جاب ${jailRoll.d1} و ${jailRoll.d2}).`, 'warn');
             dom.centerPrompt.textContent = `${player.name} باقي فـ الحبس هاد الجولة.`;
+            state.lastDie1 = jailRoll.d1;
+            state.lastDie2 = jailRoll.d2;
+            const jAnimId = `jr_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+            state.lastMoveAnim = {
+              id: jAnimId,
+              playerId: player.id,
+              fromPos: player.position,
+              toPos: player.position,
+              steps: 0,
+              d1: jailRoll.d1,
+              d2: jailRoll.d2,
+              kind: 'jail_roll'
+            };
+            state.online.lastMoveAnimId = jAnimId;
             return;
           }
         }
@@ -6543,6 +6687,7 @@
         state.lastDie2 = d2;
         state.lastDiceTotal = total;
         const isDoubles = d1 === d2 && !escapedJailViaRoll;
+        const moveStartPos = player.position;
 
         if (isDoubles) {
           state.doublesCount += 1;
@@ -6568,6 +6713,18 @@
                 extra: 'ينتهي دورك الآن'
               });
             }
+            const jail3Id = `j3_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+            state.lastMoveAnim = {
+              id: jail3Id,
+              playerId: player.id,
+              fromPos: moveStartPos,
+              toPos: JAIL_TILE_ID,
+              steps: 0,
+              d1,
+              d2,
+              kind: 'roll'
+            };
+            state.online.lastMoveAnimId = jail3Id;
             return;
           }
         } else {
@@ -6592,8 +6749,27 @@
           await delay(stepDelay);
         }
 
+        // Record move animation BEFORE landing resolution so online friends see dice + hopping even if an auction opens!
+        const mvAnimId = `mv_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+        state.lastMoveAnim = {
+          id: mvAnimId,
+          playerId: player.id,
+          fromPos: moveStartPos,
+          toPos: player.position,
+          steps: total,
+          d1,
+          d2,
+          kind: 'roll'
+        };
+        state.online.lastMoveAnimId = mvAnimId;
+
         const landedTile = BOARD_TILES[player.position];
         await resolveLandingTile(player, landedTile);
+
+        // Update destination if Go-To-Jail / Random City / Nearest Train moved the player after landing
+        if (state.lastMoveAnim && state.lastMoveAnim.id === mvAnimId) {
+          state.lastMoveAnim.toPos = player.position;
+        }
 
         // Automated upgrades if still alive
         if (isAutomated(player) && !player.bankrupt && !state.gameOver) {
@@ -6690,7 +6866,7 @@
           if (!state.gameOver && (stillCurr?.bankrupt || isAutomated(stillCurr))) {
             advanceToNextAlivePlayer();
           }
-        }, 550);
+        }, state.online.active ? 1150 : 550);
       }
     }
 

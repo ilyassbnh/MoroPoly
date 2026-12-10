@@ -3,6 +3,9 @@ import { metric } from '@vercel/functions';
 
 const ROOM_TTL_SECONDS = 60 * 60 * 24; // 24 hours
 const MAX_PLAYERS = 8;
+const HEARTBEAT_WRITE_INTERVAL_MS = 10000; // Update lastSeen in Redis at most every 10s
+const DISCONNECT_TIMEOUT_MS = 35000; // Replace vanished player with Bot after 35s offline
+const LOBBY_TIMEOUT_MS = 50000; // Remove vanished non-host from lobby after 50s offline
 
 let _redis = null;
 function getRedis() {
@@ -66,6 +69,63 @@ function sanitizeRoomForClient(room, requesterClientId) {
   };
 }
 
+function replaceSeatWithBot(room, slot, reasonText, now) {
+  let changed = false;
+
+  // Remove the departed human seat so host transfer & reconnection stay clean
+  const seatIdx = room.seats.findIndex(s => s.slot === slot);
+  let oldName = 'لاعب';
+  if (seatIdx >= 0) {
+    oldName = room.seats[seatIdx].name || oldName;
+    room.seats.splice(seatIdx, 1);
+    changed = true;
+  }
+
+  // Promote next connected human to Host if the Host departed
+  if (slot === room.hostSlot && room.seats.length > 0) {
+    room.hostSlot = room.seats[0].slot;
+    changed = true;
+  }
+
+  if (room.status === 'playing' && room.game && Array.isArray(room.game.players)) {
+    const p = room.game.players.find(pl => pl.id === slot);
+    if (p && !p.isBot) {
+      oldName = p.name || oldName;
+      p.isBot = true;
+      p.autoPlay = false;
+      if (!p.name.includes('روبوت')) {
+        p.name = `${p.name} (روبوت)`;
+      }
+      changed = true;
+
+      // Clear any pending trade involving the player who quit so nobody gets stuck waiting
+      if (room.game.pendingTrade &&
+          (room.game.pendingTrade.fromId === slot || room.game.pendingTrade.toId === slot)) {
+        room.game.pendingTrade = null;
+      }
+
+      // Update active auction bidder AI limit if an auction is running
+      if (room.game.activeAuction && Array.isArray(room.game.activeAuction.bidders)) {
+        const entry = room.game.activeAuction.bidders.find(b => b.playerId === slot);
+        if (entry && !entry.folded) {
+          entry.aiMax = Math.max(0, Math.floor(Math.max(0, p.cash - 120) * 0.5 / 10) * 10);
+        }
+      }
+
+      const toastMsg = `🤖 ${oldName} ${reasonText} وتم تعويضه بروبوت!`;
+      room.game.toastEvent = {
+        id: `botrep_${now}_${slot}`,
+        text: toastMsg
+      };
+      if (room.game.players[room.game.currentPlayerIndex]?.id === slot) {
+        room.game.centerPrompt = toastMsg;
+      }
+    }
+  }
+
+  return changed;
+}
+
 function canClientSyncGame(room, clientId) {
   const seat = room.seats.find(s => s.clientId === clientId);
   if (!seat) return false;
@@ -114,6 +174,50 @@ export default async function handler(req, res) {
       if (!room) {
         metric('rooms.poll', 1, { outcome: 'not_found' });
         return res.status(404).json({ ok: false, error: 'الغرفة غير موجودة أو انتهت صلاحيتها.' });
+      }
+
+      const now = Date.now();
+      let dirty = false;
+      let versionBumped = false;
+
+      // 1. Heartbeat for the polling player
+      const mySeat = room.seats.find(s => s.clientId === clientId);
+      if (mySeat && now - (mySeat.lastSeen || 0) > HEARTBEAT_WRITE_INTERVAL_MS) {
+        mySeat.lastSeen = now;
+        dirty = true;
+      }
+
+      // 2. Auto-replace disconnected players with AI Bots (after 35s without polling)
+      if (room.status === 'playing' && room.game && !room.game.gameOver && room.seats.length > 0) {
+        const staleSeats = room.seats.filter(s =>
+          s.clientId !== clientId && (now - (s.lastSeen || room.updatedAt || now) > DISCONNECT_TIMEOUT_MS)
+        );
+        for (const stale of staleSeats) {
+          if (replaceSeatWithBot(room, stale.slot, 'انقطع اتصاله', now)) {
+            versionBumped = true;
+            dirty = true;
+          }
+        }
+      } else if (room.status === 'lobby' && room.seats.length > 1) {
+        const staleGuests = room.seats.filter(s =>
+          s.clientId !== clientId &&
+          s.slot !== room.hostSlot &&
+          (now - (s.lastSeen || s.joinedAt || now) > LOBBY_TIMEOUT_MS)
+        );
+        if (staleGuests.length > 0) {
+          const staleSlots = new Set(staleGuests.map(s => s.slot));
+          room.seats = room.seats.filter(s => !staleSlots.has(s.slot));
+          versionBumped = true;
+          dirty = true;
+        }
+      }
+
+      if (versionBumped) {
+        room.version += 1;
+        room.updatedAt = now;
+      }
+      if (dirty) {
+        await redis.set(roomKey(code), room, { ex: ROOM_TTL_SECONDS });
       }
 
       if (since > 0 && room.version === since) {
@@ -313,7 +417,7 @@ export default async function handler(req, res) {
         });
       }
 
-      // 5. LEAVE ROOM
+      // 5. LEAVE ROOM (In-game leave immediately replaces player with AI Bot + transfers Host!)
       if (action === 'leave') {
         const idx = room.seats.findIndex(s => s.clientId === clientId);
         if (idx >= 0) {
@@ -327,10 +431,12 @@ export default async function handler(req, res) {
             if (leaving.slot === room.hostSlot) {
               room.hostSlot = room.seats[0].slot;
             }
-          } else if (room.game && Array.isArray(room.game.players)) {
-            // Mid-game leave: turn player into autoPlay so friends can finish cleanly!
-            const p = room.game.players.find(pl => pl.id === leaving.slot);
-            if (p && !p.bankrupt) p.autoPlay = true;
+          } else {
+            replaceSeatWithBot(room, leaving.slot, 'غادر اللعبة', now);
+            if (room.seats.length === 0) {
+              await redis.del(roomKey(code));
+              return res.status(200).json({ ok: true, deleted: true });
+            }
           }
           room.version += 1;
           room.updatedAt = now;
@@ -349,11 +455,12 @@ export default async function handler(req, res) {
           return res.status(400).json({ ok: false, error: 'خاص على الأقل لاعبين اثنين باش تبدا اللعبة.' });
         }
 
-        // Re-index human seats cleanly to match game player IDs 0..humans-1
+        // Re-index human seats cleanly to match game player IDs 0..humans-1 & refresh presence
         room.seats.sort((a, b) => a.slot - b.slot);
         room.seats.forEach((s, i) => {
           if (s.slot === room.hostSlot) room.hostSlot = i;
           s.slot = i;
+          s.lastSeen = now;
         });
 
         room.status = 'playing';
