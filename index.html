@@ -685,17 +685,19 @@
       display: none;
     }
 
-    /* Solid inner core planes so ZERO dark gaps ever show through cube seams/corners */
+    /* Solid inner core planes with smooth rounded radius so ZERO gaps show through rounded corners */
     .die-3d-core {
       position: absolute;
       inset: 1px;
-      background: #e2e8f0;
-      border-radius: 3px;
+      background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 70%, #fde68a 100%);
+      border-radius: 9px;
       pointer-events: none;
     }
     .die-3d-core.cx { transform: rotateX(90deg); }
     .die-3d-core.cy { transform: rotateY(90deg); }
     .die-3d-core.cz { transform: translateZ(0px); }
+    .die-3d-core.cd1 { transform: rotateY(45deg); inset: 2px; border-radius: 10px; }
+    .die-3d-core.cd2 { transform: rotateY(-45deg); inset: 2px; border-radius: 10px; }
 
     .die-3d-face {
       position: absolute;
@@ -704,10 +706,13 @@
       width: var(--die-size);
       height: var(--die-size);
       box-sizing: border-box;
-      border-radius: 5px;
-      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 58%, #e2e8f0 100%);
-      border: 1.5px solid #f59e0b;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 -2px 5px rgba(15, 23, 42, 0.16);
+      border-radius: 11px;
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 55%, #e2e8f0 100%);
+      border: 2px solid #f59e0b;
+      box-shadow:
+        inset 0 2px 5px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 5px rgba(15, 23, 42, 0.16),
+        0 0 0 0.5px rgba(245, 158, 11, 0.45);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -2490,6 +2495,38 @@
   </div>
 
   <!-- =======================================================================
+       MODAL 12: OPENING ROLL-OFF MODAL (DECIDE WHO PLAYS FIRST!)
+       ======================================================================= -->
+  <div id="firstPlayerRollModal" class="fixed inset-0 z-[65] hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="modal-anim bg-slate-900 border-2 border-amber-400/65 rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl space-y-3.5 text-center max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="shrink-0 space-y-1">
+        <span id="rollOffRoundPill" class="inline-block text-[10.5px] font-black px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/45">🎲 Roll-Off</span>
+        <h3 id="rollOffTitle" class="text-lg sm:text-xl font-black text-amber-300 leading-tight">Who Plays First?</h3>
+        <p id="rollOffSubtitle" class="text-xs text-slate-300 font-bold">Everyone rolls — highest total goes first!</p>
+      </div>
+
+      <!-- Active Roller Dice Showcase -->
+      <div id="rollOffDiceWrap" class="shrink-0 flex flex-col items-center justify-center gap-2 py-2 bg-slate-950/80 border border-slate-800 rounded-2xl">
+        <div id="rollOffCurrentBanner" class="text-xs sm:text-sm font-black text-white">...</div>
+        <div id="rollOffDiceTap" class="flex items-center justify-center gap-5 py-1 cursor-pointer select-none">
+          <div class="dice-scene-3d"><div id="rollOffDie1" class="cube-3d"></div></div>
+          <div class="dice-scene-3d"><div id="rollOffDie2" class="cube-3d"></div></div>
+        </div>
+        <button id="btnRollOffAction" type="button" class="btn-game px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg">
+          🎲 Roll Dice
+        </button>
+      </div>
+
+      <!-- Players Roll-Off Results List -->
+      <div id="rollOffRoster" class="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-0.5 text-right"></div>
+
+      <button id="btnRollOffStartMatch" type="button" class="hidden shrink-0 btn-game w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg">
+        🚀 Start Match!
+      </button>
+    </div>
+  </div>
+
+  <!-- =======================================================================
        FLOATING ONLINE GAME CHAT PANEL (Visible only in Online Mode)
        ======================================================================= -->
   <div id="onlineChatPanel" class="hidden fixed bottom-3 left-3 z-[60] w-[calc(100vw-24px)] sm:w-80 max-w-sm h-[58dvh] max-h-[430px] bg-slate-900/95 backdrop-blur-md border border-sky-400/55 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
@@ -2701,7 +2738,16 @@
         humanLabel: '👤 بشري',
         botLabel: '🤖 روبوت',
         givesWord: 'يعطي:',
-        gaveWord: 'أعطى:'
+        gaveWord: 'أعطى:',
+        rollOffBadge: '🎲 تحديد البادئ',
+        rollOffTitle: 'شكون يبدا الأول؟',
+        rollOffSub: 'كل لاعب كيرمي النرد — صاحب أعلى مجموع كيبدا الأول!',
+        rollOffTie: '⚔️ تعادل! جولة فاصلة بين المتعادلين!',
+        rollOffWaiting: 'في الانتظار...',
+        rollOffRolling: 'كيرمي النرد...',
+        rollOffWinner: '🏆 الأعلى! كيبدا الأول!',
+        rollOffBtnRoll: '🎲 ارمي النرد الآن',
+        rollOffStartBtn: '🚀 ابدأ المباراة!'
       },
       fr: {
         dir: 'ltr',
@@ -2860,7 +2906,16 @@
         humanLabel: '👤 Humain',
         botLabel: '🤖 Bot',
         givesWord: 'donne :',
-        gaveWord: 'a donné :'
+        gaveWord: 'a donné :',
+        rollOffBadge: '🎲 Premier joueur',
+        rollOffTitle: 'Qui joue en premier ?',
+        rollOffSub: 'Chacun lance les dés — le plus haut score commence !',
+        rollOffTie: '⚔️ Égalité ! Manche décisive entre les ex-æquo !',
+        rollOffWaiting: 'En attente...',
+        rollOffRolling: 'Lance les dés...',
+        rollOffWinner: '🏆 Plus haut score — commence !',
+        rollOffBtnRoll: '🎲 Lancer les dés',
+        rollOffStartBtn: '🚀 Lancer la partie !'
       },
       en: {
         dir: 'ltr',
@@ -3019,7 +3074,16 @@
         humanLabel: '👤 Human',
         botLabel: '🤖 Bot',
         givesWord: 'gives:',
-        gaveWord: 'gave:'
+        gaveWord: 'gave:',
+        rollOffBadge: '🎲 First Player',
+        rollOffTitle: 'Who Plays First?',
+        rollOffSub: 'Everyone rolls the dice — highest total plays first!',
+        rollOffTie: '⚔️ Tie! Tie-breaker roll for tied leaders!',
+        rollOffWaiting: 'Waiting...',
+        rollOffRolling: 'Rolling...',
+        rollOffWinner: '🏆 Highest Roll — Plays First!',
+        rollOffBtnRoll: '🎲 Roll Your Dice',
+        rollOffStartBtn: '🚀 Start Match!'
       }
     };
 
@@ -4873,7 +4937,7 @@
     async function animateCharacterMovement(player, fromPos, steps, finalPos = null, awardGo = false) {
       if (!player) return;
       const stepCount = Math.max(0, Number(steps) || 0);
-      const stepMs = player.isBot ? 80 : 125;
+      const stepMs = player.isBot ? 130 : 125;
 
       if (stepCount > 0) {
         player.position = fromPos;
@@ -4902,7 +4966,7 @@
         state.jumpingPlayerId = player.id;
         state.landingRippleTileId = finalPos;
         renderBoardHighlights();
-        await delay(160);
+        await delay(220);
         state.jumpingPlayerId = null;
       }
 
@@ -4912,9 +4976,9 @@
       if (!player.isBot) {
         await performHuman3DZoom(player, player.position);
       } else {
+        await delay(360);
         state.landingRippleTileId = null;
         renderBoardHighlights();
-        await delay(100);
       }
     }
 
@@ -5918,26 +5982,29 @@
           });
         }
 
-        const first = players[0];
+        dom.setupModal.classList.add('hidden');
+        const rollOffResult = await runFirstPlayerRollOff(players, { onlineHostSlot: state.online.mySlot });
+        const firstIdx = rollOffResult?.winnerIndex ?? 0;
+        const first = players[firstIdx] || players[0];
         const initialGame = {
           players,
-          currentPlayerIndex: 0,
+          currentPlayerIndex: firstIdx,
           round: 1,
           hasRolled: false,
           doublesCount: 0,
           extraRollPending: false,
           hasUsedTrainThisTurn: false,
           auctionedTileThisTurn: null,
-          lastDiceTotal: 7,
-          lastDie1: 6,
-          lastDie2: 5,
+          lastDiceTotal: rollOffResult?.winnerTotal || 7,
+          lastDie1: rollOffResult?.winnerD1 || 6,
+          lastDie2: rollOffResult?.winnerD2 || 5,
           gameOver: false,
           selectedTileId: 0,
           tileOwnership: {},
-          centerPrompt: `🌐 بدات اللعبة أونلاين! دور ${first.token} ${first.name} دابا.`,
+          centerPrompt: `🎲 ${first.token} ${first.name} (${rollOffResult?.winnerTotal || ''}) — ${t('rollOffWinner')}`,
           pendingTrade: null,
           activeAuction: null,
-          toastEvent: { id: `start_${Date.now()}`, text: `🚀 بدات جولة دار المال أونلاين (${players.length} لاعبين)!` }
+          toastEvent: { id: `start_${Date.now()}`, text: `🏆 ${first.name} (${rollOffResult?.winnerTotal || ''}) — ${t('rollOffWinner')}` }
         };
 
         if (!sendRoomWsMessage({ type: 'start', game: initialGame })) {
@@ -6454,8 +6521,8 @@
     function build3DDieShellDOM(shellEl) {
       if (!shellEl) return;
       shellEl.innerHTML = '';
-      // Add 3 internal opaque core planes so the 3D die is 100% solid from every angle
-      ['cx', 'cy', 'cz'].forEach(axis => {
+      // Add 5 internal rounded opaque core planes so rounded 3D dice look 100% solid from every angle
+      ['cx', 'cy', 'cz', 'cd1', 'cd2'].forEach(axis => {
         const core = document.createElement('div');
         core.className = `die-3d-core ${axis}`;
         shellEl.appendChild(core);
@@ -6519,14 +6586,14 @@
         return { d1, d2, total: d1 + d2 };
       }
 
-      // Automated bot roll directly in clean 2D
+      // Automated bot roll directly in clean 2D (comfortably readable pace)
       setDiceVisualMode(false);
       dom.dieCube1.classList.remove('landed');
       dom.dieCube2.classList.remove('landed');
       dom.dieCube1.classList.add('rolling');
       dom.dieCube2.classList.add('rolling');
 
-      for (const waitMs of [50, 65, 80]) {
+      for (const waitMs of [75, 95, 115, 135]) {
         SoundFX.diceTick();
         setDiceCubeFace(dom.dieCube1, 1 + Math.floor(Math.random() * 6));
         setDiceCubeFace(dom.dieCube2, 1 + Math.floor(Math.random() * 6));
@@ -6539,7 +6606,7 @@
       setDiceCubeFace(dom.dieCube2, d2);
       dom.dieCube1.classList.add('landed');
       dom.dieCube2.classList.add('landed');
-      await delay(120);
+      await delay(280);
       return { d1, d2, total: d1 + d2 };
     }
 
@@ -9528,7 +9595,7 @@
         };
         dom.btnConfirmCardRead.addEventListener('click', onConfirm);
         if (automated) {
-          autoTimer = setTimeout(finish, 1450);
+          autoTimer = setTimeout(finish, 1950);
         }
       });
     }
@@ -9789,7 +9856,7 @@
       }
 
       if (player.cash >= tile.price + reserve) {
-        await delay(260);
+        await delay(600);
         if (!isAutomated(player) || state.gameOver || player.bankrupt) return;
         handleBuyProperty(player, tile);
       } else {
@@ -9808,7 +9875,7 @@
         if (info.mortgaged) {
           const cost = getUnmortgageCost(tile);
           if (player.cash >= cost + 240) {
-            await delay(180);
+            await delay(420);
             handleUnmortgageProperty(player, tile, info);
           }
         }
@@ -10037,7 +10104,7 @@
 
       // Failsafe: never stay stuck on a bankrupt player!
       if (current.bankrupt) {
-        state.botTimer = setTimeout(() => advanceToNextAlivePlayer(), 350);
+        state.botTimer = setTimeout(() => advanceToNextAlivePlayer(), 550);
         return;
       }
 
@@ -10059,7 +10126,7 @@
           if (!active.bankrupt && !state.gameOver && isAutomated(getCurrentPlayer())) {
             rollDiceForCurrentPlayer();
           }
-        }, 520);
+        }, 1000);
       } else {
         state.botTimer = setTimeout(async () => {
           const active = getCurrentPlayer();
@@ -10087,7 +10154,7 @@
           if (!state.gameOver && (stillCurr?.bankrupt || isAutomated(stillCurr))) {
             advanceToNextAlivePlayer();
           }
-        }, state.online.active ? 1150 : 550);
+        }, state.online.active ? 1400 : 1150);
       }
     }
 
@@ -10245,7 +10312,187 @@
       }
     }
 
-    function startNewGame() {
+    // =========================================================================
+    // OPENING ROLL-OFF CEREMONY (EVERYONE ROLLS -> HIGHEST TOTAL PLAYS FIRST!)
+    // =========================================================================
+    async function runFirstPlayerRollOff(players, opts = {}) {
+      const modal = document.getElementById('firstPlayerRollModal');
+      const roundPill = document.getElementById('rollOffRoundPill');
+      const titleEl = document.getElementById('rollOffTitle');
+      const subEl = document.getElementById('rollOffSubtitle');
+      const currentBanner = document.getElementById('rollOffCurrentBanner');
+      const die1El = document.getElementById('rollOffDie1');
+      const die2El = document.getElementById('rollOffDie2');
+      const diceTap = document.getElementById('rollOffDiceTap');
+      const btnRoll = document.getElementById('btnRollOffAction');
+      const rosterEl = document.getElementById('rollOffRoster');
+      const btnStart = document.getElementById('btnRollOffStartMatch');
+
+      if (!modal || !Array.isArray(players) || players.length < 2) {
+        return { winnerIndex: 0, winnerTotal: 7, winnerD1: 4, winnerD2: 3 };
+      }
+
+      const onlineHostSlot = typeof opts.onlineHostSlot === 'number' ? opts.onlineHostSlot : null;
+      setDiceCubeFace(die1El, 6);
+      setDiceCubeFace(die2El, 6);
+      titleEl.textContent = t('rollOffTitle');
+      subEl.textContent = t('rollOffSub');
+      btnStart.textContent = t('rollOffStartBtn');
+      btnStart.classList.add('hidden');
+      btnRoll.classList.remove('hidden');
+      modal.classList.remove('hidden');
+
+      let contenders = players.map((_, idx) => idx);
+      let roundNum = 1;
+      let scores = {};
+      let winnerIndex = 0;
+
+      const renderRoster = (activeIdx = -1, finalWinnerIdx = -1) => {
+        rosterEl.innerHTML = players.map((p, idx) => {
+          const inRound = contenders.includes(idx);
+          const sc = scores[idx];
+          const isActive = idx === activeIdx;
+          const isWinner = idx === finalWinnerIdx;
+          const borderCls = isWinner
+            ? 'border-amber-400 bg-amber-500/20 shadow-lg'
+            : isActive
+              ? 'border-emerald-400 bg-emerald-500/15'
+              : inRound
+                ? 'border-slate-700 bg-slate-950/75'
+                : 'border-slate-800/60 bg-slate-950/40 opacity-50';
+          const badgeHtml = isWinner
+            ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black">🏆 ${sc ? `${sc.d1}+${sc.d2}=${sc.total}` : ''}</span>`
+            : sc
+              ? `<span class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 text-[11px] font-black">🎲 ${sc.d1} + ${sc.d2} = ${sc.total}</span>`
+              : isActive
+                ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black">${t('rollOffRolling')}</span>`
+                : `<span class="text-[10px] font-bold text-slate-400">${inRound ? t('rollOffWaiting') : '—'}</span>`;
+
+          return `
+            <div class="rounded-xl border px-2.5 py-1.5 flex items-center justify-between gap-2 ${borderCls}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="char-shaped-avatar w-7 h-7 flex items-center justify-center shrink-0">${getPlayerCharSVG(p)}</span>
+                <span class="text-xs font-black text-white truncate">${escapeHtml(p.name)}</span>
+              </div>
+              <div class="shrink-0">${badgeHtml}</div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      const waitForHumanClick = () => new Promise(resolve => {
+        let done = false;
+        const trigger = () => {
+          if (done) return;
+          done = true;
+          btnRoll.removeEventListener('click', trigger);
+          diceTap.removeEventListener('click', trigger);
+          resolve();
+        };
+        btnRoll.addEventListener('click', trigger);
+        diceTap.addEventListener('click', trigger);
+      });
+
+      const animateRollOffDice = async () => {
+        die1El.classList.remove('landed');
+        die2El.classList.remove('landed');
+        die1El.classList.add('rolling');
+        die2El.classList.add('rolling');
+        for (const ms of [60, 75, 95, 115]) {
+          SoundFX.diceTick();
+          setDiceCubeFace(die1El, 1 + Math.floor(Math.random() * 6));
+          setDiceCubeFace(die2El, 1 + Math.floor(Math.random() * 6));
+          await delay(ms);
+        }
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        die1El.classList.remove('rolling');
+        die2El.classList.remove('rolling');
+        setDiceCubeFace(die1El, d1);
+        setDiceCubeFace(die2El, d2);
+        die1El.classList.add('landed');
+        die2El.classList.add('landed');
+        return { d1, d2, total: d1 + d2 };
+      };
+
+      while (contenders.length > 1) {
+        scores = {};
+        roundPill.textContent = roundNum === 1 ? t('rollOffBadge') : `${t('rollOffBadge')} #${roundNum}`;
+        if (roundNum > 1) {
+          subEl.textContent = t('rollOffTie');
+          SoundFX.chance();
+        }
+        renderRoster(-1, -1);
+
+        for (const idx of contenders) {
+          const p = players[idx];
+          const isInteractiveHuman = !p.isBot && (onlineHostSlot === null || p.id === onlineHostSlot);
+          currentBanner.textContent = `${p.token} ${p.name}`;
+          renderRoster(idx, -1);
+
+          if (isInteractiveHuman) {
+            btnRoll.disabled = false;
+            btnRoll.textContent = `${t('rollOffBtnRoll')} — ${p.name}`;
+            btnRoll.classList.remove('hidden');
+            await waitForHumanClick();
+            btnRoll.disabled = true;
+          } else {
+            btnRoll.classList.add('hidden');
+            await delay(560);
+          }
+
+          const res = await animateRollOffDice();
+          scores[idx] = res;
+          renderRoster(-1, -1);
+          await delay(460);
+        }
+
+        const bestTotal = Math.max(...contenders.map(idx => scores[idx].total));
+        const tied = contenders.filter(idx => scores[idx].total === bestTotal);
+        if (tied.length === 1) {
+          winnerIndex = tied[0];
+          break;
+        }
+        contenders = tied;
+        roundNum += 1;
+        await delay(750);
+      }
+
+      const winner = players[winnerIndex];
+      const winScore = scores[winnerIndex] || { d1: 6, d2: 6, total: 12 };
+      SoundFX.win();
+      btnRoll.classList.add('hidden');
+      currentBanner.textContent = `🏆 ${winner.token} ${winner.name} (${winScore.d1} + ${winScore.d2} = ${winScore.total})`;
+      subEl.textContent = t('rollOffWinner');
+      renderRoster(-1, winnerIndex);
+
+      btnStart.classList.remove('hidden');
+      await new Promise(resolve => {
+        let done = false;
+        const autoGo = setTimeout(() => {
+          if (!done) { done = true; btnStart.removeEventListener('click', onGo); resolve(); }
+        }, 2600);
+        const onGo = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(autoGo);
+          SoundFX.click();
+          btnStart.removeEventListener('click', onGo);
+          resolve();
+        };
+        btnStart.addEventListener('click', onGo);
+      });
+
+      modal.classList.add('hidden');
+      return {
+        winnerIndex,
+        winnerTotal: winScore.total,
+        winnerD1: winScore.d1,
+        winnerD2: winScore.d2
+      };
+    }
+
+    async function startNewGame() {
       if (state.online.active) {
         leaveOnlineRoom();
       }
@@ -10310,15 +10557,24 @@
       setDiceCubeFace(dom.dieCube2, 5);
       dom.setupModal.classList.add('hidden');
 
-      const first = getCurrentPlayer();
-      dom.centerPrompt.textContent = `${t('turnOf')}: ${first.token} ${first.name} — ${t('promptStart')}`;
-      addLog(`🚀 Game started with ${state.players.length} players.`, 'money');
-
       renderBoardHighlights();
       renderPlayersAndControls();
       renderInspector();
       renderTradeHistory();
       requestAnimationFrame(fitBoardToStage);
+
+      // Opening Roll-Off: Everyone rolls to decide who plays first!
+      const rollOff = await runFirstPlayerRollOff(state.players);
+      state.currentPlayerIndex = rollOff.winnerIndex;
+      state.expandedPlayerId = state.players[rollOff.winnerIndex]?.id ?? 0;
+
+      const first = getCurrentPlayer();
+      dom.centerPrompt.textContent = `🏆 ${first.token} ${first.name} (${rollOff.winnerTotal}) — ${t('promptStart')}`;
+      addLog(`🚀 ${first.name} won the opening roll-off (${rollOff.winnerTotal}) and plays first!`, 'money');
+
+      renderBoardHighlights();
+      renderPlayersAndControls();
+      renderInspector();
       maybeTriggerAutomatedTurn();
     }
 
