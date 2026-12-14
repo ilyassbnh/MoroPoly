@@ -2435,8 +2435,7 @@
             <button type="button" data-count="3"
               class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">3</button>
             <button type="button" data-count="4"
-              class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-amber-500/20 border-amber-400 text-amber-200">4
-              لاعبين</button>
+              class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-amber-500/20 border-amber-400 text-amber-200">4</button>
             <button type="button" data-count="5"
               class="count-opt py-1.5 rounded-xl font-extrabold text-xs border transition bg-slate-800 border-slate-700 text-slate-300">5</button>
             <button type="button" data-count="6"
@@ -2902,7 +2901,7 @@
           </div>
         </div>
         <div class="text-left">
-          <div class="text-[10px] text-slate-400 font-bold">أعلى عرض حالياً</div>
+          <div data-i18n="auctionHighestNowLbl" class="text-[10px] text-slate-400 font-bold">أعلى عرض حالياً</div>
           <div id="auctionHighestBid" class="text-xl font-black text-emerald-400">0 د.م</div>
           <div id="auctionHighestBidder" class="text-[11px] font-bold text-amber-300">لا أحد بعد</div>
         </div>
@@ -2921,7 +2920,7 @@
         <!-- Volume Slider for Custom Bid -->
         <div id="auctionHumanControls" class="space-y-2.5">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-slate-400 font-bold">🔊 عرضك المقترح:</span>
+            <span data-i18n="auctionYourBidLbl" class="text-slate-400 font-bold">🔊 عرضك المقترح:</span>
             <span id="auctionBidSliderLabel" class="text-sm font-black text-amber-300">0 درهم</span>
           </div>
           <input id="auctionBidSlider" type="range" min="10" max="500" step="10" value="50" class="volume-slider"
@@ -2948,7 +2947,7 @@
           </div>
         </div>
 
-        <div id="auctionBotThinking" class="hidden text-center py-2 text-xs font-bold text-sky-300">
+        <div id="auctionBotThinking" data-i18n="auctionBotThinking" class="hidden text-center py-2 text-xs font-bold text-sky-300">
           🤖 الذكاء الاصطناعي كيحسب القيمة ديال المزاد...
         </div>
         <div id="auctionRemoteWait" class="hidden text-center py-2 text-xs font-bold text-amber-300">
@@ -2979,7 +2978,7 @@
           </p>
         </div>
         <div class="text-left bg-rose-950/70 border border-rose-500/40 rounded-xl px-3 py-1.5">
-          <div class="text-[10px] text-rose-300 font-bold">الرصيد الحالي</div>
+          <div data-i18n="debtCurrentBalance" class="text-[10px] text-rose-300 font-bold">الرصيد الحالي</div>
           <div id="debtBalanceBadge" class="text-base font-black text-rose-400">-100 د.م</div>
         </div>
       </div>
@@ -3116,7 +3115,7 @@
             <span id="cardBackIcon">🎴</span>
           </div>
           <div id="cardBackDeckName" class="text-xl font-black text-amber-200 tracking-wide">بطاقة البخت</div>
-          <div class="text-xs font-bold text-slate-200/80">جاري كشف البطاقة...</div>
+          <div data-i18n="cardRevealing" class="text-xs font-bold text-slate-200/80">جاري كشف البطاقة...</div>
         </div>
 
         <!-- Front of Card (Readable Details + Confirmation Button) -->
@@ -3356,6 +3355,149 @@
         quitConfirmSub: 'فتح شاشة الإعداد وبدء جولة جديدة',
         quitConfirmBadge: 'تأكيد',
         quitCancelStay: 'إلغاء والبقاء في اللعبة',
+        auctionHighestNowLbl: 'أعلى عرض حالياً',
+        auctionYourBidLbl: '🔊 عرضك المقترح:',
+        auctionBotThinking: '🤖 الذكاء الاصطناعي كيحسب القيمة ديال المزاد...',
+        debtCurrentBalance: 'الرصيد الحالي',
+        jailUseVipBtn: '🎟️ استعمل تصريح مرور VIP',
+        jailPayBailBtn: '🔓 غرامة فورية ({cash})',
+        jailVipToast: '🎟️ {name} خرج من التوقيف بتصريح VIP!',
+        jailBailToast: '🔓 {name} خلّص الغرامة الفورية وخرج!',
+        trainTravelFreeBtn: '🚆 السفر إلى محطة أخرى تملكها (مجاني)',
+        jailEnteredTitle: 'مخالفة وتوقيف مؤقت!',
+        jailEnteredMsg: '{name}، دخلتي للتوقيف! الدور الجاي تقدر تستعمل تصريح مرور VIP 🎟️، تخلص غرامة {cash}، ولا تجيب رقمين متشابهين.',
+        jailEnteredExtra: 'الموقع الحالي: نقطة التوقيف',
+        jailVisitingPrompt: '{name} فـ مرور عادي عند نقطة التوقيف.',
+        jailTryingDoubles: '🚧 {name} كيحاول يجيب رقمين متشابهين...',
+        jailStillIn: '{name} باقي فـ التوقيف هاد الجولة.',
+        rollingDicePrompt: '🎲 {name} كيرمي النرد...',
+        doublesAgainPrompt: '🎲✨ رقمين متشابهين ({d1} و {d2})! {name} عندو فرصة يلعب مرة أخرى!',
+        tripleDoublesPrompt: '🚔 {name} جاب المتشابهين 3 مرات ومشى للتوقيف!',
+        tripleDoublesTitle: '3 مرات أرقام متشابهة — للتوقيف!',
+        tripleDoublesMsg: '{name}، جبتي رقمين متشابهين 3 مرات متتالية! حسب قواعد دار المال، تمشي مباشرة لخانة التوقيف.',
+        tripleDoublesExtra: 'ينتهي دورك الآن',
+        badgeBot: 'تلقائي',
+        badgeInJail: 'في التوقيف',
+        badgeBankrupt: 'مفلس',
+        shieldTooltip: 'درع حماية من الكراء',
+        vipTooltip: 'تصريح مرور VIP للخروج من التوقيف',
+        hotelWord: 'فندق',
+        houseWord: 'منزل',
+        ownerTooltip: 'ملك {name}',
+        mortgagedParens: ' (مرهون)',
+        inviteCopiedToast: '📋 تم نسخ رابط الدعوة! صيفطو لصحابك فـ واتساب.',
+        copiedDoneBtn: '✅ تم النسخ!',
+        copyPromptMsg: 'انسخ رابط الدعوة وشاركو مع صحابك:',
+        shareInviteTitle: 'دار المال — دعوة للعب أونلاين',
+        shareInviteText: 'تعال تلعب معايا دار المال أونلاين! رمز الغرفة: {code}',
+        chatNotReadyToast: '🟡 الاتصال غير جاهز لإرسال الرسالة.',
+        charPickerDefaultTitle: '🇲🇦 اختار الشخصية المغربية',
+        wsOpenErr: 'تعذر فتح اتصال WebSocket بالخادم.',
+        wsReconnectedToast: '🟢 تم استرجاع الاتصال بالغرفة!',
+        wsKickedMsg: 'تمت إزالتك من الغرفة من طرف المضيف.',
+        wsRoomErr: 'حدث خطأ في الاتصال بالغرفة.',
+        wsServerErr: 'تعذر الاتصال بخادم اللعب المباشر. تأكد من الإنترنت.',
+        wsRoomNotFound: 'الغرفة غير موجودة أو انتهت صلاحيتها.',
+        wsRoomFull: 'الغرفة ممتلئة (الحد الأقصى 8 لاعبين).',
+        wsJoinErr: 'تعذر الدخول للغرفة. تأكد من رمز الغرفة أو من الإنترنت.',
+        wsReconnectingToast: '🟡 انقطع الاتصال مؤقتاً... جاري إعادة الاتصال...',
+        wsCreateErr: 'تعذر إنشاء الغرفة.',
+        wsInvalidCode: 'أدخل رمز الغرفة بشكل صحيح (مثلاً MR4K8P).',
+        wsStartNotReady: 'تعذر إرسال أمر البدء — الاتصال غير جاهز.',
+        wsRematchErr: 'تعذر الاتصال بالغرفة لإعادة الجولة.',
+        aucFoldNoCash: '✋ {name} انسحب (رصيد غير كافي).',
+        aucStartedLog: '🔨 انطلق المزاد العلني على {city} ابتداءً من {cash}.',
+        aucStartedToast: '🔨 انطلق المزاد العلني على "{city}"!',
+        aucNoBuyerToast: '🔨 انتهى المزاد على "{city}" بدون مشتري.',
+        aucWonToast: '🔨🏆 {name} ربح مزاد "{city}" بـ {cash}!',
+        aucBidLog: '🔨 {name} زايد بـ {cash}!',
+        aucFoldLog: '✋ {name} انسحب من المزاد.',
+        trainOptLabel: 'السفر إلى {station}',
+        trainOptSub: 'محطة تملكها • تنقل فوري مجاني',
+        freeBadge: 'مجاني',
+        trainModalTitle: 'السفر من {station}',
+        trainModalMsg: 'ختار إحدى محطاتك الأخرى للتنقل إليها مجاناً:',
+        trainModalCancel: 'بقاء في المحطة الحالية',
+        trainTraveledPrompt: '🚆 {name} سافر بالقطار من {from} إلى {to} (مجاناً)!',
+        trainTraveledToast: '🚆 {name} سافر بالقطار إلى {to}!',
+        bankruptEventTitle: '{name} تفلس!',
+        bankruptEventMsg: 'ما بقات عندك حتى مدينة للرهن ولا منزل للبيع باش تغطي الدين.',
+        bankruptEventExtra: 'جميع الممتلكات رجعات للسوق.',
+        debtModalSub: '{name} عندو عجز مالي! بيع المنازل أو ارهن المدن حتى يرجع الرصيد ≥ 0.',
+        debtPaidDone: '✅ تم تسديد الدين بالكامل! يمكنك تكمل اللعب دابا.',
+        debtNoAssets: 'ما بقاوش عندك ممتلكات قابلة للبيع أو الرهن.',
+        unbuiltLand: 'أرض بدون بناء',
+        sellBldgBtn: 'بيع بناء (+{cash})',
+        mortgageBtnShort: '🏦 رهن (+{cash})',
+        landedOwnPrompt: '{name} نزل فـ عقارو "{city}".',
+        landedMortgagedPrompt: '"{city}" مرهونة — كراء 0!',
+        shieldChoiceTitle: 'عندك درع حماية! واش تستعملو دابا؟',
+        shieldChoiceMsg: 'نزلت فـ "{city}" (ملك {owner}) والكراء هو {rent}. عندك {count} درع حماية:',
+        shieldUseLabel: 'استعمل درع الحماية الآن (الكراء 0)',
+        shieldUseSub: 'توفّر {rent} وتبقى عندك {left} درع',
+        shieldPayLabel: 'خلّص الكراء ({rent}) واحتفظ بالدرع',
+        shieldPaySub: 'خلّي الدرع لكراء أغلى فـ الجولات الجاية',
+        shieldUsedPrompt: '🛡️ {name} استعمل درع الحماية ووفّر {rent}!',
+        shieldUsedToast: '🛡️ {name} فعّل درع الحماية فـ "{city}" ووفّر {rent}!',
+        utilityPaidPrompt: '{icon} {name} خلّص فاتورة ({dice} × {mult}) = {rent}!',
+        rentPaidPrompt: '{name} خلّص {rent} كراء لـ {owner}!',
+        taxPaidPrompt: '{name} خلّص {cash} لـ {city}!',
+        goToJailPrompt: '🚔 {name} دخل للتوقيف!',
+        wonVipPrompt: '🎟️ {name} ربح تصريح مرور VIP!',
+        wonShieldPrompt: '🛡️ {name} ربح درع حماية ضد الكراء!',
+        bdayExtra: 'جمعتي +{cash}! رصيدك دابا: {bal}',
+        tornadoNoTargetTitle: 'إعصار بدون أهداف!',
+        tornadoNoTargetMsg: 'ما كاين حتى سلسلة مبنية عند الخصوم حالياً، خذ +{cash} مكافأة.',
+        tornadoSeriesLbl: 'سلسلة {group} (ملك {owner})',
+        tornadoAffectedSub: 'المدن المتضررة: {cities}',
+        tornadoHouseBadge: '-{n} منزل',
+        tornadoChoiceTitle: 'إعصار على سلسلة كاملة!',
+        tornadoChoiceMsg: 'ختار سلسلة لونية مبنية عند الخصوم باش تهدم منزل واحد من كل مدينة فيها:',
+        tornadoHitPrompt: '🌪️ الإعصار هدم منزلاً من كل مدينة في سلسلة {group} ({owner})!',
+        randCityGoPrompt: '{icon} {name} سافر لـ "{city}" وفات على الانطلاق (+200)!',
+        randCityPrompt: '{icon} {name} نزل فـ مدينة عشوائية: "{city}"!',
+        randCityModalMsg: 'وصلتي مباشرة لمدينة "{city}"!',
+        randCityModalGoMsg: 'وصلتي مباشرة لمدينة "{city}" وفّتي على خانة الانطلاق فـ الطريق!',
+        randCityGoExtra: '🎁 مكافأة الانطلاق: +200! رصيدك: {bal}',
+        discNoTargetTitle: 'بطاقة تخفيض -50%',
+        discNoTargetMsg: 'ما كاين حتى مدينة متاحة للتخفيض حالياً! خذ +{cash} تعويض.',
+        discOptSub: 'الكراء الحالي: {cur} ← غادي يولي {half} لمدة {rounds} دورات',
+        discRoundsBadge: '{rounds} دورات',
+        discChoiceTitle: 'تخفيض -50% على الكراء ({rounds} دورات)!',
+        discChoiceMsg: 'ختار أي مدينة مملوكة باش أي لاعب ينزل عليها يخلّص نص الكراء فقط لمدة {rounds} دورات:',
+        discAppliedPrompt: '🏷️ تخفيض -50% على "{city}" لمدة {rounds} دورات! الكراء ولا {rent}!',
+        discExpiredToast: '🏷️ انتهت مدة تخفيض -50% على "{city}" ورجع الكراء العادي.',
+        giftChoiceTitle: 'صناديق الهدايا المغربية!',
+        giftChoiceMsg: 'ختار واحد من هاد 3 صناديق المفاجأة وربح هديتك:',
+        giftBox1: 'الصندوق الذهبي #1',
+        giftBox2: 'الصندوق الزمردي #2',
+        giftBox3: 'الصندوق الملكي #3',
+        giftBoxSub: 'هدية مخفية بالداخل...',
+        giftBoxBadge: 'افتح',
+        giftWonTitle: 'مبروك هديتك!',
+        giftWonMsg: 'فتحت الصندوق ولقيتي فيه: {prize}',
+        cardCashGainPrompt: '✨ {name} ربح +{cash}!',
+        cardCashPayPrompt: '💸 {name} خلّص {cash}!',
+        cardGoStartPrompt: '🚀 {name} تقدم مباشرة للانطلاق (+200)!',
+        cardTrainPrompt: '🚆 {name} وصل بقطار البراق إلى "{city}"!',
+        cardJailPrompt: '🚧 {name} توجه مباشرة لنقطة التوقيف!',
+        buyCompletedPrompt: '🌟 {name} كمل لون "{group}" وفتح البناء!',
+        buyOwnedPrompt: '{name} ولا مالك "{city}"!',
+        buyToast: '🛒 {name} اشترى "{city}" بـ {cash}!',
+        buildToast: '🏗️ {name} بنى {bldg} فـ "{city}"!',
+        sellBldgToast: '🏚️ {name} باع بناءً فـ "{city}" (+{cash})',
+        mortgageToast: '🏦 {name} رهن "{city}" (+{cash})',
+        unmortgageToast: '🔓 {name} فك رهن "{city}"',
+        tradeBotDealPrompt: '🤖🤝 صفقة بين الروبوتات! {from} و {to} تبادلو العقارات!',
+        tradeSuccessPrompt: '🤝 تمت صفقة ناجحة بين {from} و {to}!',
+        tradeOfferSentToast: '📩 {from} قدّم عرض صفقة لـ {to}!',
+        tradeRejectedToast: '❌ تم رفض عرض الصفقة.',
+        tradeCancelledToast: '🚫 تم إلغاء عرض الصفقة.',
+        winnerMsgLocal: 'برافو {name}! حافظتي على رأس مالك وبنيتي إمبراطوريتك العقارية بنجاح.',
+        winnerOnlineToast: '🏆 {name} فاز باللعبة!',
+        defaultNoticeTitle: 'إشعار',
+        defaultChoiceTitle: 'اختر',
+        defaultCloseStay: 'إغلاق / بقاء',
         setupTitle: 'إعداد الجلسة الملكية',
         modeLocal: '🎮 لعب محلي',
         modeOnline: '🌐 أونلاين مع صحابك',
@@ -3627,6 +3769,149 @@
         quitConfirmSub: 'Ouvrir le menu de configuration pour une nouvelle partie',
         quitConfirmBadge: 'Confirmer',
         quitCancelStay: 'Annuler et rester en jeu',
+        auctionHighestNowLbl: 'Meilleure enchère',
+        auctionYourBidLbl: '🔊 Votre enchère :',
+        auctionBotThinking: '🤖 Le bot évalue l’enchère...',
+        debtCurrentBalance: 'Solde actuel',
+        jailUseVipBtn: '🎟️ Utiliser Passe VIP',
+        jailPayBailBtn: '🔓 Payer la caution ({cash})',
+        jailVipToast: '🎟️ {name} est sorti de prison avec un Passe VIP !',
+        jailBailToast: '🔓 {name} a payé la caution et est sorti !',
+        trainTravelFreeBtn: '🚆 Voyager vers une autre gare (Gratuit)',
+        jailEnteredTitle: 'Infraction — Direction Prison !',
+        jailEnteredMsg: '{name}, vous allez en prison ! Au prochain tour, utilisez un Passe VIP 🎟️, payez {cash}, ou faites un double.',
+        jailEnteredExtra: 'Position actuelle : Prison',
+        jailVisitingPrompt: '{name} est en simple visite à la Prison.',
+        jailTryingDoubles: '🚧 {name} tente un double pour sortir...',
+        jailStillIn: '{name} reste en prison pour ce tour.',
+        rollingDicePrompt: '🎲 {name} lance les dés...',
+        doublesAgainPrompt: '🎲✨ Double ({d1} & {d2}) ! {name} rejoue !',
+        tripleDoublesPrompt: '🚔 {name} a fait 3 doubles et va en Prison !',
+        tripleDoublesTitle: '3 Doubles d’affilée — En Prison !',
+        tripleDoublesMsg: '{name}, vous avez fait 3 doubles de suite ! Selon les règles de Dar El Mal, direction la Prison.',
+        tripleDoublesExtra: 'Votre tour se termine ici',
+        badgeBot: 'Auto',
+        badgeInJail: 'En prison',
+        badgeBankrupt: 'Faillite',
+        shieldTooltip: 'Bouclier anti-loyer',
+        vipTooltip: 'Passe VIP sortie de prison',
+        hotelWord: 'Hôtel',
+        houseWord: 'Maison',
+        ownerTooltip: 'Propriété de {name}',
+        mortgagedParens: ' (hypothéqué)',
+        inviteCopiedToast: '📋 Lien d’invitation copié ! Partagez-le avec vos amis.',
+        copiedDoneBtn: '✅ Copié !',
+        copyPromptMsg: 'Copiez et partagez ce lien d’invitation :',
+        shareInviteTitle: 'Dar El Mal — Invitation en ligne',
+        shareInviteText: 'Viens jouer à Dar El Mal en ligne ! Code de la salle : {code}',
+        chatNotReadyToast: '🟡 Connexion non prête pour envoyer le message.',
+        charPickerDefaultTitle: '🇲🇦 Choisissez votre personnage',
+        wsOpenErr: 'Impossible d’ouvrir la connexion WebSocket.',
+        wsReconnectedToast: '🟢 Reconnecté à la salle !',
+        wsKickedMsg: 'Vous avez été exclu de la salle par l’hôte.',
+        wsRoomErr: 'Erreur de connexion à la salle.',
+        wsServerErr: 'Impossible de joindre le serveur en ligne. Vérifiez votre connexion.',
+        wsRoomNotFound: 'Salle introuvable ou expirée.',
+        wsRoomFull: 'Salle pleine (maximum 8 joueurs).',
+        wsJoinErr: 'Impossible de rejoindre la salle. Vérifiez le code ou votre connexion.',
+        wsReconnectingToast: '🟡 Connexion interrompue... Reconnexion en cours...',
+        wsCreateErr: 'Impossible de créer la salle.',
+        wsInvalidCode: 'Entrez un code de salle valide (ex : MR4K8P).',
+        wsStartNotReady: 'Impossible de démarrer — connexion non prête.',
+        wsRematchErr: 'Impossible de lancer une revanche.',
+        aucFoldNoCash: '✋ {name} s’est retiré (solde insuffisant).',
+        aucStartedLog: '🔨 Enchère ouverte pour {city} dès {cash}.',
+        aucStartedToast: '🔨 Enchère lancée pour « {city} » !',
+        aucNoBuyerToast: '🔨 Enchère terminée pour « {city} » sans acheteur.',
+        aucWonToast: '🔨🏆 {name} remporte « {city} » pour {cash} !',
+        aucBidLog: '🔨 {name} enchérit à {cash} !',
+        aucFoldLog: '✋ {name} quitte l’enchère.',
+        trainOptLabel: 'Voyager vers {station}',
+        trainOptSub: 'Votre gare • transfert gratuit instantané',
+        freeBadge: 'Gratuit',
+        trainModalTitle: 'Départ de {station}',
+        trainModalMsg: 'Choisissez une autre de vos gares (gratuit) :',
+        trainModalCancel: 'Rester à cette gare',
+        trainTraveledPrompt: '🚆 {name} a voyagé de {from} à {to} (gratuit) !',
+        trainTraveledToast: '🚆 {name} s’est rendu en train à {to} !',
+        bankruptEventTitle: '{name} fait faillite !',
+        bankruptEventMsg: 'Vous n’avez plus aucune propriété à hypothéquer ni bâtiment à vendre.',
+        bankruptEventExtra: 'Toutes les propriétés retournent au marché.',
+        debtModalSub: '{name} est endetté ! Vendez des maisons ou hypothéquez pour revenir à ≥ 0.',
+        debtPaidDone: '✅ Dette entièrement réglée ! Vous pouvez continuer.',
+        debtNoAssets: 'Aucun actif disponible à vendre ou hypothéquer.',
+        unbuiltLand: 'Terrain nu',
+        sellBldgBtn: 'Vendre (+{cash})',
+        mortgageBtnShort: '🏦 Hypothéquer (+{cash})',
+        landedOwnPrompt: '{name} visite sa propriété « {city} ».',
+        landedMortgagedPrompt: '« {city} » est hypothéquée — loyer 0 !',
+        shieldChoiceTitle: 'Vous avez un Bouclier ! L’utiliser ?',
+        shieldChoiceMsg: 'Vous arrivez sur « {city} » ({owner}) — loyer : {rent}. Boucliers disponibles : {count} :',
+        shieldUseLabel: 'Utiliser le Bouclier maintenant (Loyer 0)',
+        shieldUseSub: 'Économisez {rent} ({left} bouclier restant)',
+        shieldPayLabel: 'Payer le loyer ({rent}) et garder le bouclier',
+        shieldPaySub: 'Gardez le bouclier pour un loyer plus élevé',
+        shieldUsedPrompt: '🛡️ {name} a utilisé un Bouclier et économisé {rent} !',
+        shieldUsedToast: '🛡️ {name} a activé son Bouclier sur « {city} » (-{rent}) !',
+        utilityPaidPrompt: '{icon} {name} a payé la facture ({dice} × {mult}) = {rent} !',
+        rentPaidPrompt: '{name} a payé {rent} de loyer à {owner} !',
+        taxPaidPrompt: '{name} a payé {cash} ({city}) !',
+        goToJailPrompt: '🚔 {name} va en Prison !',
+        wonVipPrompt: '🎟️ {name} a gagné un Passe VIP Prison !',
+        wonShieldPrompt: '🛡️ {name} a gagné un Bouclier de loyer !',
+        bdayExtra: 'Vous avez reçu +{cash} ! Solde : {bal}',
+        tornadoNoTargetTitle: 'Tornade sans cible !',
+        tornadoNoTargetMsg: 'Aucun groupe adverse bâti pour le moment — recevez +{cash} de bonus.',
+        tornadoSeriesLbl: 'Groupe {group} ({owner})',
+        tornadoAffectedSub: 'Villes touchées : {cities}',
+        tornadoHouseBadge: '-{n} maison(s)',
+        tornadoChoiceTitle: 'Tornade sur tout un groupe !',
+        tornadoChoiceMsg: 'Choisissez un groupe adverse bâti pour démolir 1 maison par ville :',
+        tornadoHitPrompt: '🌪️ La tornade a démoli 1 maison dans {group} ({owner}) !',
+        randCityGoPrompt: '{icon} {name} s’envole vers « {city} » via Départ (+200) !',
+        randCityPrompt: '{icon} {name} atterrit sur « {city} » !',
+        randCityModalMsg: 'Vous arrivez directement à « {city} » !',
+        randCityModalGoMsg: 'Vous arrivez à « {city} » en passant par Départ !',
+        randCityGoExtra: '🎁 Bonus Départ : +200 ! Solde : {bal}',
+        discNoTargetTitle: 'Carte Réduction -50%',
+        discNoTargetMsg: 'Aucune ville éligible pour l’instant ! Recevez +{cash} en compensation.',
+        discOptSub: 'Loyer : {cur} → {half} pendant {rounds} tours',
+        discRoundsBadge: '{rounds} tours',
+        discChoiceTitle: 'Loyer -50% ({rounds} tours) !',
+        discChoiceMsg: 'Choisissez une ville possédée pour diviser son loyer par 2 pendant {rounds} tours :',
+        discAppliedPrompt: '🏷️ -50% sur « {city} » ({rounds} tours) ! Nouveau loyer : {rent} !',
+        discExpiredToast: '🏷️ La réduction -50% sur « {city} » a expiré.',
+        giftChoiceTitle: 'Coffrets Cadeaux Marocains !',
+        giftChoiceMsg: 'Choisissez l’un des 3 coffrets mystères :',
+        giftBox1: 'Coffret Doré #1',
+        giftBox2: 'Coffret Émeraude #2',
+        giftBox3: 'Coffret Royal #3',
+        giftBoxSub: 'Cadeau caché à l’intérieur...',
+        giftBoxBadge: 'Ouvrir',
+        giftWonTitle: 'Félicitations !',
+        giftWonMsg: 'Vous avez ouvert le coffret et gagné : {prize}',
+        cardCashGainPrompt: '✨ {name} a gagné +{cash} !',
+        cardCashPayPrompt: '💸 {name} a payé {cash} !',
+        cardGoStartPrompt: '🚀 {name} avance au Départ (+200) !',
+        cardTrainPrompt: '🚆 {name} arrive par train Al-Boraq à « {city} » !',
+        cardJailPrompt: '🚧 {name} va directement en Prison !',
+        buyCompletedPrompt: '🌟 {name} complète « {group} » et débloque la construction !',
+        buyOwnedPrompt: '{name} possède maintenant « {city} » !',
+        buyToast: '🛒 {name} a acheté « {city} » pour {cash} !',
+        buildToast: '🏗️ {name} a construit {bldg} sur « {city} » !',
+        sellBldgToast: '🏚️ {name} a vendu un bâtiment sur « {city} » (+{cash})',
+        mortgageToast: '🏦 {name} a hypothéqué « {city} » (+{cash})',
+        unmortgageToast: '🔓 {name} a levé l’hypothèque de « {city} »',
+        tradeBotDealPrompt: '🤖🤝 Échange entre bots ! {from} et {to} ont conclu un accord !',
+        tradeSuccessPrompt: '🤝 Échange réussi entre {from} et {to} !',
+        tradeOfferSentToast: '📩 {from} a envoyé une offre à {to} !',
+        tradeRejectedToast: '❌ Offre d’échange refusée.',
+        tradeCancelledToast: '🚫 Offre d’échange annulée.',
+        winnerMsgLocal: 'Bravo {name} ! Vous avez bâti votre empire immobilier avec brio.',
+        winnerOnlineToast: '🏆 {name} a remporté la partie !',
+        defaultNoticeTitle: 'Notification',
+        defaultChoiceTitle: 'Choisir',
+        defaultCloseStay: 'Fermer / Rester',
         setupTitle: 'Configuration de la partie',
         modeLocal: '🎮 Partie locale',
         modeOnline: '🌐 En ligne avec amis',
@@ -3898,6 +4183,149 @@
         quitConfirmSub: 'Open setup screen and start a new match',
         quitConfirmBadge: 'Confirm',
         quitCancelStay: 'Cancel & Stay in Game',
+        auctionHighestNowLbl: 'Current Highest Bid',
+        auctionYourBidLbl: '🔊 Your Bid:',
+        auctionBotThinking: '🤖 AI is evaluating the auction...',
+        debtCurrentBalance: 'Current Balance',
+        jailUseVipBtn: '🎟️ Use VIP Jail Pass',
+        jailPayBailBtn: '🔓 Pay Bail ({cash})',
+        jailVipToast: '🎟️ {name} exited Jail with a VIP Pass!',
+        jailBailToast: '🔓 {name} paid bail and left Jail!',
+        trainTravelFreeBtn: '🚆 Travel to Another Owned Station (Free)',
+        jailEnteredTitle: 'Detained — Go to Jail!',
+        jailEnteredMsg: '{name}, you are in Jail! Next turn you can use a VIP Pass 🎟️, pay {cash} bail, or roll doubles.',
+        jailEnteredExtra: 'Current position: Jail',
+        jailVisitingPrompt: '{name} is just visiting Jail.',
+        jailTryingDoubles: '🚧 {name} is rolling for doubles to escape...',
+        jailStillIn: '{name} stays in Jail this turn.',
+        rollingDicePrompt: '🎲 {name} is rolling the dice...',
+        doublesAgainPrompt: '🎲✨ Doubles ({d1} & {d2})! {name} rolls again!',
+        tripleDoublesPrompt: '🚔 {name} rolled 3 doubles and goes to Jail!',
+        tripleDoublesTitle: '3 Doubles in a Row — Go to Jail!',
+        tripleDoublesMsg: '{name}, you rolled doubles 3 times in a row! By Dar El Mal rules, go straight to Jail.',
+        tripleDoublesExtra: 'Your turn ends now',
+        badgeBot: 'Auto',
+        badgeInJail: 'In Jail',
+        badgeBankrupt: 'Bankrupt',
+        shieldTooltip: 'Rent Shield',
+        vipTooltip: 'VIP Jail Escape Pass',
+        hotelWord: 'Hotel',
+        houseWord: 'House',
+        ownerTooltip: 'Owned by {name}',
+        mortgagedParens: ' (mortgaged)',
+        inviteCopiedToast: '📋 Invite link copied! Share it with friends.',
+        copiedDoneBtn: '✅ Copied!',
+        copyPromptMsg: 'Copy and share this invite link:',
+        shareInviteTitle: 'Dar El Mal — Online Invite',
+        shareInviteText: 'Join me for Dar El Mal online! Room code: {code}',
+        chatNotReadyToast: '🟡 Connection not ready to send message.',
+        charPickerDefaultTitle: '🇲🇦 Pick Your Moroccan Character',
+        wsOpenErr: 'Could not open WebSocket connection.',
+        wsReconnectedToast: '🟢 Reconnected to the room!',
+        wsKickedMsg: 'You were removed from the room by the host.',
+        wsRoomErr: 'Room connection error.',
+        wsServerErr: 'Could not connect to the live server. Check your internet.',
+        wsRoomNotFound: 'Room not found or expired.',
+        wsRoomFull: 'Room is full (max 8 players).',
+        wsJoinErr: 'Could not join the room. Check the code or your internet.',
+        wsReconnectingToast: '🟡 Temporarily disconnected... Reconnecting...',
+        wsCreateErr: 'Could not create room.',
+        wsInvalidCode: 'Enter a valid room code (e.g. MR4K8P).',
+        wsStartNotReady: 'Could not start — connection not ready.',
+        wsRematchErr: 'Could not connect for rematch.',
+        aucFoldNoCash: '✋ {name} folded (insufficient cash).',
+        aucStartedLog: '🔨 Auction started for {city} starting at {cash}.',
+        aucStartedToast: '🔨 Public auction started for "{city}"!',
+        aucNoBuyerToast: '🔨 Auction ended for "{city}" with no buyer.',
+        aucWonToast: '🔨🏆 {name} won "{city}" auction for {cash}!',
+        aucBidLog: '🔨 {name} bid {cash}!',
+        aucFoldLog: '✋ {name} folded.',
+        trainOptLabel: 'Travel to {station}',
+        trainOptSub: 'Owned station • instant free travel',
+        freeBadge: 'Free',
+        trainModalTitle: 'Depart from {station}',
+        trainModalMsg: 'Choose another station you own for free travel:',
+        trainModalCancel: 'Stay at current station',
+        trainTraveledPrompt: '🚆 {name} traveled by train from {from} to {to} (free)!',
+        trainTraveledToast: '🚆 {name} took the train to {to}!',
+        bankruptEventTitle: '{name} is Bankrupt!',
+        bankruptEventMsg: 'You have no remaining properties to mortgage or buildings to sell.',
+        bankruptEventExtra: 'All properties returned to the market.',
+        debtModalSub: '{name} is in debt! Sell buildings or mortgage cities to reach ≥ 0.',
+        debtPaidDone: '✅ Debt cleared! You can continue playing.',
+        debtNoAssets: 'No assets left to sell or mortgage.',
+        unbuiltLand: 'Unbuilt land',
+        sellBldgBtn: 'Sell Bldg (+{cash})',
+        mortgageBtnShort: '🏦 Mortgage (+{cash})',
+        landedOwnPrompt: '{name} landed on their own "{city}".',
+        landedMortgagedPrompt: '"{city}" is mortgaged — 0 rent!',
+        shieldChoiceTitle: 'You Have a Rent Shield! Use It Now?',
+        shieldChoiceMsg: 'You landed on "{city}" (owned by {owner}) — rent is {rent}. You have {count} shield(s):',
+        shieldUseLabel: 'Use Rent Shield Now (0 Rent)',
+        shieldUseSub: 'Save {rent} ({left} shield left)',
+        shieldPayLabel: 'Pay Rent ({rent}) & Keep Shield',
+        shieldPaySub: 'Save your shield for a higher rent later',
+        shieldUsedPrompt: '🛡️ {name} used a Rent Shield and saved {rent}!',
+        shieldUsedToast: '🛡️ {name} shielded "{city}" and saved {rent}!',
+        utilityPaidPrompt: '{icon} {name} paid utility bill ({dice} × {mult}) = {rent}!',
+        rentPaidPrompt: '{name} paid {rent} rent to {owner}!',
+        taxPaidPrompt: '{name} paid {cash} ({city})!',
+        goToJailPrompt: '🚔 {name} goes to Jail!',
+        wonVipPrompt: '🎟️ {name} won a VIP Jail Pass!',
+        wonShieldPrompt: '🛡️ {name} won a Rent Shield!',
+        bdayExtra: 'Collected +{cash}! New balance: {bal}',
+        tornadoNoTargetTitle: 'Tornado — No Targets!',
+        tornadoNoTargetMsg: 'No built rival color sets right now — collect a +{cash} bonus!',
+        tornadoSeriesLbl: '{group} Set ({owner})',
+        tornadoAffectedSub: 'Affected cities: {cities}',
+        tornadoHouseBadge: '-{n} house(s)',
+        tornadoChoiceTitle: 'Tornado — Hit a Full Color Set!',
+        tornadoChoiceMsg: 'Pick a rival built color group to demolish 1 house from every city in it:',
+        tornadoHitPrompt: '🌪️ Tornado demolished 1 house across {group} ({owner})!',
+        randCityGoPrompt: '{icon} {name} flew to "{city}" passing GO (+200)!',
+        randCityPrompt: '{icon} {name} jumped to random city "{city}"!',
+        randCityModalMsg: 'You arrived directly at "{city}"!',
+        randCityModalGoMsg: 'You arrived at "{city}" and passed GO along the way!',
+        randCityGoExtra: '🎁 GO Bonus: +200! Balance: {bal}',
+        discNoTargetTitle: '-50% Rent Discount Card',
+        discNoTargetMsg: 'No eligible cities right now! Collect +{cash} compensation.',
+        discOptSub: 'Rent: {cur} → {half} for {rounds} rounds',
+        discRoundsBadge: '{rounds} rounds',
+        discChoiceTitle: '-50% Rent Discount ({rounds} Rounds)!',
+        discChoiceMsg: 'Pick any owned city to cut its rent in half for {rounds} rounds:',
+        discAppliedPrompt: '🏷️ -50% on "{city}" ({rounds} rounds)! New rent: {rent}!',
+        discExpiredToast: '🏷️ -50% discount on "{city}" expired — rent restored.',
+        giftChoiceTitle: 'Moroccan Mystery Gift Boxes!',
+        giftChoiceMsg: 'Pick 1 of the 3 mystery boxes to claim your gift:',
+        giftBox1: 'Golden Box #1',
+        giftBox2: 'Emerald Box #2',
+        giftBox3: 'Royal Box #3',
+        giftBoxSub: 'Hidden gift inside...',
+        giftBoxBadge: 'Open',
+        giftWonTitle: 'Congrats on Your Gift!',
+        giftWonMsg: 'You opened the box and won: {prize}',
+        cardCashGainPrompt: '✨ {name} gained +{cash}!',
+        cardCashPayPrompt: '💸 {name} paid {cash}!',
+        cardGoStartPrompt: '🚀 {name} advanced to GO (+200)!',
+        cardTrainPrompt: '🚆 {name} arrived by Al-Boraq train at "{city}"!',
+        cardJailPrompt: '🚧 {name} heads straight to Jail!',
+        buyCompletedPrompt: '🌟 {name} completed "{group}" and unlocked building!',
+        buyOwnedPrompt: '{name} now owns "{city}"!',
+        buyToast: '🛒 {name} bought "{city}" for {cash}!',
+        buildToast: '🏗️ {name} built {bldg} on "{city}"!',
+        sellBldgToast: '🏚️ {name} sold a building on "{city}" (+{cash})',
+        mortgageToast: '🏦 {name} mortgaged "{city}" (+{cash})',
+        unmortgageToast: '🔓 {name} unmortgaged "{city}"',
+        tradeBotDealPrompt: '🤖🤝 Bot trade! {from} and {to} swapped assets!',
+        tradeSuccessPrompt: '🤝 Deal completed between {from} and {to}!',
+        tradeOfferSentToast: '📩 {from} sent a trade offer to {to}!',
+        tradeRejectedToast: '❌ Trade offer rejected.',
+        tradeCancelledToast: '🚫 Trade offer cancelled.',
+        winnerMsgLocal: 'Bravo {name}! You built your Moroccan real estate empire and won!',
+        winnerOnlineToast: '🏆 {name} won the match!',
+        defaultNoticeTitle: 'Notice',
+        defaultChoiceTitle: 'Choose',
+        defaultCloseStay: 'Close / Stay',
         setupTitle: 'Royal Match Setup',
         modeLocal: '🎮 Local Play',
         modeOnline: '🌐 Online Friends',
@@ -5841,13 +6269,13 @@
       const link = getInviteLink(code);
       try {
         await navigator.clipboard.writeText(link);
-        showBoardToast('📋 تم نسخ رابط الدعوة! صيفطو لصحابك فـ واتساب.');
+        showBoardToast(t('inviteCopiedToast'));
         if (dom.btnCopyInviteLink) {
-          dom.btnCopyInviteLink.textContent = '✅ تم النسخ!';
-          setTimeout(() => { dom.btnCopyInviteLink.textContent = '📋 نسخ الرابط'; }, 1800);
+          dom.btnCopyInviteLink.textContent = t('copiedDoneBtn');
+          setTimeout(() => { dom.btnCopyInviteLink.textContent = t('btnCopyLink'); }, 1800);
         }
       } catch (_) {
-        window.prompt('انسخ رابط الدعوة وشاركو مع صحابك:', link);
+        window.prompt(t('copyPromptMsg'), link);
       }
     }
 
@@ -5856,8 +6284,8 @@
       if (navigator.share) {
         try {
           await navigator.share({
-            title: 'دار المال — دعوة للعب أونلاين',
-            text: `تعال تلعب معايا دار المال أونلاين! رمز الغرفة: ${code}`,
+            title: t('shareInviteTitle'),
+            text: t('shareInviteText').replace('{code}', code),
             url: link
           });
           return;
@@ -5994,7 +6422,7 @@
       const text = String(rawText || '').trim().slice(0, 160);
       if (!text || !state.online.active) return;
       if (!sendRoomWsMessage({ type: 'chat', text })) {
-        showBoardToast('🟡 الاتصال غير جاهز لإرسال الرسالة.');
+        showBoardToast(t('chatNotReadyToast'));
       }
     }
 
@@ -6029,7 +6457,7 @@
       });
     }
 
-    function openCharPickerModal({ title = '🇲🇦 اختار الشخصية المغربية', selectedId = 'berrad', disabledIds = new Set(), onPick }) {
+    function openCharPickerModal({ title = t('charPickerDefaultTitle'), selectedId = 'berrad', disabledIds = new Set(), onPick }) {
       if (!dom.charPickerModal || !dom.charPickerGrid) return;
       dom.charPickerTitle.textContent = title;
       dom.charPickerGrid.innerHTML = '';
@@ -6722,7 +7150,7 @@
         const finishOk = (val) => { if (!settled) { settled = true; resolve(val); } };
         const finishErr = (err) => { if (!settled) { settled = true; reject(err); } };
 
-        const qs = new URLSearchParams({ clientId, name: name || 'لاعب', charId: state.onlineCharId || 'berrad' });
+        const qs = new URLSearchParams({ clientId, name: name || localizePlayerName('', false), charId: state.onlineCharId || 'berrad' });
         const wsUrl = toRealtimeWsUrl(`/ws/room/${encodeURIComponent(code)}?${qs.toString()}`);
 
         let ws;
@@ -6730,7 +7158,7 @@
           ws = new WebSocket(wsUrl);
         } catch (err) {
           setWsStatus('disconnected');
-          finishErr(new Error('تعذر فتح اتصال WebSocket بالخادم.'));
+          finishErr(new Error(t('wsOpenErr')));
           return;
         }
 
@@ -6749,7 +7177,7 @@
           }, 25000);
 
           if (isReconnect) {
-            showBoardToast('🟢 تم استرجاع الاتصال بالغرفة!');
+            showBoardToast(t('wsReconnectedToast'));
           }
         };
 
@@ -6816,8 +7244,8 @@
           }
 
           if (msg.type === 'kicked') {
-            resetOnlineRoomLocalState(msg.error || 'تمت إزالتك من الغرفة من طرف المضيف.');
-            finishErr(new Error(msg.error || 'تمت إزالتك من الغرفة.'));
+            resetOnlineRoomLocalState(msg.error || t('wsKickedMsg'));
+            finishErr(new Error(msg.error || t('wsKickedMsg')));
             return;
           }
 
@@ -6827,7 +7255,7 @@
               state.online.pendingAcks.delete(msg.ackReqId);
               ackFn(false);
             }
-            const errText = msg.error || 'حدث خطأ في الاتصال بالغرفة.';
+            const errText = msg.error || t('wsRoomErr');
             if (msg.code === 'NOT_FOUND' || msg.code === 'ROOM_FULL') {
               resetOnlineRoomLocalState(errText);
               finishErr(new Error(errText));
@@ -6841,7 +7269,7 @@
         ws.onerror = () => {
           if (state.online.ws !== ws) return;
           if (!settled) {
-            finishErr(new Error('تعذر الاتصال بخادم اللعب المباشر. تأكد من الإنترنت أو من تشغيل الخادم.'));
+            finishErr(new Error(t('wsServerErr')));
           }
         };
 
@@ -6857,10 +7285,10 @@
 
           if (!settled) {
             const msg = ev.code === 4004
-              ? 'الغرفة غير موجودة أو انتهت صلاحيتها.'
+              ? t('wsRoomNotFound')
               : ev.code === 4003
-                ? 'الغرفة ممتلئة (الحد الأقصى 8 لاعبين).'
-                : 'تعذر الدخول للغرفة. تأكد من رمز الغرفة أو من اتصال الإنترنت.';
+                ? t('wsRoomFull')
+                : t('wsJoinErr');
             setWsStatus('disconnected');
             finishErr(new Error(msg));
             return;
@@ -6877,11 +7305,11 @@
           const waitMs = Math.min(8000, 1000 * Math.pow(2, attempt));
           state.online.reconnectAttempts = Math.min(attempt + 1, 5);
           setWsStatus('reconnecting');
-          showBoardToast('🟡 انقطع الاتصال مؤقتاً... جاري إعادة الاتصال بالغرفة...');
+          showBoardToast(t('wsReconnectingToast'));
 
           state.online.reconnectTimer = setTimeout(() => {
             if (!state.online.active || !state.online.code) return;
-            const reconnectName = (dom.onlineNameInput?.value || '').trim() || 'لاعب';
+            const reconnectName = (dom.onlineNameInput?.value || '').trim() || localizePlayerName('', false);
             connectRoomWebSocket(state.online.code, reconnectName, { silent: true, isReconnect: true }).catch(() => { });
           }, waitMs);
         };
@@ -6891,7 +7319,7 @@
     async function createOnlineRoom() {
       setOnlineError('');
       cancelQuickMatch(true);
-      const name = (dom.onlineNameInput.value || '').trim() || 'أمين';
+      const name = (dom.onlineNameInput.value || '').trim() || localizePlayerName('أمين', false);
       try { localStorage.setItem('darelmal_player_name', name); } catch (_) { }
       dom.btnCreateOnlineRoom.disabled = true;
       try {
@@ -6907,9 +7335,9 @@
             botCount: 0
           })
         });
-        const res = await resp.json().catch(() => ({ ok: false, error: 'تعذر الاتصال بخادم اللعب المباشر.' }));
+        const res = await resp.json().catch(() => ({ ok: false, error: t('wsServerErr') }));
         if (!resp.ok || !res.ok || !res.code) {
-          throw new Error(res.error || 'تعذر إنشاء الغرفة.');
+          throw new Error(res.error || t('wsCreateErr'));
         }
 
         state.online.active = true;
@@ -6919,7 +7347,7 @@
         if (res.room) applyRemoteRoom(res.room, { force: true });
         await connectRoomWebSocket(res.code, name, { silent: false, isReconnect: false });
       } catch (err) {
-        setOnlineError(err.message || 'تعذر إنشاء الغرفة. تأكد من تشغيل خادم WebSocket.');
+        setOnlineError(err.message || t('wsCreateErr'));
       } finally {
         dom.btnCreateOnlineRoom.disabled = false;
       }
@@ -6930,10 +7358,10 @@
       cancelQuickMatch(true);
       const code = String(rawCode || dom.onlineJoinCodeInput.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       if (!code || code.length < 4) {
-        if (!silent) setOnlineError('أدخل رمز الغرفة بشكل صحيح (مثلاً MR4K8P).');
+        if (!silent) setOnlineError(t('wsInvalidCode'));
         return;
       }
-      const name = (dom.onlineNameInput.value || '').trim() || 'لاعب';
+      const name = (dom.onlineNameInput.value || '').trim() || localizePlayerName('', false);
       try { localStorage.setItem('darelmal_player_name', name); } catch (_) { }
       if (dom.btnJoinOnlineRoom) dom.btnJoinOnlineRoom.disabled = true;
       try {
@@ -7198,7 +7626,7 @@
         };
 
         if (!sendRoomWsMessage({ type: 'start', game: initialGame })) {
-          throw new Error('تعذر إرسال أمر البدء — الاتصال غير جاهز.');
+          throw new Error(t('wsStartNotReady'));
         }
         SoundFX.buy();
       } catch (err) {
@@ -7212,7 +7640,7 @@
       if (!state.online.active || !state.online.isHost) return;
       SoundFX.click();
       if (!sendRoomWsMessage({ type: 'rematch' })) {
-        showBoardToast('تعذر الاتصال بالغرفة لإعادة الجولة.');
+        showBoardToast(t('wsRematchErr'));
       }
     }
 
@@ -7352,7 +7780,7 @@
           const minBid = auc.currentBid === 0 ? auc.startPrice : auc.currentBid + 10;
           if (!pl || pl.bankrupt || pl.cash < minBid) {
             cand.folded = true;
-            if (pl) auc.logs.unshift(`✋ ${pl.name} انسحب (رصيد غير كافي).`);
+            if (pl) auc.logs.unshift(t('aucFoldNoCash').replace('{name}', pl.name));
             continue;
           }
           auc.turnPtr = (idx + 1) % n;
@@ -7392,7 +7820,7 @@
         turnPtr: 0,
         currentBidderId: null,
         advanceTurnAfter: Boolean(advanceTurnAfter),
-        logs: [`🔨 انطلق المزاد العلني على ${tile.name} ابتداءً من ${startPrice} د.م.`]
+        logs: [t('aucStartedLog').replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(startPrice))]
       };
 
       auc.currentBidderId = findNextOnlineAuctionBidder(auc);
@@ -7406,7 +7834,7 @@
       }
 
       syncOnlineAuctionUI();
-      await pushOnlineState(`🔨 انطلق المزاد العلني على "${tile.name}"!`);
+      await pushOnlineState(t('aucStartedToast').replace('{city}', getTileName(tile)));
     }
 
     async function finishOnlineAuction() {
@@ -7421,10 +7849,10 @@
       state.inAuction = false;
       dom.auctionModal.classList.add('hidden');
 
-      let toastMsg = `🔨 انتهى المزاد على "${tile.name}" بدون مشتري.`;
+      let toastMsg = t('aucNoBuyerToast').replace('{city}', getTileName(tile));
       if (winner && winBid > 0) {
         handleBuyProperty(winner, tile, winBid, true);
-        toastMsg = `🔨🏆 ${winner.name} ربح مزاد "${tile.name}" بـ ${winBid} د.م!`;
+        toastMsg = t('aucWonToast').replace('{name}', winner.name).replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(winBid));
         dom.centerPrompt.textContent = toastMsg;
       }
 
@@ -7453,11 +7881,11 @@
         const chosen = Math.max(minNextBid, Math.min(player.cash, amount));
         auc.currentBid = chosen;
         auc.highestBidderId = player.id;
-        auc.logs.unshift(`🔨 ${player.name} زايد بـ ${chosen} د.م!`);
+        auc.logs.unshift(t('aucBidLog').replace('{name}', player.name).replace('{cash}', formatMAD(chosen)));
         SoundFX.auction();
       } else {
         entry.folded = true;
-        auc.logs.unshift(`✋ ${player.name} انسحب من المزاد.`);
+        auc.logs.unshift(t('aucFoldLog').replace('{name}', player.name));
         SoundFX.click();
       }
 
@@ -7606,7 +8034,7 @@
     }
 
     // --- Modals ---
-    function showEventModal({ icon = '🎴', title = 'إشعار', message = '', extra = '' }) {
+    function showEventModal({ icon = '🎴', title = t('defaultNoticeTitle'), message = '', extra = '' }) {
       setPlayersDrawer(false);
       dom.eventIcon.textContent = icon;
       dom.eventTitle.textContent = title;
@@ -7630,7 +8058,7 @@
       });
     }
 
-    function showChoiceModal({ icon = '🚆', title = 'اختر', message = '', options = [], allowCancel = true, cancelText = 'إغلاق / بقاء هنا' }) {
+    function showChoiceModal({ icon = '🚆', title = t('defaultChoiceTitle'), message = '', options = [], allowCancel = true, cancelText = t('defaultCloseStay') }) {
       setPlayersDrawer(false);
       dom.choiceIcon.textContent = icon;
       dom.choiceTitle.textContent = title;
@@ -8112,7 +8540,7 @@
               card.style.borderColor = prop.mortgaged ? '#64748b' : owner.color;
               ownerDot.classList.remove('hidden');
               ownerDot.style.backgroundColor = owner.color;
-              ownerDot.title = `ملك ${owner.name}${prop.mortgaged ? ' (مرهون)' : ''}`;
+              ownerDot.title = t('ownerTooltip').replace('{name}', owner.name) + (prop.mortgaged ? t('mortgagedParens') : '');
 
               if (prop.mortgaged) {
                 metaEl.textContent = `🏦 ${t('mortgagedWord')}`;
@@ -8141,13 +8569,13 @@
                   const h = document.createElement('span');
                   h.className = 'hotel-3d';
                   h.textContent = 'H';
-                  h.title = 'فندق';
+                  h.title = t('hotelWord');
                   buildEl.appendChild(h);
                 } else if (prop.level >= 1) {
                   for (let k = 0; k < prop.level; k++) {
                     const hs = document.createElement('span');
                     hs.className = 'house-3d';
-                    hs.title = 'منزل';
+                    hs.title = t('houseWord');
                     buildEl.appendChild(hs);
                   }
                 } else if (fullSet) {
@@ -8392,19 +8820,19 @@
         if (p.isBot) {
           nameRow.insertAdjacentHTML('beforeend', '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-700/85 text-slate-300">AI</span>');
         } else if (p.autoPlay && !p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">تلقائي</span>');
+          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">${t('badgeBot')}</span>`);
         }
         if (p.inJail && !p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 border border-orange-500/35">توقيف</span>');
+          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 border border-orange-500/35">${t('badgeInJail')}</span>`);
         }
         if (p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300">مفلس</span>');
+          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300">${t('badgeBankrupt')}</span>`);
         }
         if (p.shields > 0 && !p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', `<span title="درع حماية من الكراء" class="text-[9px] font-black px-1.5 py-0.2 rounded bg-sky-500/25 text-sky-200 border border-sky-400/50">🛡️×${p.shields}</span>`);
+          nameRow.insertAdjacentHTML('beforeend', `<span title="${t('shieldTooltip')}" class="text-[9px] font-black px-1.5 py-0.2 rounded bg-sky-500/25 text-sky-200 border border-sky-400/50">🛡️×${p.shields}</span>`);
         }
         if (p.jailFreeCards > 0 && !p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', `<span title="تصريح مرور VIP للخروج من التوقيف" class="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-200 border border-amber-400/45">🎟️×${p.jailFreeCards}</span>`);
+          nameRow.insertAdjacentHTML('beforeend', `<span title="${t('vipTooltip')}" class="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-200 border border-amber-400/45">🎟️×${p.jailFreeCards}</span>`);
         }
 
         // Sub row: location + ordered property color mini-bars
@@ -8420,7 +8848,7 @@
             const sq = document.createElement('span');
             sq.className = `w-2.5 h-2.5 rounded-[2px] border ${pInfo.mortgaged ? 'border-rose-400 opacity-45' : 'border-slate-950'}`;
             sq.style.backgroundColor = tile.color;
-            sq.title = `${tile.name}${pInfo.mortgaged ? ' (مرهون)' : ''}`;
+            sq.title = `${getTileName(tile)}${pInfo.mortgaged ? t('mortgagedParens') : ''}`;
             dotsWrap.appendChild(sq);
           });
           subRow.appendChild(dotsWrap);
@@ -8729,7 +9157,7 @@
           const btnFree = document.createElement('button');
           btnFree.type = 'button';
           btnFree.className = 'btn-game px-3 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/60 text-amber-200 text-xs font-black';
-          btnFree.textContent = '🎟️ استعمل تصريح مرور VIP';
+          btnFree.textContent = t('jailUseVipBtn');
           btnFree.addEventListener('click', () => {
             SoundFX.buy();
             current.jailFreeCards -= 1;
@@ -8737,7 +9165,7 @@
             current.jailTurns = 0;
             addLog(`🎟️ ${current.name} استعمل تصريح مرور VIP وخرج من التوقيف!`, 'money');
             renderPlayersAndControls();
-            if (state.online.active) pushOnlineState(`🎟️ ${current.name} خرج من التوقيف بتصريح VIP!`);
+            if (state.online.active) pushOnlineState(t('jailVipToast').replace('{name}', current.name));
           });
           dom.actionButtonsArea.appendChild(btnFree);
         }
@@ -8747,7 +9175,7 @@
         btnBail.type = 'button';
         btnBail.disabled = current.cash < fine;
         btnBail.className = 'btn-game px-3 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/35 border border-orange-400/50 text-orange-200 text-xs font-extrabold';
-        btnBail.textContent = `🔓 غرامة فورية (${fine} د.م)`;
+        btnBail.textContent = t('jailPayBailBtn').replace('{cash}', formatMAD(fine));
         btnBail.addEventListener('click', () => {
           if (current.cash < fine) return;
           SoundFX.click();
@@ -8756,7 +9184,7 @@
           current.jailTurns = 0;
           addLog(`🔓 ${current.name} خلّص ${fine} درهم وخرج من التوقيف.`, 'money');
           renderPlayersAndControls();
-          if (state.online.active) pushOnlineState(`🔓 ${current.name} خلّص الغرامة الفورية وخرج!`);
+          if (state.online.active) pushOnlineState(t('jailBailToast').replace('{name}', current.name));
         });
         dom.actionButtonsArea.appendChild(btnBail);
       }
@@ -8794,7 +9222,7 @@
         const btnTrain = document.createElement('button');
         btnTrain.type = 'button';
         btnTrain.className = 'btn-game px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 text-xs font-black shadow';
-        btnTrain.textContent = '🚆 السفر إلى محطة أخرى تملكها (مجاني)';
+        btnTrain.textContent = t('trainTravelFreeBtn');
         btnTrain.addEventListener('click', () => openTrainTransportChoice(current, tile));
         dom.actionButtonsArea.appendChild(btnTrain);
       }
@@ -9010,19 +9438,19 @@
         const gName = COLOR_GROUPS[tile.groupId].name;
         if (prog.complete) {
           addLog(`🌟 ${player.name} اشترى "${tile.name}" بـ ${cost} درهم وكمل مجموعة "${gName}"! البناء مفتوح والكراء تضاعف!`, 'money');
-          dom.centerPrompt.textContent = `🌟 ${player.name} كمل لون "${gName}" وفتح البناء!`;
+          dom.centerPrompt.textContent = t('buyCompletedPrompt').replace('{name}', player.name).replace('{group}', getGroupName(tile.groupId));
         } else {
           addLog(`🏙️ ${player.name} اشترى "${tile.name}" (${gName} ${prog.owned}/${prog.total}) بـ ${cost} درهم.`, 'money');
-          dom.centerPrompt.textContent = `${player.name} ولا مالك "${tile.name}"!`;
+          dom.centerPrompt.textContent = t('buyOwnedPrompt').replace('{name}', player.name).replace('{city}', getTileName(tile));
         }
       } else if (tile.type === 'station') {
         const cnt = countOwnedStations(player.id, true);
         addLog(`🚆 ${player.name} اشترى "${tile.name}" بـ ${cost} درهم (يمتلك ${cnt}/4 محطات قطار).`, 'train');
-        dom.centerPrompt.textContent = `🚆 ${player.name} ولا مالك "${tile.name}"!`;
+        dom.centerPrompt.textContent = `🚆 ${t('buyOwnedPrompt').replace('{name}', player.name).replace('{city}', getTileName(tile))}`;
       } else if (tile.type === 'utility') {
         const cnt = countOwnedUtilities(player.id, true);
         addLog(`${tile.icon} ${player.name} اشترى "${tile.name}" بـ ${cost} درهم (${cnt >= 2 ? 'الماء والكهرباء معاً: النرد×20!' : 'النرد×8'}).`, 'money');
-        dom.centerPrompt.textContent = `${tile.icon} ${player.name} ولا مالك "${tile.name}"!`;
+        dom.centerPrompt.textContent = `${tile.icon} ${t('buyOwnedPrompt').replace('{name}', player.name).replace('{city}', getTileName(tile))}`;
       }
 
       state.selectedTileId = tile.id;
@@ -9030,7 +9458,7 @@
       renderBoardHighlights();
       renderInspector();
       if (!suppressSync && state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
-        pushOnlineState(`🛒 ${player.name} اشترى "${tile.name}" بـ ${cost} د.م!`);
+        pushOnlineState(t('buyToast').replace('{name}', player.name).replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(cost)));
       }
       return true;
     }
@@ -9045,7 +9473,7 @@
       propInfo.level += 1;
       SoundFX.buy();
 
-      const label = propInfo.level === 3 ? 'فندق 🏨' : propInfo.level === 2 ? 'منزل ثاني 🏠🏠' : 'منزل 🏠';
+      const label = propInfo.level === 3 ? t('histHotel') : propInfo.level === 2 ? t('histHouse2') : t('histHouse1');
       const newRent = computeTileRent(tile, propInfo);
       addLog(`🏗️ ${player.name} بنى ${label} فـ "${tile.name}" بـ ${cost} درهم! الكراء ولا ${newRent} درهم.`, 'money');
       recordGameHistoryEvent({
@@ -9062,7 +9490,7 @@
       renderBoardHighlights();
       renderInspector();
       if (state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
-        pushOnlineState(`🏗️ ${player.name} بنى ${label} فـ "${tile.name}"!`);
+        pushOnlineState(t('buildToast').replace('{name}', player.name).replace('{bldg}', label).replace('{city}', getTileName(tile)));
       }
     }
 
@@ -9077,7 +9505,7 @@
       renderBoardHighlights();
       renderInspector();
       if (state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
-        pushOnlineState(`🏚️ ${player.name} باع بناءً فـ "${tile.name}" (+${refund} د.م)`);
+        pushOnlineState(t('sellBldgToast').replace('{name}', player.name).replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(refund)));
       }
       return true;
     }
@@ -9093,7 +9521,7 @@
       renderBoardHighlights();
       renderInspector();
       if (state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
-        pushOnlineState(`🏦 ${player.name} رهن "${tile.name}" (+${mVal} د.م)`);
+        pushOnlineState(t('mortgageToast').replace('{name}', player.name).replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(mVal)));
       }
       return true;
     }
@@ -9110,7 +9538,7 @@
       renderBoardHighlights();
       renderInspector();
       if (state.online.active && !state.isAnimating && !state.inAuction && !state.inDebtModal) {
-        pushOnlineState(`🔓 ${player.name} فك رهن "${tile.name}"`);
+        pushOnlineState(t('unmortgageToast').replace('{name}', player.name).replace('{city}', getTileName(tile)));
       }
       return true;
     }
@@ -9142,20 +9570,20 @@
       const options = myOtherStations.map(st => ({
         value: st.id,
         icon: '🚆',
-        label: `السفر إلى ${st.name}`,
-        sub: 'محطة تملكها • تنقل فوري مجاني',
-        badge: 'مجاني',
+        label: t('trainOptLabel').replace('{station}', getTileName(st)),
+        sub: t('trainOptSub'),
+        badge: t('freeBadge'),
         disabled: false,
         accentClass: 'bg-sky-950/75 hover:bg-sky-900/80 border-sky-400/50 text-white'
       }));
 
       const destId = await showChoiceModal({
         icon: '🚆',
-        title: `السفر من ${fromStation.name}`,
-        message: 'ختار إحدى محطاتك الأخرى للتنقل إليها مجاناً:',
+        title: t('trainModalTitle').replace('{station}', getTileName(fromStation)),
+        message: t('trainModalMsg'),
         options,
         allowCancel: true,
-        cancelText: 'بقاء في المحطة الحالية'
+        cancelText: t('trainModalCancel')
       });
 
       if (destId === null) return;
@@ -9172,7 +9600,7 @@
       player.position = destStation.id;
       state.selectedTileId = destStation.id;
       state.auctionedTileThisTurn = null;
-      dom.centerPrompt.textContent = `🚆 ${player.name} سافر بالقطار من ${fromStation.name} إلى ${destStation.name} (مجاناً)!`;
+      dom.centerPrompt.textContent = t('trainTraveledPrompt').replace('{name}', player.name).replace('{from}', getTileName(fromStation)).replace('{to}', getTileName(destStation));
 
       renderBoardHighlights();
       renderPlayersAndControls();
@@ -9190,7 +9618,7 @@
           kind: 'teleport'
         };
         state.online.lastMoveAnimId = animId;
-        pushOnlineState(`🚆 ${player.name} سافر بالقطار إلى ${destStation.name}!`);
+        pushOnlineState(t('trainTraveledToast').replace('{name}', player.name).replace('{to}', getTileName(destStation)));
       }
     }
 
@@ -9972,7 +10400,7 @@
           botMaxCash: Math.max(offer.offerCash, botMaxCash)
         };
         state.online.awaitingRemoteTradeEndTurn = true;
-        return pushOnlineState(`📩 ${offer.fromPlayer.name} قدّم عرض صفقة لـ ${offer.toPlayer.name}!`);
+        return pushOnlineState(t('tradeOfferSentToast').replace('{from}', offer.fromPlayer.name).replace('{to}', offer.toPlayer.name));
       }
 
       return new Promise(resolve => {
@@ -10034,7 +10462,7 @@
             isBotOffer: true,
             botMaxCash: Math.max(offer.offerCash, botMaxCash)
           };
-          pushOnlineState(`📩 ${bot.name} قدّم عرض صفقة لـ ${human.name}!`);
+          pushOnlineState(t('tradeOfferSentToast').replace('{from}', bot.name).replace('{to}', human.name));
         }
       });
     }
@@ -10062,8 +10490,8 @@
       const summaryMsg = `🤝 ${fromPlayer.name} (${formatTradeBundle(offerCities, offerCash)}) ⇄ ${toPlayer.name} (${formatTradeBundle(requestCities, requestCash)})`;
       addLog(summaryMsg, 'trade');
       dom.centerPrompt.textContent = isBotToBot
-        ? `🤖🤝 صفقة بين الروبوتات! ${fromPlayer.name} و ${toPlayer.name} تبادلو العقارات!`
-        : `🤝 تمت صفقة ناجحة بين ${fromPlayer.name} و ${toPlayer.name}!`;
+        ? t('tradeBotDealPrompt').replace('{from}', fromPlayer.name).replace('{to}', toPlayer.name)
+        : t('tradeSuccessPrompt').replace('{from}', fromPlayer.name).replace('{to}', toPlayer.name);
 
       const resObj = {
         id: `trres_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
@@ -10314,7 +10742,7 @@
       };
 
       addLog(`🔨 انطلق المزاد العلني على "${tile.name}" (السعر الأصلي ${tile.price} د.م)!`, 'warn');
-      logAuction(`🔨 انطلق المزاد العلني على ${tile.name} ابتداءً من ${startPrice} د.م.`);
+      logAuction(t('aucStartedLog').replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(startPrice)));
       SoundFX.auction();
 
       let turnPtr = 0;
@@ -10338,7 +10766,7 @@
         const minNextBid = currentBid === 0 ? startPrice : currentBid + 10;
         if (entry.player.cash < minNextBid) {
           entry.folded = true;
-          logAuction(`✋ ${entry.player.name} انسحب (رصيد غير كافي).`);
+          logAuction(t('aucFoldNoCash').replace('{name}', entry.player.name));
           continue;
         }
 
@@ -10357,10 +10785,10 @@
             currentBid = Math.max(minNextBid, bidVal);
             highestBidder = entry.player;
             SoundFX.auction();
-            logAuction(`🔨 ${entry.player.name} زايد بـ ${currentBid} د.م!`);
+            logAuction(t('aucBidLog').replace('{name}', entry.player.name).replace('{cash}', formatMAD(currentBid)));
           } else {
             entry.folded = true;
-            logAuction(`✋ ${entry.player.name} انسحب من المزاد.`);
+            logAuction(t('aucFoldLog').replace('{name}', entry.player.name));
           }
         } else {
           dom.auctionBotThinking.classList.add('hidden');
@@ -10417,11 +10845,11 @@
             currentBid = decision.amount;
             highestBidder = entry.player;
             SoundFX.auction();
-            logAuction(`🔨 ${entry.player.name} زايد بـ ${currentBid} د.م!`);
+            logAuction(t('aucBidLog').replace('{name}', entry.player.name).replace('{cash}', formatMAD(currentBid)));
           } else {
             entry.folded = true;
             SoundFX.click();
-            logAuction(`✋ ${entry.player.name} انسحب من المزاد.`);
+            logAuction(t('aucFoldLog').replace('{name}', entry.player.name));
           }
         }
       }
@@ -10433,7 +10861,7 @@
       if (highestBidder && currentBid > 0) {
         handleBuyProperty(highestBidder, tile, currentBid);
         addLog(`🔨🏆 ${highestBidder.name} ربح مزاد "${tile.name}" بمبلغ ${currentBid} درهم!`, 'money');
-        dom.centerPrompt.textContent = `🔨 ${highestBidder.name} ربح مزاد "${tile.name}" بـ ${currentBid} د.م!`;
+        dom.centerPrompt.textContent = t('aucWonToast').replace('{name}', highestBidder.name).replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(currentBid));
       } else {
         addLog(`🔨 انتهى المزاد على "${tile.name}" بدون مشتري.`, 'info');
       }
@@ -10490,9 +10918,9 @@
         if (!state.gameOver) {
           await showEventModal({
             icon: '💥',
-            title: `${player.name} تفلس!`,
-            message: 'ما بقات عندك حتى مدينة للرهن ولا منزل للبيع باش تغطي الدين.',
-            extra: 'جميع الممتلكات رجعات للسوق.'
+            title: t('bankruptEventTitle').replace('{name}', player.name),
+            message: t('bankruptEventMsg'),
+            extra: t('bankruptEventExtra')
           });
         }
         return true;
@@ -10504,8 +10932,8 @@
 
       const wentBankrupt = await new Promise(resolve => {
         const renderDebtModal = () => {
-          dom.debtSubtitle.textContent = `${player.name} عندو عجز مالي! بيع المنازل أو ارهن المدن حتى يرجع الرصيد ≥ 0 درهم.`;
-          dom.debtBalanceBadge.textContent = `${player.cash} د.م`;
+          dom.debtSubtitle.textContent = t('debtModalSub').replace('{name}', player.name);
+          dom.debtBalanceBadge.textContent = formatMAD(player.cash);
           dom.debtBalanceBadge.className = `text-base font-black ${player.cash >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
           const survived = player.cash >= 0;
@@ -10517,12 +10945,12 @@
           const liquidatable = props.filter(x => x.info.level > 0 || !x.info.mortgaged);
 
           if (survived) {
-            dom.debtAssetsList.innerHTML = '<div class="text-center py-4 text-sm font-black text-emerald-300">✅ تم تسديد الدين بالكامل! يمكنك تكمل اللعب دابا.</div>';
+            dom.debtAssetsList.innerHTML = `<div class="text-center py-4 text-sm font-black text-emerald-300">${t('debtPaidDone')}</div>`;
             return;
           }
 
           if (liquidatable.length === 0) {
-            dom.debtAssetsList.innerHTML = '<div class="text-center py-4 text-xs font-bold text-rose-300">ما بقاوش عندك ممتلكات قابلة للبيع أو الرهن.</div>';
+            dom.debtAssetsList.innerHTML = `<div class="text-center py-4 text-xs font-bold text-rose-300">${t('debtNoAssets')}</div>`;
             return;
           }
 
@@ -10535,9 +10963,9 @@
             left.innerHTML = `
               <span class="w-3 h-7 rounded shrink-0" style="background:${tile.color}"></span>
               <div class="min-w-0">
-                <div class="text-xs font-black text-white truncate">${tile.name}</div>
+                <div class="text-xs font-black text-white truncate">${getTileName(tile)}</div>
                 <div class="text-[10px] text-slate-400">
-                  ${info.level === 3 ? '🏨 فندق' : info.level === 2 ? '🏠🏠 منزلين' : info.level === 1 ? '🏠 منزل' : 'أرض بدون بناء'}
+                  ${info.level === 3 ? t('histHotel') : info.level === 2 ? t('histHouse2') : info.level === 1 ? t('histHouse1') : t('unbuiltLand')}
                 </div>
               </div>
             `;
@@ -10550,7 +10978,7 @@
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'btn-game px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs font-black';
-              b.textContent = `بيع بناء (+${ref} د.م)`;
+              b.textContent = t('sellBldgBtn').replace('{cash}', formatMAD(ref));
               b.addEventListener('click', () => {
                 handleSellBuilding(player, tile, info);
                 renderDebtModal();
@@ -10561,7 +10989,7 @@
               const b = document.createElement('button');
               b.type = 'button';
               b.className = 'btn-game px-2.5 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-xs font-black';
-              b.textContent = `🏦 رهن (+${mv} د.م)`;
+              b.textContent = t('mortgageBtnShort').replace('{cash}', formatMAD(mv));
               b.addEventListener('click', () => {
                 handleMortgageProperty(player, tile, info);
                 renderDebtModal();
@@ -10646,16 +11074,16 @@
         addLog(`🏆 مبروك! ${winner.name} فاز بلعبة دار المال!`, 'money');
         renderPlayersAndControls();
         if (state.online.active) {
-          pushOnlineState(`🏆 ${winner.name} فاز باللعبة!`);
+          pushOnlineState(t('winnerOnlineToast').replace('{name}', winner.name));
         }
         if (dom.btnOnlineRematch) {
           dom.btnOnlineRematch.classList.toggle('hidden', !(state.online.active && state.online.isHost));
         }
         await showEventModal({
           icon: '🏆',
-          title: `البطل هو: ${winner.name}!`,
-          message: `برافو ${winner.name}! حافظتي على رأس مالك وبنيتي إمبراطوريتك العقارية بنجاح.`,
-          extra: `السيولة: ${formatMAD(winner.cash)} • رأس المال الإجمالي: ${formatMAD(getNetWorth(winner))}`
+          title: t('winnerTitle').replace('{name}', winner.name),
+          message: t('winnerMsgLocal').replace('{name}', winner.name),
+          extra: t('winnerExtra').replace('{cash}', formatMAD(winner.cash)).replace('{net}', formatMAD(getNetWorth(winner)))
         });
       }
     }
@@ -10780,10 +11208,10 @@
             }
           }
         } else if (prop.ownerId === player.id) {
-          dom.centerPrompt.textContent = `${player.name} نزل فـ عقارو "${tile.name}".`;
+          dom.centerPrompt.textContent = t('landedOwnPrompt').replace('{name}', player.name).replace('{city}', getTileName(tile));
           addLog(`🏡 ${player.name} زار ممتلكاته فـ "${tile.name}".`, 'info');
         } else if (prop.mortgaged) {
-          dom.centerPrompt.textContent = `"${tile.name}" مرهونة — كراء 0 درهم!`;
+          dom.centerPrompt.textContent = t('landedMortgagedPrompt').replace('{city}', getTileName(tile));
           addLog(`🏦 ${player.name} نزل فـ "${tile.name}" (مرهونة — ما خلّص والو).`, 'info');
         } else {
           // Owned by an opponent & active -> Optional Rent Shield Choice!
@@ -10798,23 +11226,23 @@
             } else {
               const choice = await showChoiceModal({
                 icon: '🛡️',
-                title: 'عندك درع حماية! واش تستعملو دابا؟',
-                message: `نزلت فـ "${tile.name}" (ملك ${owner ? owner.name : 'خصم'}) والكراء هو ${rent} درهم. عندك ${player.shields} درع حماية:`,
+                title: t('shieldChoiceTitle'),
+                message: t('shieldChoiceMsg').replace('{city}', getTileName(tile)).replace('{owner}', owner ? owner.name : '—').replace('{rent}', formatMAD(rent)).replace('{count}', String(player.shields)),
                 options: [
                   {
                     value: 'use_shield',
                     icon: '🛡️',
-                    label: `استعمل درع الحماية الآن (الكراء 0 د.م)`,
-                    sub: `توفّر ${rent} درهم وتبقى عندك ${player.shields - 1} درع`,
-                    badge: 'مجاني',
+                    label: t('shieldUseLabel'),
+                    sub: t('shieldUseSub').replace('{rent}', formatMAD(rent)).replace('{left}', String(player.shields - 1)),
+                    badge: t('freeBadge'),
                     accentClass: 'bg-sky-950/80 hover:bg-sky-900 border-sky-400/60 text-white'
                   },
                   {
                     value: 'pay_rent',
                     icon: '💵',
-                    label: `خلّص الكراء (${rent} د.م) واحتفظ بالدرع`,
-                    sub: 'خلّي الدرع لكراء أغلى فـ الجولات الجاية',
-                    badge: `-${rent} د.م`,
+                    label: t('shieldPayLabel').replace('{rent}', formatMAD(rent)),
+                    sub: t('shieldPaySub'),
+                    badge: `-${formatMAD(rent)}`,
                     accentClass: 'bg-slate-800/90 hover:bg-slate-700 border-amber-400/40 text-amber-200'
                   }
                 ],
@@ -10827,8 +11255,8 @@
           if (useShieldNow && player.shields > 0 && rent > 0) {
             player.shields -= 1;
             SoundFX.shield();
-            dom.centerPrompt.textContent = `🛡️ ${player.name} استعمل درع الحماية ووفّر ${rent} درهم!`;
-            showBoardToast(`🛡️ ${player.name} فعّل درع الحماية فـ "${tile.name}" ووفّر ${rent} د.م!`);
+            dom.centerPrompt.textContent = t('shieldUsedPrompt').replace('{name}', player.name).replace('{rent}', formatMAD(rent));
+            showBoardToast(t('shieldUsedToast').replace('{name}', player.name).replace('{city}', getTileName(tile)).replace('{rent}', formatMAD(rent)));
             addLog(`🛡️ درع الحماية تفعل! ${player.name} ما خلّص والو فـ "${tile.name}" (وفّر ${rent} درهم).`, 'money');
             recordGameHistoryEvent({
               id: `shld_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -10859,10 +11287,10 @@
             if (tile.type === 'utility') {
               const cnt = countOwnedUtilities(prop.ownerId, true);
               const mult = cnt >= 2 ? UTILITY_MULTIPLIER_BOTH : UTILITY_MULTIPLIER_ONE;
-              dom.centerPrompt.textContent = `${tile.icon} ${player.name} خلّص فاتورة (${state.lastDiceTotal} × ${mult}) = ${rent} د.م!`;
+              dom.centerPrompt.textContent = t('utilityPaidPrompt').replace('{icon}', tile.icon).replace('{name}', player.name).replace('{dice}', String(state.lastDiceTotal)).replace('{mult}', String(mult)).replace('{rent}', formatMAD(rent));
               addLog(`${tile.icon} ${player.name} خلّص فاتورة "${tile.name}": النرد (${state.lastDiceTotal}) × ${mult} = ${rent} درهم لـ ${owner ? owner.name : 'المالك'}${cnt >= 2 ? ' (يملك الماء والكهرباء معاً!)' : ''}.`, 'warn');
             } else {
-              dom.centerPrompt.textContent = `${player.name} خلّص ${rent} درهم كراء لـ ${owner ? owner.name : 'المالك'}!`;
+              dom.centerPrompt.textContent = t('rentPaidPrompt').replace('{name}', player.name).replace('{rent}', formatMAD(rent)).replace('{owner}', owner ? owner.name : '—');
               addLog(`💰 ${player.name} خلّص كراء ${rent} درهم لـ ${owner ? owner.name : 'المالك'} فـ "${tile.name}".`, 'warn');
             }
 
@@ -10874,7 +11302,7 @@
         const amount = tile.taxAmount || 150;
         SoundFX.rent();
         player.cash -= amount;
-        dom.centerPrompt.textContent = `${player.name} خلّص ${amount} درهم لـ ${tile.name}!`;
+        dom.centerPrompt.textContent = t('taxPaidPrompt').replace('{name}', player.name).replace('{cash}', formatMAD(amount)).replace('{city}', getTileName(tile));
         addLog(`💸 ${player.name} خلّص ${amount} درهم مقابل "${tile.name}".`, 'warn');
         renderPlayersAndControls();
         await handlePotentialDebt(player, null);
@@ -10883,19 +11311,19 @@
         player.inJail = true;
         player.jailTurns = 0;
         SoundFX.rent();
-        dom.centerPrompt.textContent = `🚔 ${player.name} دخل للتوقيف!`;
+        dom.centerPrompt.textContent = t('goToJailPrompt').replace('{name}', player.name);
         addLog(`🚔 ${player.name} توجه مباشرة لخانة التوقيف.`, 'danger');
         renderBoardHighlights();
         if (!automated) {
           await showEventModal({
             icon: '🚔',
-            title: 'مخالفة وتوقيف مؤقت!',
-            message: `${player.name}، دخلتي للتوقيف! الدور الجاي تقدر تستعمل تصريح مرور VIP 🎟️، تخلص غرامة 80 د.م، ولا تجيب رقمين متشابهين.`,
-            extra: 'الموقع الحالي: نقطة التوقيف'
+            title: t('jailEnteredTitle'),
+            message: t('jailEnteredMsg').replace('{name}', player.name).replace('{cash}', formatMAD(80)),
+            extra: t('jailEnteredExtra')
           });
         }
       } else if (tile.type === 'jail') {
-        dom.centerPrompt.textContent = `${player.name} فـ مرور عادي عند نقطة التوقيف.`;
+        dom.centerPrompt.textContent = t('jailVisitingPrompt').replace('{name}', player.name);
         addLog(`🏛️ ${player.name} فـ مرور عادي عند نقطة التوقيف.`, 'info');
       } else if (tile.type === 'chance') {
         await resolveChanceCard(player, tile.deck || 'bakht');
@@ -10940,7 +11368,6 @@
 
       dom.cardDrawModal.classList.remove('hidden');
 
-      // Flip the 3D card smoothly from back to front!
       await delay(360);
       SoundFX.chance();
       dom.cardFlipInner.classList.add('is-flipped');
@@ -10977,6 +11404,7 @@
       const pool = deckCards.length > 0 ? deckCards : CHANCE_CARDS;
       const card = pool[Math.floor(Math.random() * pool.length)];
       const automated = isAutomated(player);
+      const locCard = getCardLocalized(card);
       addLog(`🎴 ${player.name} سحب بطاقة (${deckType === 'souk' ? 'مفاجأة السوق' : 'البخت'}): "${card.title}"`, 'info');
 
       // Animated 3D card draw from the board deck + read confirmation before applying effect!
@@ -10985,12 +11413,12 @@
       if (card.kind === 'jail_free') {
         player.jailFreeCards += 1;
         SoundFX.buy();
-        dom.centerPrompt.textContent = `🎟️ ${player.name} ربح تصريح مرور VIP!`;
+        dom.centerPrompt.textContent = t('wonVipPrompt').replace('{name}', player.name);
         addLog(`🎟️ ${player.name} ربح تصريح مرور VIP!`, 'money');
       } else if (card.kind === 'shield') {
         player.shields += 1;
         SoundFX.shield();
-        dom.centerPrompt.textContent = `🛡️ ${player.name} ربح درع حماية ضد الكراء!`;
+        dom.centerPrompt.textContent = t('wonShieldPrompt').replace('{name}', player.name);
         addLog(`🛡️ ${player.name} حصل على درع حماية لمرة واحدة ضد الكراء!`, 'money');
       } else if (card.kind === 'birthday') {
         const others = state.players.filter(p => !p.bankrupt && p.id !== player.id);
@@ -11005,7 +11433,7 @@
         SoundFX.buy();
         addLog(`🎂 عيد ميلاد ${player.name}! جمع +${collected} درهم هدايا من اللاعبين!`, 'money');
         if (!automated && !state.gameOver) {
-          await showEventModal({ icon: card.icon, title: card.title, message: card.msg, extra: `جمعتي +${collected} درهم! رصيدك دابا: ${formatMAD(player.cash)}` });
+          await showEventModal({ icon: card.icon, title: locCard.title, message: locCard.msg, extra: t('bdayExtra').replace('{cash}', formatMAD(collected)).replace('{bal}', formatMAD(player.cash)) });
         }
       } else if (card.kind === 'tornado') {
         SoundFX.tornado();
@@ -11026,7 +11454,7 @@
         if (seriesList.length === 0) {
           player.cash += 70;
           if (!automated) {
-            await showEventModal({ icon: '🌪️', title: 'إعصار بدون أهداف!', message: 'ما كاين حتى سلسلة مبنية عند الخصوم حالياً، خذ +70 درهم مكافأة.', extra: formatMAD(player.cash) });
+            await showEventModal({ icon: '🌪️', title: t('tornadoNoTargetTitle'), message: t('tornadoNoTargetMsg').replace('{cash}', formatMAD(70)), extra: formatMAD(player.cash) });
           }
         } else {
           let pickedSeries = seriesList[0];
@@ -11041,15 +11469,15 @@
             const opts = seriesList.map(s => ({
               value: s.key,
               icon: '🌪️',
-              label: `سلسلة ${s.group.name} (ملك ${s.owner.name})`,
-              sub: `المدن المتضررة: ${s.items.map(x => x.tile.name).join('، ')}`,
-              badge: `-${s.items.length} منزل`,
+              label: t('tornadoSeriesLbl').replace('{group}', getGroupName(s.groupId)).replace('{owner}', s.owner.name),
+              sub: t('tornadoAffectedSub').replace('{cities}', s.items.map(x => getTileName(x.tile)).join(', ')),
+              badge: t('tornadoHouseBadge').replace('{n}', String(s.items.length)),
               accentClass: 'bg-rose-950/75 hover:bg-rose-900/80 border-rose-400/50 text-white'
             }));
             const chosenKey = await showChoiceModal({
               icon: '🌪️',
-              title: 'إعصار على سلسلة كاملة!',
-              message: 'ختار سلسلة لونية مبنية عند الخصوم باش تهدم منزل واحد من كل مدينة فيها:',
+              title: t('tornadoChoiceTitle'),
+              message: t('tornadoChoiceMsg'),
               options: opts,
               allowCancel: false
             });
@@ -11058,7 +11486,7 @@
 
           pickedSeries.items.forEach(({ info }) => { info.level = Math.max(0, info.level - 1); });
           SoundFX.tornado();
-          dom.centerPrompt.textContent = `🌪️ الإعصار هدم منزلاً من كل مدينة في سلسلة ${pickedSeries.group.name} (${pickedSeries.owner.name})!`;
+          dom.centerPrompt.textContent = t('tornadoHitPrompt').replace('{group}', getGroupName(pickedSeries.groupId)).replace('{owner}', pickedSeries.owner.name);
         }
       } else if (card.kind === 'random_city') {
         const cities = BOARD_TILES.filter(t => t.type === 'property' && t.id !== player.position);
@@ -11074,18 +11502,16 @@
             SoundFX.train();
           }
           state.selectedTileId = targetCity.id;
-          dom.centerPrompt.textContent = passedStart
-            ? `${card.icon} ${player.name} سافر لـ "${targetCity.name}" وفات على الانطلاق (+200 د.م)!`
-            : `${card.icon} ${player.name} نزل فـ مدينة عشوائية: "${targetCity.name}"!`;
+          dom.centerPrompt.textContent = (passedStart ? t('randCityGoPrompt') : t('randCityPrompt')).replace('{icon}', card.icon).replace('{name}', player.name).replace('{city}', getTileName(targetCity));
           renderBoardHighlights();
           renderPlayersAndControls();
           renderInspector();
           if (!automated) {
             await showEventModal({
               icon: card.icon,
-              title: card.title,
-              message: `وصلتي مباشرة لمدينة "${targetCity.name}"${passedStart ? ' وفّتي على خانة الانطلاق فـ الطريق!' : '!'}`,
-              extra: passedStart ? `🎁 مكافأة الانطلاق: +200 درهم! رصيدك: ${formatMAD(player.cash)}` : `المدينة: ${targetCity.name} (${targetCity.price} د.م)`
+              title: locCard.title,
+              message: (passedStart ? t('randCityModalGoMsg') : t('randCityModalMsg')).replace('{city}', getTileName(targetCity)),
+              extra: passedStart ? t('randCityGoExtra').replace('{bal}', formatMAD(player.cash)) : `${getTileName(targetCity)} (${formatMAD(targetCity.price)})`
             });
           }
           await resolveLandingTile(player, targetCity);
@@ -11103,7 +11529,7 @@
         if (targets.length === 0) {
           player.cash += 80;
           if (!automated) {
-            await showEventModal({ icon: '🏷️', title: 'بطاقة تخفيض -50%', message: 'ما كاين حتى مدينة متاحة للتخفيض حالياً! خذ +80 درهم تعويض.', extra: formatMAD(player.cash) });
+            await showEventModal({ icon: '🏷️', title: t('discNoTargetTitle'), message: t('discNoTargetMsg').replace('{cash}', formatMAD(80)), extra: formatMAD(player.cash) });
           }
         } else {
           targets.sort((a, b) => computeTileRent(b.tile, b.info) - computeTileRent(a.tile, a.info));
@@ -11116,16 +11542,16 @@
               return {
                 value: item.tile.id,
                 icon: '🏷️',
-                label: `${item.tile.name} (ملك ${item.owner.name})`,
-                sub: `الكراء الحالي: ${curRent} د.م ← غادي يولي ${halfRent} د.م لمدة ${DISCOUNT_50_ROUNDS} دورات`,
-                badge: `${DISCOUNT_50_ROUNDS} دورات`,
+                label: `${getTileName(item.tile)} (${item.owner.name})`,
+                sub: t('discOptSub').replace('{cur}', formatMAD(curRent)).replace('{half}', formatMAD(halfRent)).replace('{rounds}', String(DISCOUNT_50_ROUNDS)),
+                badge: t('discRoundsBadge').replace('{rounds}', String(DISCOUNT_50_ROUNDS)),
                 accentClass: 'bg-cyan-950/75 hover:bg-cyan-900/80 border-cyan-400/50 text-white'
               };
             });
             const chosenId = await showChoiceModal({
               icon: '🏷️',
-              title: `تخفيض -50% على الكراء (${DISCOUNT_50_ROUNDS} دورات)!`,
-              message: `ختار أي مدينة مملوكة باش أي لاعب ينزل عليها يخلّص نص الكراء فقط لمدة ${DISCOUNT_50_ROUNDS} دورات:`,
+              title: t('discChoiceTitle').replace('{rounds}', String(DISCOUNT_50_ROUNDS)),
+              message: t('discChoiceMsg').replace('{rounds}', String(DISCOUNT_50_ROUNDS)),
               options: opts,
               allowCancel: false
             });
@@ -11135,14 +11561,14 @@
           picked.info.discount50RoundsLeft = DISCOUNT_50_ROUNDS;
           SoundFX.chance();
           const newRent = computeTileRent(picked.tile, picked.info);
-          dom.centerPrompt.textContent = `🏷️ تخفيض -50% على "${picked.tile.name}" لمدة ${DISCOUNT_50_ROUNDS} دورات! الكراء ولا ${newRent} د.م!`;
+          dom.centerPrompt.textContent = t('discAppliedPrompt').replace('{city}', getTileName(picked.tile)).replace('{rounds}', String(DISCOUNT_50_ROUNDS)).replace('{rent}', formatMAD(newRent));
         }
       } else if (card.kind === 'mystery_gift') {
         const prizes = [
-          { type: 'cash', amount: 150, label: '+150 درهم 💵' },
-          { type: 'shield', label: 'درع حماية من الكراء 🛡️' },
-          { type: 'jail_free', label: 'تصريح مرور VIP 🎟️' },
-          { type: 'cash', amount: 220, label: '+220 درهم 💎' }
+          { type: 'cash', amount: 150, label: `+${formatMAD(150)} 💵` },
+          { type: 'shield', label: `${t('shieldTooltip')} 🛡️` },
+          { type: 'jail_free', label: `${t('vipTooltip')} 🎟️` },
+          { type: 'cash', amount: 220, label: `+${formatMAD(220)} 💎` }
         ];
         // Shuffle 3 boxes
         const shuffled = prizes.sort(() => Math.random() - 0.5).slice(0, 3);
@@ -11151,12 +11577,12 @@
         if (!automated) {
           const pickedIdx = await showChoiceModal({
             icon: '🎁',
-            title: 'صناديق الهدايا المغربية!',
-            message: 'ختار واحد من هاد 3 صناديق المفاجأة وربح هديتك:',
+            title: t('giftChoiceTitle'),
+            message: t('giftChoiceMsg'),
             options: [
-              { value: 0, icon: '🎁', label: 'الصندوق الذهبي #1', sub: 'هدية مخفية بالداخل...', badge: 'افتح', accentClass: 'bg-amber-950/70 hover:bg-amber-900/80 border-amber-400/50 text-white' },
-              { value: 1, icon: '🎀', label: 'الصندوق الزمردي #2', sub: 'هدية مخفية بالداخل...', badge: 'افتح', accentClass: 'bg-emerald-950/70 hover:bg-emerald-900/80 border-emerald-400/50 text-white' },
-              { value: 2, icon: '💎', label: 'الصندوق الملكي #3', sub: 'هدية مخفية بالداخل...', badge: 'افتح', accentClass: 'bg-indigo-950/70 hover:bg-indigo-900/80 border-indigo-400/50 text-white' }
+              { value: 0, icon: '🎁', label: t('giftBox1'), sub: t('giftBoxSub'), badge: t('giftBoxBadge'), accentClass: 'bg-amber-950/70 hover:bg-amber-900/80 border-amber-400/50 text-white' },
+              { value: 1, icon: '🎀', label: t('giftBox2'), sub: t('giftBoxSub'), badge: t('giftBoxBadge'), accentClass: 'bg-emerald-950/70 hover:bg-emerald-900/80 border-emerald-400/50 text-white' },
+              { value: 2, icon: '💎', label: t('giftBox3'), sub: t('giftBoxSub'), badge: t('giftBoxBadge'), accentClass: 'bg-indigo-950/70 hover:bg-indigo-900/80 border-indigo-400/50 text-white' }
             ],
             allowCancel: false
           });
@@ -11170,15 +11596,13 @@
 
         addLog(`🎁 ${player.name} فتح صندوق الهدايا وربح: ${chosenPrize.label}!`, 'money');
         if (!automated) {
-          await showEventModal({ icon: '🎁', title: 'مبروك هديتك!', message: `فتحت الصندوق ولقيتي فيه: ${chosenPrize.label}`, extra: `رصيدك: ${formatMAD(player.cash)}` });
+          await showEventModal({ icon: '🎁', title: t('giftWonTitle'), message: t('giftWonMsg').replace('{prize}', chosenPrize.label), extra: `${t('auctionCashLbl')} ${formatMAD(player.cash)}` });
         }
       } else if (card.kind === 'cash') {
         player.cash += card.deltaCash;
         if (card.deltaCash >= 0) SoundFX.buy();
         else SoundFX.rent();
-        dom.centerPrompt.textContent = card.deltaCash >= 0
-          ? `✨ ${player.name} ربح +${card.deltaCash} د.م!`
-          : `💸 ${player.name} خلّص ${Math.abs(card.deltaCash)} د.م!`;
+        dom.centerPrompt.textContent = (card.deltaCash >= 0 ? t('cardCashGainPrompt') : t('cardCashPayPrompt')).replace('{name}', player.name).replace('{cash}', formatMAD(Math.abs(card.deltaCash)));
         addLog(
           card.deltaCash >= 0
             ? `✨ ${player.name} ربح +${card.deltaCash} درهم من البطاقة.`
@@ -11191,7 +11615,7 @@
         player.position = 0;
         player.cash += 200;
         SoundFX.buy();
-        dom.centerPrompt.textContent = `🚀 ${player.name} تقدم مباشرة للانطلاق (+200 د.م)!`;
+        dom.centerPrompt.textContent = t('cardGoStartPrompt').replace('{name}', player.name);
         addLog(`🚀 ${player.name} تقدم مباشرة للانطلاق وخدا +200 درهم!`, 'money');
       } else if (card.kind === 'nearest_station') {
         let nextSt = STATION_TILE_IDS.find(id => id > player.position);
@@ -11203,7 +11627,7 @@
         player.position = nextSt;
         SoundFX.train();
         const stTile = BOARD_TILES[nextSt];
-        dom.centerPrompt.textContent = `🚆 ${player.name} وصل بقطار البراق إلى "${stTile.name}"!`;
+        dom.centerPrompt.textContent = t('cardTrainPrompt').replace('{name}', player.name).replace('{city}', getTileName(stTile));
         addLog(`🚆 ${player.name} وصل بالقطار السريع إلى "${stTile.name}"!`, 'train');
         renderBoardHighlights();
         await resolveLandingTile(player, stTile);
@@ -11212,7 +11636,7 @@
         player.inJail = true;
         player.jailTurns = 0;
         SoundFX.rent();
-        dom.centerPrompt.textContent = `🚧 ${player.name} توجه مباشرة لنقطة التوقيف!`;
+        dom.centerPrompt.textContent = t('cardJailPrompt').replace('{name}', player.name);
         addLog(`🚧 ${player.name} دخل للتوقيف بسبب البطاقة.`, 'danger');
       }
     }
@@ -11323,7 +11747,7 @@
         // Still in jail? Roll for doubles to escape
         let escapedJailViaRoll = false;
         if (player.inJail) {
-          dom.centerPrompt.textContent = `🚧 ${player.name} كيحاول يجيب رقمين متشابهين...`;
+          dom.centerPrompt.textContent = t('jailTryingDoubles').replace('{name}', player.name);
           const jailRoll = await animateDiceRoll3D(automated);
           player.jailTurns += 1;
           if (jailRoll.d1 === jailRoll.d2 || player.jailTurns >= 2) {
@@ -11333,7 +11757,7 @@
             addLog(`🔓 ${player.name} خرج من التوقيف (${jailRoll.d1 === jailRoll.d2 ? 'رقمين متشابهين' : 'انتهت المدة'})!`, 'money');
           } else {
             addLog(`🔒 ${player.name} باقي فـ التوقيف (جاب ${jailRoll.d1} و ${jailRoll.d2}).`, 'warn');
-            dom.centerPrompt.textContent = `${player.name} باقي فـ التوقيف هاد الجولة.`;
+            dom.centerPrompt.textContent = t('jailStillIn').replace('{name}', player.name);
             state.lastDie1 = jailRoll.d1;
             state.lastDie2 = jailRoll.d2;
             const jAnimId = `jr_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
@@ -11353,7 +11777,7 @@
         }
 
         // Main Dice Roll
-        dom.centerPrompt.textContent = `🎲 ${player.name} كيرمي النرد...`;
+        dom.centerPrompt.textContent = t('rollingDicePrompt').replace('{name}', player.name);
         const { d1, d2, total } = await animateDiceRoll3D(automated);
         state.lastDie1 = d1;
         state.lastDie2 = d2;
@@ -11373,16 +11797,16 @@
             state.doublesCount = 0;
             state.extraRollPending = false;
             SoundFX.rent();
-            dom.centerPrompt.textContent = `🚔 ${player.name} جاب المتشابهين 3 مرات ومشى للتوقيف!`;
+            dom.centerPrompt.textContent = t('tripleDoublesPrompt').replace('{name}', player.name);
             addLog(`🚔 مخالفة سرعة! ${player.name} جاب رقمين متشابهين 3 مرات متتالية ودخل مباشرة للتوقيف!`, 'danger');
             renderBoardHighlights();
             renderPlayersAndControls();
             if (!automated) {
               await showEventModal({
                 icon: '🚔',
-                title: '3 مرات أرقام متشابهة — للتوقيف!',
-                message: `${player.name}، جبتي رقمين متشابهين 3 مرات متتالية! حسب قواعد دار المال، تمشي مباشرة لخانة التوقيف.`,
-                extra: 'ينتهي دورك الآن'
+                title: t('tripleDoublesTitle'),
+                message: t('tripleDoublesMsg').replace('{name}', player.name),
+                extra: t('tripleDoublesExtra')
               });
             }
             const jail3Id = `j3_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
@@ -11438,7 +11862,7 @@
         // Grant extra roll if rolled doubles (< 3) and didn't go to jail or bankrupt!
         if (isDoubles && !player.inJail && !player.bankrupt && !state.gameOver) {
           state.extraRollPending = true;
-          dom.centerPrompt.textContent = `🎲✨ رقمين متشابهين (${d1} و ${d2})! ${player.name} عندو فرصة يلعب مرة أخرى!`;
+          dom.centerPrompt.textContent = t('doublesAgainPrompt').replace('{d1}', String(d1)).replace('{d2}', String(d2)).replace('{name}', player.name);
         }
       } catch (err) {
         console.error('Turn error recovered safely:', err);
@@ -11585,7 +12009,7 @@
               delete info.discount50RoundsLeft;
               const expiredTile = BOARD_TILES[Number(tId)];
               if (expiredTile) {
-                showBoardToast(`🏷️ انتهت مدة تخفيض -50% على "${expiredTile.name}" ورجع الكراء العادي.`);
+                showBoardToast(t('discExpiredToast').replace('{city}', getTileName(expiredTile)));
               }
             }
           }
@@ -11620,7 +12044,7 @@
       for (let i = 0; i < state.setupCount; i++) {
         if (!state.setupConfigs[i]) {
           state.setupConfigs[i] = {
-            name: `لاعب ${i + 1}`,
+            name: localizePlayerName(`لاعب ${i + 1}`, true),
             isBot: true,
             charId: MOROCCAN_CHARACTERS[i % MOROCCAN_CHARACTERS.length].id
           };
@@ -12154,7 +12578,7 @@
           const wasReceiver = pt.toId === state.online.mySlot;
           state.online.pendingTrade = null;
           closeTradeModal(false);
-          pushOnlineState(wasReceiver ? '❌ تم رفض عرض الصفقة.' : '🚫 تم إلغاء عرض الصفقة.');
+          pushOnlineState(wasReceiver ? t('tradeRejectedToast') : t('tradeCancelledToast'));
           return;
         }
         closeTradeModal();
@@ -12190,7 +12614,7 @@
           if (state.online.active && state.online.pendingTrade) {
             state.online.pendingTrade = null;
             closeTradeModal(false);
-            pushOnlineState('🚫 تم إلغاء عرض الصفقة.');
+            pushOnlineState(t('tradeCancelledToast'));
           }
         });
       }
