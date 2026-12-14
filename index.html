@@ -166,6 +166,27 @@
       transform-style: preserve-3d;
     }
 
+    /* 3D Mode: Extra-clear tile readability on longer tilted board */
+    html[data-view="3d"] .board-3d-slab {
+      max-width: 1040px;
+    }
+    html[data-view="3d"] .tile-card .tile-name {
+      font-size: 9px;
+      line-height: 1.15;
+    }
+    html[data-view="3d"] .tile-card .tile-meta {
+      font-size: 8.5px;
+      line-height: 1.1;
+    }
+    @media (min-width: 640px) {
+      html[data-view="3d"] .tile-card .tile-name {
+        font-size: 10.5px;
+      }
+      html[data-view="3d"] .tile-card .tile-meta {
+        font-size: 9.5px;
+      }
+    }
+
     /* Raised Flat Tile Block */
     .tile-card {
       direction: rtl;
@@ -1406,6 +1427,8 @@
     html[data-theme="light"] .text-slate-500 { color: #64748b !important; }
     html[data-theme="light"] .text-amber-300,
     html[data-theme="light"] .text-amber-200 { color: #b45309 !important; }
+    html[data-theme="light"] .text-yellow-300,
+    html[data-theme="light"] .text-yellow-200 { color: #a16207 !important; }
     html[data-theme="light"] .text-emerald-300,
     html[data-theme="light"] .text-emerald-400,
     html[data-theme="light"] .text-emerald-200 { color: #047857 !important; }
@@ -2053,7 +2076,13 @@
               </div>
               <span id="tradeCashLabel" class="text-sm font-black text-amber-300">0 د.م</span>
             </div>
-            <input id="tradeCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider" style="--slider-color:#6366f1; --slider-glow:rgba(99,102,241,0.55); --pct:0%;" />
+            <div class="flex items-center gap-1.5" dir="ltr">
+              <button id="btnTradeCashMinus50" type="button" class="btn-game px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-[11px] font-black text-rose-300 shrink-0">-50</button>
+              <button id="btnTradeCashMinus10" type="button" aria-label="Decrease price" class="btn-game w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-indigo-400/50 text-base font-black text-white flex items-center justify-center shrink-0">−</button>
+              <input id="tradeCashSlider" type="range" min="0" max="1500" step="10" value="0" class="volume-slider flex-1 min-w-0" style="--slider-color:#6366f1; --slider-glow:rgba(99,102,241,0.55); --pct:0%;" />
+              <button id="btnTradeCashPlus10" type="button" aria-label="Increase price" class="btn-game w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-indigo-400/50 text-base font-black text-white flex items-center justify-center shrink-0">+</button>
+              <button id="btnTradeCashPlus50" type="button" class="btn-game px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-[11px] font-black text-emerald-300 shrink-0">+50</button>
+            </div>
 
             <!-- Inline AI Negotiation Reply -->
             <div id="aiNegotiationBox" class="hidden rounded-xl p-2 border text-xs space-y-2">
@@ -2129,7 +2158,13 @@
               <span class="font-extrabold text-indigo-300">🔊 تفاوض على الثمن:</span>
               <span id="incomingCounterCashLabel" class="text-sm font-black text-amber-300">0 د.م</span>
             </div>
-            <input id="incomingCounterSlider" type="range" min="0" max="1000" step="10" value="0" class="volume-slider" style="--slider-color:#6366f1; --slider-glow:rgba(99,102,241,0.55); --pct:0%;" />
+            <div class="flex items-center gap-1.5" dir="ltr">
+              <button id="btnIncomingMinus50" type="button" class="btn-game px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-[11px] font-black text-rose-300 shrink-0">-50</button>
+              <button id="btnIncomingMinus10" type="button" aria-label="Decrease counter price" class="btn-game w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-indigo-400/50 text-base font-black text-white flex items-center justify-center shrink-0">−</button>
+              <input id="incomingCounterSlider" type="range" min="0" max="1000" step="10" value="0" class="volume-slider flex-1 min-w-0" style="--slider-color:#6366f1; --slider-glow:rgba(99,102,241,0.55); --pct:0%;" />
+              <button id="btnIncomingPlus10" type="button" aria-label="Increase counter price" class="btn-game w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-indigo-400/50 text-base font-black text-white flex items-center justify-center shrink-0">+</button>
+              <button id="btnIncomingPlus50" type="button" class="btn-game px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-[11px] font-black text-emerald-300 shrink-0">+50</button>
+            </div>
             <div id="incomingBotReply" class="hidden text-[11px] font-bold text-amber-200 bg-amber-950/45 border border-amber-400/35 rounded-lg px-2.5 py-1.5"></div>
             <button id="btnSendPriceCounter" type="button" class="btn-game w-full py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs">
               💬 اقترح هذا الثمن
@@ -6532,6 +6567,7 @@
         else { tilt = '14deg'; rotZ = '0deg'; scale = '0.97'; }
       }
 
+      document.documentElement.dataset.view = idx === 0 ? '2d' : '3d';
       document.documentElement.style.setProperty('--board-tilt', tilt);
       document.documentElement.style.setProperty('--board-rot-z', rotZ);
       document.documentElement.style.setProperty('--board-scale', scale);
@@ -6547,34 +6583,58 @@
 
       const mode = state.layoutMode;
       const is2D = (state.cameraIndex % CAMERA_PRESETS.length) === 0;
-      const padX = mode === 'phone-portrait' ? 6 : mode === 'phone-landscape' ? 8 : 16;
+      const padX = mode === 'phone-portrait' ? 6 : mode === 'phone-landscape' ? 8 : 14;
       const padY = is2D
         ? (mode === 'phone-portrait' || mode === 'phone-landscape' ? 6 : 12)
-        : (mode === 'phone-portrait' || mode === 'phone-landscape' ? 14 : 24);
+        : (mode === 'phone-portrait' || mode === 'phone-landscape' ? 6 : 10);
 
       const availW = Math.max(120, stageW - padX);
       const availH = Math.max(120, stageH - padY);
 
-      // True 10x10 square board (11x11 grid = 40 tiles)
-      const ratio = mode === 'phone-portrait'
-        ? 0.98
-        : mode === 'phone-landscape'
-          ? 1.08
-          : mode === 'tablet-portrait'
-            ? 1.05
-            : 1.08;
+      if (is2D) {
+        // Clean 2D top-down square board
+        const ratio = mode === 'phone-portrait'
+          ? 0.98
+          : mode === 'phone-landscape'
+            ? 1.08
+            : mode === 'tablet-portrait'
+              ? 1.05
+              : 1.08;
 
-      const maxCapW = mode === 'desktop' ? 920 : availW;
-      let w = Math.min(availW, maxCapW);
-      let h = w / ratio;
-      if (h > availH) {
-        h = availH;
-        w = h * ratio;
+        const maxCapW = mode === 'desktop' ? 920 : availW;
+        let w = Math.min(availW, maxCapW);
+        let h = w / ratio;
+        if (h > availH) {
+          h = availH;
+          w = h * ratio;
+        }
+        dom.boardSlab3D.style.aspectRatio = 'auto';
+        dom.boardSlab3D.style.width = `${Math.floor(w)}px`;
+        dom.boardSlab3D.style.height = `${Math.floor(h)}px`;
+      } else {
+        // 3D Mode: Make the board longer vertically to compensate for rotateX perspective
+        // foreshortening so every city name and price along all 4 sides looks crystal-clear!
+        const tiltStretch = (mode === 'phone-portrait' || mode === 'phone-landscape') ? 1.08 : 1.15;
+        const maxH = availH * tiltStretch;
+        const ratio3D = mode === 'phone-portrait'
+          ? 0.86
+          : mode === 'phone-landscape'
+            ? 0.96
+            : mode === 'tablet-portrait'
+              ? 0.90
+              : 0.94;
+
+        const maxCapW = mode === 'desktop' ? 1040 : availW;
+        let h = maxH;
+        let w = h * ratio3D;
+        if (w > Math.min(availW, maxCapW)) {
+          w = Math.min(availW, maxCapW);
+          h = Math.min(maxH, w / ratio3D);
+        }
+        dom.boardSlab3D.style.aspectRatio = 'auto';
+        dom.boardSlab3D.style.width = `${Math.floor(w)}px`;
+        dom.boardSlab3D.style.height = `${Math.floor(h)}px`;
       }
-
-      dom.boardSlab3D.style.aspectRatio = 'auto';
-      dom.boardSlab3D.style.width = `${Math.floor(w)}px`;
-      dom.boardSlab3D.style.height = `${Math.floor(h)}px`;
     }
 
     function setPlayersDrawer(open) {
@@ -10443,6 +10503,23 @@
         updateTradeSummary();
       });
 
+      const stepTradeCash = (delta) => {
+        if (!dom.tradeCashSlider) return;
+        const min = Number(dom.tradeCashSlider.min) || 0;
+        const max = Number(dom.tradeCashSlider.max) || 0;
+        const cur = Number(dom.tradeCashSlider.value) || 0;
+        const next = Math.max(min, Math.min(max, cur + delta));
+        if (next === cur) return;
+        SoundFX.click();
+        dom.tradeCashSlider.value = String(next);
+        dom.aiNegotiationBox.classList.add('hidden');
+        updateTradeSummary();
+      };
+      document.getElementById('btnTradeCashMinus50')?.addEventListener('click', () => stepTradeCash(-50));
+      document.getElementById('btnTradeCashMinus10')?.addEventListener('click', () => stepTradeCash(-10));
+      document.getElementById('btnTradeCashPlus10')?.addEventListener('click', () => stepTradeCash(10));
+      document.getElementById('btnTradeCashPlus50')?.addEventListener('click', () => stepTradeCash(50));
+
       dom.btnAcceptAICounter.addEventListener('click', () => {
         if (state.trade.lastAICounter) {
           executeTrade(state.trade.lastAICounter);
@@ -10471,6 +10548,22 @@
       dom.incomingCounterSlider.addEventListener('input', () => {
         updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
       });
+
+      const stepIncomingCash = (delta) => {
+        if (!dom.incomingCounterSlider) return;
+        const min = Number(dom.incomingCounterSlider.min) || 0;
+        const max = Number(dom.incomingCounterSlider.max) || 0;
+        const cur = Number(dom.incomingCounterSlider.value) || 0;
+        const next = Math.max(min, Math.min(max, cur + delta));
+        if (next === cur) return;
+        SoundFX.click();
+        dom.incomingCounterSlider.value = String(next);
+        updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
+      };
+      document.getElementById('btnIncomingMinus50')?.addEventListener('click', () => stepIncomingCash(-50));
+      document.getElementById('btnIncomingMinus10')?.addEventListener('click', () => stepIncomingCash(-10));
+      document.getElementById('btnIncomingPlus10')?.addEventListener('click', () => stepIncomingCash(10));
+      document.getElementById('btnIncomingPlus50')?.addEventListener('click', () => stepIncomingCash(50));
 
       dom.btnSendPriceCounter.addEventListener('click', () => {
         const offer = state.trade.pendingOffer;
