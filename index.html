@@ -368,6 +368,23 @@
         drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85));
     }
 
+    /* Smooth snappy hop arc for character movement */
+    .pawn-3d.pawn-step .pawn-3d-figure {
+      animation: pawnStepArc 0.16s cubic-bezier(0.25, 0.85, 0.38, 1) forwards;
+    }
+    .pawn-3d.pawn-step .pawn-3d-shadow {
+      animation: pawnStepShadow 0.16s ease-in-out forwards;
+    }
+    @keyframes pawnStepArc {
+      0%   { transform: translateZ(7px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-3px) scale(1.1, 0.9); }
+      45%  { transform: translateZ(30px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-18px) scale(1.06, 1.18); }
+      100% { transform: translateZ(8px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-4px) scale(1.08, 1.08); }
+    }
+    @keyframes pawnStepShadow {
+      0%, 100% { transform: translateZ(1px) scale(1); opacity: 0.65; }
+      45%      { transform: translateZ(1px) scale(0.5); opacity: 0.25; }
+    }
+
     @keyframes pawnFloat3D {
       0%, 100% {
         transform: translateZ(8px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-4px) scale(1.08);
@@ -619,58 +636,75 @@
        3D FLOATING DICE (Player Turn) -> DROP -> CRISP 2D DICE (After Roll)
        ===================================================================== */
     .dice-scene-3d {
-      --die-size: 48px;
-      --die-half: 24px;
+      --die-size: 46px;
       width: var(--die-size);
       height: var(--die-size);
-      perspective: 440px;
+      perspective: 520px;
+      perspective-origin: 50% 50%;
+      transform-style: flat;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     @media (min-width: 640px) {
       .dice-scene-3d {
-        --die-size: 54px;
-        --die-half: 27px;
+        --die-size: 50px;
       }
     }
 
-    /* True 6-Faced 3D Floating Cube (shown when it's a player's turn to roll) */
+    /* True Solid 6-Faced 3D Floating Cube (mathematically locked to --die-size!) */
     .die-3d-shell {
-      width: 100%;
-      height: 100%;
+      width: var(--die-size);
+      height: var(--die-size);
       position: relative;
       transform-style: preserve-3d;
       display: none;
     }
 
+    /* Solid inner core planes so ZERO dark gaps ever show through cube seams/corners */
+    .die-3d-core {
+      position: absolute;
+      inset: 1px;
+      background: #e2e8f0;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+    .die-3d-core.cx { transform: rotateX(90deg); }
+    .die-3d-core.cy { transform: rotateY(90deg); }
+    .die-3d-core.cz { transform: translateZ(0px); }
+
     .die-3d-face {
       position: absolute;
-      inset: 0;
-      border-radius: 10px;
-      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
-      border: 2px solid #f59e0b;
-      box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.95), inset 0 -2px 4px rgba(15, 23, 42, 0.14);
+      top: 0;
+      left: 0;
+      width: var(--die-size);
+      height: var(--die-size);
+      box-sizing: border-box;
+      border-radius: 5px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 58%, #e2e8f0 100%);
+      border: 1.5px solid #f59e0b;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.85), inset 0 -2px 5px rgba(15, 23, 42, 0.16);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
       padding: 6px;
       gap: 2.5px;
-      backface-visibility: hidden;
+      backface-visibility: visible;
     }
 
-    .die-3d-face.f1 { transform: rotateY(0deg) translateZ(var(--die-half)); }
-    .die-3d-face.f2 { transform: rotateY(90deg) translateZ(var(--die-half)); }
-    .die-3d-face.f3 { transform: rotateX(90deg) translateZ(var(--die-half)); }
-    .die-3d-face.f4 { transform: rotateX(-90deg) translateZ(var(--die-half)); }
-    .die-3d-face.f5 { transform: rotateY(-90deg) translateZ(var(--die-half)); }
-    .die-3d-face.f6 { transform: rotateY(180deg) translateZ(var(--die-half)); }
+    .die-3d-face.f1 { transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2)); }
+    .die-3d-face.f2 { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2)); }
+    .die-3d-face.f3 { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2)); }
+    .die-3d-face.f4 { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2)); }
+    .die-3d-face.f5 { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2)); }
+    .die-3d-face.f6 { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2)); }
 
     .die-float-shadow {
       position: absolute;
-      bottom: -10px;
+      bottom: -11px;
       left: 50%;
       width: 78%;
       height: 10px;
@@ -683,19 +717,19 @@
     }
 
     @keyframes dieFloatOrbitA {
-      0%   { transform: translateY(-6px) rotateX(-24deg) rotateY(25deg) rotateZ(0deg); }
-      25%  { transform: translateY(-13px) rotateX(18deg) rotateY(115deg) rotateZ(8deg); }
-      50%  { transform: translateY(-5px) rotateX(34deg) rotateY(205deg) rotateZ(-6deg); }
-      75%  { transform: translateY(-12px) rotateX(-16deg) rotateY(295deg) rotateZ(5deg); }
-      100% { transform: translateY(-6px) rotateX(-24deg) rotateY(385deg) rotateZ(0deg); }
+      0%   { transform: translateY(-2px) rotateX(-24deg) rotateY(25deg) rotateZ(0deg); }
+      25%  { transform: translateY(-7px) rotateX(18deg) rotateY(115deg) rotateZ(6deg); }
+      50%  { transform: translateY(-1px) rotateX(32deg) rotateY(205deg) rotateZ(-5deg); }
+      75%  { transform: translateY(-6px) rotateX(-16deg) rotateY(295deg) rotateZ(4deg); }
+      100% { transform: translateY(-2px) rotateX(-24deg) rotateY(385deg) rotateZ(0deg); }
     }
 
     @keyframes dieFloatOrbitB {
-      0%   { transform: translateY(-10px) rotateX(28deg) rotateY(-30deg) rotateZ(4deg); }
-      25%  { transform: translateY(-4px) rotateX(-22deg) rotateY(-120deg) rotateZ(-8deg); }
-      50%  { transform: translateY(-12px) rotateX(-34deg) rotateY(-210deg) rotateZ(6deg); }
-      75%  { transform: translateY(-5px) rotateX(18deg) rotateY(-300deg) rotateZ(-4deg); }
-      100% { transform: translateY(-10px) rotateX(28deg) rotateY(-390deg) rotateZ(4deg); }
+      0%   { transform: translateY(-6px) rotateX(26deg) rotateY(-30deg) rotateZ(4deg); }
+      25%  { transform: translateY(-1px) rotateX(-20deg) rotateY(-120deg) rotateZ(-6deg); }
+      50%  { transform: translateY(-7px) rotateX(-32deg) rotateY(-210deg) rotateZ(5deg); }
+      75%  { transform: translateY(-2px) rotateX(18deg) rotateY(-300deg) rotateZ(-4deg); }
+      100% { transform: translateY(-6px) rotateX(26deg) rotateY(-390deg) rotateZ(4deg); }
     }
 
     @keyframes dieFloatShadowPulse {
@@ -1031,8 +1065,7 @@
 
     [data-layout="phone-portrait"] .dice-scene-3d,
     [data-layout="phone-landscape"] .dice-scene-3d {
-      --die-size: 38px;
-      --die-half: 19px;
+      --die-size: 36px;
     }
 
     [data-layout="phone-portrait"] .cube-3d,
@@ -1191,13 +1224,13 @@
 
     /* Compact height safeguard for laptops & shorter portrait tablets */
     @media (max-height: 760px) and (min-width: 1024px) {
-      .dice-scene-3d { width: 44px; height: 44px; }
+      .dice-scene-3d { --die-size: 42px; }
       #centerBrandTitle { font-size: 1.15rem; }
       #centerPrompt { font-size: 12px; min-height: 1.5rem; }
       .board-center { padding: 8px 10px !important; }
     }
     @media (max-height: 900px) {
-      [data-layout="tablet-portrait"] .dice-scene-3d { width: 42px; height: 42px; }
+      [data-layout="tablet-portrait"] .dice-scene-3d { --die-size: 40px; }
       [data-layout="tablet-portrait"] #centerBrandTitle { font-size: 1.1rem; }
       [data-layout="tablet-portrait"] .board-center { padding: 8px !important; }
     }
@@ -1562,8 +1595,8 @@
                     </div>
 
                     <!-- 3D Floating Dice on Player Turn -> Drop to Turn 2D! -->
-                    <div class="flex flex-col items-center gap-1">
-                      <div id="diceTapArea" title="Tap or Drop Dice to Roll" class="dice-mode-2d flex items-center justify-center gap-4 sm:gap-7 py-1.5 cursor-pointer select-none">
+                    <div class="flex flex-col items-center gap-1.5 mt-1">
+                      <div id="diceTapArea" title="Tap or Drop Dice to Roll" class="dice-mode-2d flex items-center justify-center gap-6 sm:gap-9 py-2.5 cursor-pointer select-none">
                         <div class="dice-scene-3d">
                           <div id="die3dShell1" class="die-3d-shell"></div>
                           <div id="dieCube1" class="cube-3d"></div>
@@ -3108,6 +3141,73 @@
       return ch.desc || '';
     }
 
+    const KNOWN_PLAYER_NAMES = [
+      { ar: 'أمين',   fr: 'Amine',   en: 'Amine' },
+      { ar: 'ياسين',  fr: 'Yassine', en: 'Yassine' },
+      { ar: 'كنزة',   fr: 'Kenza',   en: 'Kenza' },
+      { ar: 'عمر',    fr: 'Omar',    en: 'Omar' },
+      { ar: 'سلمى',   fr: 'Salma',   en: 'Salma' },
+      { ar: 'نادية',  fr: 'Nadia',   en: 'Nadia' },
+      { ar: 'طارق',   fr: 'Tarik',   en: 'Tarik' },
+      { ar: 'ليلى',   fr: 'Leila',   en: 'Leila' },
+      { ar: 'كريم',   fr: 'Karim',   en: 'Karim' },
+      { ar: 'سعد',    fr: 'Saad',    en: 'Saad' }
+    ];
+
+    function getBotSuffix(lang = currentLang) {
+      return lang === 'ar' ? '(روبوت)' : '(Bot)';
+    }
+
+    function localizePlayerName(rawName, isBot = false, lang = currentLang) {
+      const text = String(rawName || '').trim();
+      if (!text) {
+        if (isBot) return lang === 'ar' ? 'روبوت' : 'Bot';
+        return lang === 'ar' ? 'لاعب' : lang === 'fr' ? 'Joueur' : 'Player';
+      }
+      const hasBotTag = /\((روبوت|Bot|Robot)\)/i.test(text);
+      let base = text.replace(/\s*\((روبوت|Bot|Robot)\)\s*/gi, '').trim();
+
+      const genericPlayerMatch = base.match(/^(?:لاعب|Joueur|Player)\s+(\d+)$/i);
+      const genericBotMatch = base.match(/^(?:روبوت|Bot|Robot)\s+(\d+)$/i);
+      if (genericPlayerMatch) {
+        const n = genericPlayerMatch[1];
+        base = lang === 'ar' ? `لاعب ${n}` : lang === 'fr' ? `Joueur ${n}` : `Player ${n}`;
+      } else if (genericBotMatch) {
+        const n = genericBotMatch[1];
+        base = lang === 'ar' ? `روبوت ${n}` : `Bot ${n}`;
+      } else {
+        const matched = KNOWN_PLAYER_NAMES.find(
+          entry => entry.ar === base || entry.fr.toLowerCase() === base.toLowerCase() || entry.en.toLowerCase() === base.toLowerCase()
+        );
+        if (matched) {
+          base = matched[lang] || matched.en;
+        }
+      }
+
+      if (isBot || hasBotTag) {
+        return `${base} ${getBotSuffix(lang)}`;
+      }
+      return base;
+    }
+
+    function syncLocalizedPlayerNames(lang = currentLang) {
+      if (typeof state === 'undefined') return;
+      if (Array.isArray(state.setupConfigs)) {
+        state.setupConfigs.forEach(cfg => {
+          if (cfg && cfg.name) {
+            cfg.name = localizePlayerName(cfg.name, Boolean(cfg.isBot), lang);
+          }
+        });
+      }
+      if (Array.isArray(state.players)) {
+        state.players.forEach(p => {
+          if (p && p.name) {
+            p.name = localizePlayerName(p.name, Boolean(p.isBot), lang);
+          }
+        });
+      }
+    }
+
     function getCardLocalized(card) {
       if (!card) return { title: '', msg: '', effectBadge: '' };
       if (currentLang !== 'ar' && CARD_TRANSLATIONS[card.id] && CARD_TRANSLATIONS[card.id][currentLang]) {
@@ -3225,6 +3325,9 @@
         if (bEl) bEl.textContent = `${CHANCE_CARDS.filter(c => c.deck === 'bakht').length} ${t('cardsWord')}`;
         if (sEl) sEl.textContent = `${CHANCE_CARDS.filter(c => c.deck === 'souk').length} ${t('cardsWord')}`;
       }
+
+      // Translate bot & default player names whenever language changes
+      syncLocalizedPlayerNames(lang);
 
       // Refresh live UI if already initialized
       if (typeof CAMERA_PRESETS !== 'undefined') {
@@ -4730,6 +4833,56 @@
       }
     }
 
+    // Smooth snappy character movement animation along the board,
+    // followed by 3D close-up zoom ONLY if the moving character is an actual human player!
+    async function animateCharacterMovement(player, fromPos, steps, finalPos = null, awardGo = false) {
+      if (!player) return;
+      const stepCount = Math.max(0, Number(steps) || 0);
+      const stepMs = player.isBot ? 80 : 125;
+
+      if (stepCount > 0) {
+        player.position = fromPos;
+        for (let s = 0; s < stepCount; s++) {
+          const nextPos = (player.position + 1) % BOARD_TILES.length;
+          if (nextPos === 0) {
+            if (awardGo) player.cash += 200;
+            SoundFX.buy();
+            if (awardGo) addLog(`💵 ${player.name} +200 ${t('currency')} (GO)!`, 'money');
+          } else {
+            SoundFX.step();
+          }
+          player.position = nextPos;
+          state.jumpingPlayerId = player.id;
+          state.landingRippleTileId = nextPos;
+          renderBoardHighlights();
+          if (awardGo && nextPos === 0) renderPlayersAndControls();
+          await delay(stepMs);
+        }
+        state.jumpingPlayerId = null;
+      }
+
+      if (typeof finalPos === 'number' && finalPos !== player.position) {
+        SoundFX.train();
+        player.position = finalPos;
+        state.jumpingPlayerId = player.id;
+        state.landingRippleTileId = finalPos;
+        renderBoardHighlights();
+        await delay(160);
+        state.jumpingPlayerId = null;
+      }
+
+      renderBoardHighlights();
+      renderPlayersAndControls();
+
+      if (!player.isBot) {
+        await performHuman3DZoom(player, player.position);
+      } else {
+        state.landingRippleTileId = null;
+        renderBoardHighlights();
+        await delay(100);
+      }
+    }
+
     // Smooth 3D close-up zoom directly to the character's landed tile (ONLY if actual human player!)
     async function performHuman3DZoom(player, targetTileId) {
       if (!player || player.isBot) return;
@@ -4944,13 +5097,14 @@
       for (let b = 0; b < (room.botCount || 0); b++) {
         const ch = MOROCCAN_CHARACTERS.find(c => !usedLobbyChars.has(c.id)) || getMoroccanCharacter('', room.seats.length + b);
         usedLobbyChars.add(ch.id);
-        const botName = (DEFAULT_PLAYER_CONFIGS[(b + 1) % DEFAULT_PLAYER_CONFIGS.length]?.name || `روبوت ${b + 1}`).replace(/\s*\(روبوت\)/g, '') + ' (روبوت)';
+        const rawBot = DEFAULT_PLAYER_CONFIGS[(b + 1) % DEFAULT_PLAYER_CONFIGS.length]?.name || `Bot ${b + 1}`;
+        const botName = localizePlayerName(rawBot, true);
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 bg-slate-950/50 border border-slate-800/70 border-dashed rounded-xl px-2.5 py-1.5';
         row.innerHTML = `
           <div class="flex items-center gap-2 min-w-0">
-            <span class="w-7 h-7 rounded-lg flex items-center justify-center border border-white/60 shrink-0" style="background:${ch.color}">${ch.svg}</span>
-            <span class="text-xs font-bold text-slate-300 truncate">${botName} (${ch.name})</span>
+            <span class="char-shaped-avatar w-7 h-7 flex items-center justify-center shrink-0">${ch.svg}</span>
+            <span class="text-xs font-bold text-slate-300 truncate">${botName} (${getCharName(ch)})</span>
           </div>
           <span class="text-[10px] font-black px-2 py-0.5 rounded bg-slate-800 text-sky-300">🤖 AI</span>
         `;
@@ -5017,21 +5171,11 @@
             await delay(120);
           }
 
-          // 2. NO tile-by-tile movement animation: place directly at destination,
-          //    and do a 3D zoom-in ONLY if the character belongs to an actual human player!
+          // 2. Smooth step-by-step character movement animation + 3D zoom-in ONLY for actual human players!
           const destPos = typeof anim.toPos === 'number'
             ? anim.toPos
             : (anim.fromPos + (anim.steps || 0)) % BOARD_TILES.length;
-          mover.position = destPos;
-          renderBoardHighlights();
-          renderPlayersAndControls();
-
-          if (!mover.isBot) {
-            SoundFX.step();
-            await performHuman3DZoom(mover, destPos);
-          } else {
-            await delay(120);
-          }
+          await animateCharacterMovement(mover, anim.fromPos, anim.kind === 'roll' ? (anim.steps || 0) : 0, destPos, false);
         }
       } catch (err) {
         console.warn('Remote move animation recovered:', err);
@@ -5051,7 +5195,10 @@
     }
 
     function finalizeRemoteGameApply(room, g, enteredPlaying, prevGameOver) {
-      state.players = g.players || [];
+      state.players = (g.players || []).map(p => ({
+        ...p,
+        name: localizePlayerName(p.name, Boolean(p.isBot))
+      }));
       state.currentPlayerIndex = g.currentPlayerIndex || 0;
       state.round = g.round || 1;
       state.hasRolled = Boolean(g.hasRolled);
@@ -5717,10 +5864,10 @@
           const idx = players.length;
           const ch = MOROCCAN_CHARACTERS.find(c => !usedChars.has(c.id)) || getMoroccanCharacter('', idx);
           usedChars.add(ch.id);
-          const baseName = (DEFAULT_PLAYER_CONFIGS[(b + 1) % DEFAULT_PLAYER_CONFIGS.length]?.name || `روبوت ${b + 1}`).replace(/\s*\(روبوت\)/g, '');
+          const rawBot = DEFAULT_PLAYER_CONFIGS[(b + 1) % DEFAULT_PLAYER_CONFIGS.length]?.name || `Bot ${b + 1}`;
           players.push({
             id: idx,
-            name: `${baseName} (روبوت)`,
+            name: localizePlayerName(rawBot, true),
             isBot: true,
             autoPlay: false,
             cash: room.startingCash,
@@ -6272,6 +6419,12 @@
     function build3DDieShellDOM(shellEl) {
       if (!shellEl) return;
       shellEl.innerHTML = '';
+      // Add 3 internal opaque core planes so the 3D die is 100% solid from every angle
+      ['cx', 'cy', 'cz'].forEach(axis => {
+        const core = document.createElement('div');
+        core.className = `die-3d-core ${axis}`;
+        shellEl.appendChild(core);
+      });
       for (let faceVal = 1; faceVal <= 6; faceVal++) {
         const face = document.createElement('div');
         face.className = `die-3d-face f${faceVal}`;
@@ -6713,8 +6866,9 @@
         playersHere.forEach(p => {
           const isCurrent = current && p.id === current.id && !state.gameOver;
           const isSpotlight = state.spotlightPlayerId === p.id;
+          const isStepping = state.jumpingPlayerId === p.id;
           const pawn = document.createElement('div');
-          pawn.className = `pawn-3d ${isCurrent ? 'pawn-active' : ''} ${isSpotlight ? 'pawn-spotlight' : ''}`;
+          pawn.className = `pawn-3d ${isCurrent ? 'pawn-active' : ''} ${isStepping ? 'pawn-step' : ''} ${isSpotlight ? 'pawn-spotlight' : ''}`;
           pawn.style.setProperty('--pawn-color', p.color || '#f59e0b');
           pawn.title = `${p.name}${p.autoPlay ? ` (${t('autoLabel')})` : ''}${p.shields > 0 ? ' • 🛡️' : ''}`;
 
@@ -9751,28 +9905,9 @@
           addLog(`🎲 ${player.name} رمى النرد وجاب ${d1} + ${d2} = ${total}.`, 'info');
         }
 
-        // NO character hopping/moving animation!
-        // Place directly on destination tile, award +200 if passing GO,
-        // and perform a 3D zoom-in ONLY if this character belongs to an actual human player!
-        const passedGo = moveStartPos + total >= BOARD_TILES.length;
+        // Smooth step-by-step character movement animation + 3D zoom-in ONLY for actual human players!
         const destPos = (moveStartPos + total) % BOARD_TILES.length;
-        if (passedGo) {
-          player.cash += 200;
-          SoundFX.buy();
-          addLog(`💵 ${player.name} +200 ${t('currency')} (GO)!`, 'money');
-        } else {
-          SoundFX.step();
-        }
-
-        player.position = destPos;
-        renderBoardHighlights();
-        renderPlayersAndControls();
-
-        if (!player.isBot) {
-          await performHuman3DZoom(player, destPos);
-        } else {
-          await delay(140);
-        }
+        await animateCharacterMovement(player, moveStartPos, total, destPos, true);
 
         // Record move animation BEFORE landing resolution so online friends see dice + hopping even if an auction opens!
         const mvAnimId = `mv_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
@@ -10033,11 +10168,13 @@
         toggleBtn.addEventListener('click', () => {
           SoundFX.click();
           state.setupConfigs[i].isBot = !state.setupConfigs[i].isBot;
-          if (state.setupConfigs[i].isBot && !state.setupConfigs[i].name.includes('روبوت')) {
-            state.setupConfigs[i].name = `${state.setupConfigs[i].name.trim() || `لاعب ${i + 1}`} (روبوت)`;
-          } else if (!state.setupConfigs[i].isBot) {
-            state.setupConfigs[i].name = state.setupConfigs[i].name.replace(/\s*\(روبوت\)/g, '').trim() || `لاعب ${i + 1}`;
-          }
+          const fallbackBase = currentLang === 'ar'
+            ? `لاعب ${i + 1}`
+            : currentLang === 'fr'
+              ? `Joueur ${i + 1}`
+              : `Player ${i + 1}`;
+          const stripped = String(state.setupConfigs[i].name || '').replace(/\s*\((روبوت|Bot|Robot)\)\s*/gi, '').trim() || fallbackBase;
+          state.setupConfigs[i].name = localizePlayerName(stripped, state.setupConfigs[i].isBot);
           renderSetupPlayerInputs();
         });
 
@@ -10064,7 +10201,10 @@
       for (let i = 0; i < state.setupCount; i++) {
         const cfg = state.setupConfigs[i];
         const ch = getMoroccanCharacter(cfg.charId, i);
-        const cleanName = (cfg.name || '').trim() || (cfg.isBot ? `روبوت ${i + 1}` : `لاعب ${i + 1}`);
+        const cleanName = localizePlayerName(
+          (cfg.name || '').trim() || (cfg.isBot ? `Bot ${i + 1}` : `Player ${i + 1}`),
+          Boolean(cfg.isBot)
+        );
         state.players.push({
           id: i,
           name: cleanName,
