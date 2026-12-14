@@ -3345,6 +3345,17 @@
         histSavedRent: 'وفّر',
         histBankruptDesc: 'أعلن إفلاسه ورجعت عقاراته للسوق',
         histBankruptTo: 'أفلس بسبب دين لـ',
+        quitConfirmTitle: 'تأكيد الخروج / لعبة جديدة',
+        quitConfirmMsgLocal: 'واش متأكد بغيتي تخرج وتبدأ لعبة جديدة؟ غادي يتم إنهاء الجولة الحالية والبدء من الصفر.',
+        quitConfirmMsgOnline: 'أنت حالياً فـ جولة أونلاين! واش بغيتي ترجع للغرفة ولا تغادر وتبدأ لعبة جديدة؟',
+        quitOnlineRematchLbl: 'الرجوع لغرفة الأونلاين (نفس الأصدقاء)',
+        quitOnlineRematchSub: 'بدء جولة جديدة مع نفس رابط الغرفة',
+        quitOnlineBadge: 'أونلاين',
+        quitLeaveOnlineLbl: 'مغادرة الغرفة وبدء لعبة جديدة',
+        quitConfirmLocalLbl: 'نعم، اخرج وابدأ لعبة جديدة',
+        quitConfirmSub: 'فتح شاشة الإعداد وبدء جولة جديدة',
+        quitConfirmBadge: 'تأكيد',
+        quitCancelStay: 'إلغاء والبقاء في اللعبة',
         setupTitle: 'إعداد الجلسة الملكية',
         modeLocal: '🎮 لعب محلي',
         modeOnline: '🌐 أونلاين مع صحابك',
@@ -3605,6 +3616,17 @@
         histSavedRent: 'Économisé',
         histBankruptDesc: 'a fait faillite — ses propriétés retournent au marché',
         histBankruptTo: 'a fait faillite face à',
+        quitConfirmTitle: 'Confirmer la sortie / Nouvelle partie',
+        quitConfirmMsgLocal: 'Voulez-vous vraiment quitter et démarrer une nouvelle partie ? La partie en cours sera terminée.',
+        quitConfirmMsgOnline: 'Vous êtes dans une partie en ligne ! Revenir à la salle ou quitter pour une nouvelle partie ?',
+        quitOnlineRematchLbl: 'Retourner à la salle en ligne (mêmes amis)',
+        quitOnlineRematchSub: 'Lancer une nouvelle manche avec le même lien de salle',
+        quitOnlineBadge: 'En ligne',
+        quitLeaveOnlineLbl: 'Quitter la salle et nouvelle partie',
+        quitConfirmLocalLbl: 'Oui, quitter et nouvelle partie',
+        quitConfirmSub: 'Ouvrir le menu de configuration pour une nouvelle partie',
+        quitConfirmBadge: 'Confirmer',
+        quitCancelStay: 'Annuler et rester en jeu',
         setupTitle: 'Configuration de la partie',
         modeLocal: '🎮 Partie locale',
         modeOnline: '🌐 En ligne avec amis',
@@ -3865,6 +3887,17 @@
         histSavedRent: 'Saved',
         histBankruptDesc: 'went bankrupt — properties returned to market',
         histBankruptTo: 'went bankrupt to',
+        quitConfirmTitle: 'Confirm Quit / New Game',
+        quitConfirmMsgLocal: 'Are you sure you want to quit and start a new game? The current match will end.',
+        quitConfirmMsgOnline: 'You are in an online match! Return to the room lobby or leave and start a new game?',
+        quitOnlineRematchLbl: 'Return to Online Room (Same Friends)',
+        quitOnlineRematchSub: 'Start a fresh match with the same room link',
+        quitOnlineBadge: 'Online',
+        quitLeaveOnlineLbl: 'Leave Room & Start New Game',
+        quitConfirmLocalLbl: 'Yes, Quit & Start New Game',
+        quitConfirmSub: 'Open setup screen and start a new match',
+        quitConfirmBadge: 'Confirm',
+        quitCancelStay: 'Cancel & Stay in Game',
         setupTitle: 'Royal Match Setup',
         modeLocal: '🎮 Local Play',
         modeOnline: '🌐 Online Friends',
@@ -4169,18 +4202,52 @@
       to_jail: { en: ['🚧 Temporary Detention!', 'Bad luck this time — head straight to Jail.', '🚔 Go to Jail'], fr: ['🚧 Détention Temporaire !', 'Pas de chance — allez directement en Prison.', '🚔 Direction Prison'] }
     };
 
-    function detectInitialLang() {
-      const saved = getCookie('darelmal_lang') || (() => { try { return localStorage.getItem('darelmal_lang') || ''; } catch (_) { return ''; } })();
-      if (saved && I18N[saved]) return saved;
-      const nav = (navigator.language || 'en').toLowerCase();
-      if (nav.startsWith('fr')) return 'fr';
-      if (nav.startsWith('ar')) return 'ar';
+    function getDevicePreferredLang() {
+      const langs = (Array.isArray(navigator.languages) && navigator.languages.length > 0)
+        ? navigator.languages
+        : [navigator.language || 'en'];
+      for (const raw of langs) {
+        const code = String(raw || '').toLowerCase();
+        if (code.startsWith('ar')) return 'ar';
+        if (code.startsWith('fr')) return 'fr';
+        if (code.startsWith('en')) return 'en';
+      }
       return 'en';
     }
 
+    function getDevicePreferredTheme() {
+      try {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          return 'light';
+        }
+      } catch (_) {}
+      return 'dark';
+    }
+
+    function hasManualLangOverride() {
+      const flag = getCookie('darelmal_lang_manual') || (() => { try { return localStorage.getItem('darelmal_lang_manual') || ''; } catch (_) { return ''; } })();
+      return flag === '1';
+    }
+
+    function hasManualThemeOverride() {
+      const flag = getCookie('darelmal_theme_manual') || (() => { try { return localStorage.getItem('darelmal_theme_manual') || ''; } catch (_) { return ''; } })();
+      return flag === '1';
+    }
+
+    function detectInitialLang() {
+      if (hasManualLangOverride()) {
+        const saved = getCookie('darelmal_lang') || (() => { try { return localStorage.getItem('darelmal_lang') || ''; } catch (_) { return ''; } })();
+        if (saved && I18N[saved]) return saved;
+      }
+      return getDevicePreferredLang();
+    }
+
     function detectInitialTheme() {
-      const saved = getCookie('darelmal_theme') || (() => { try { return localStorage.getItem('darelmal_theme') || ''; } catch (_) { return ''; } })();
-      return saved === 'light' ? 'light' : 'dark';
+      if (hasManualThemeOverride()) {
+        const saved = getCookie('darelmal_theme') || (() => { try { return localStorage.getItem('darelmal_theme') || ''; } catch (_) { return ''; } })();
+        if (saved === 'light' || saved === 'dark') return saved;
+      }
+      return getDevicePreferredTheme();
     }
 
     let currentLang = detectInitialLang();
@@ -4327,7 +4394,11 @@
       if (el2) el2.textContent = icon;
       if (persist) {
         setCookie('darelmal_theme', currentTheme, 365);
-        try { localStorage.setItem('darelmal_theme', currentTheme); } catch (_) { }
+        setCookie('darelmal_theme_manual', '1', 365);
+        try {
+          localStorage.setItem('darelmal_theme', currentTheme);
+          localStorage.setItem('darelmal_theme_manual', '1');
+        } catch (_) { }
       }
     }
 
@@ -4342,7 +4413,11 @@
 
       if (persist) {
         setCookie('darelmal_lang', lang, 365);
-        try { localStorage.setItem('darelmal_lang', lang); } catch (_) { }
+        setCookie('darelmal_lang_manual', '1', 365);
+        try {
+          localStorage.setItem('darelmal_lang', lang);
+          localStorage.setItem('darelmal_lang_manual', '1');
+        } catch (_) { }
       }
 
       const langLbl = document.getElementById('langSwitchLabel');
@@ -11142,6 +11217,56 @@
       }
     }
 
+    async function automatedTryBuyOrAuction(player, tile) {
+      if (!isBuyableTile(tile) || state.tileOwnership[tile.id] || state.gameOver) return;
+      let reserve = 150;
+      if (tile.type === 'property') {
+        const prog = getGroupProgress(player.id, tile.groupId);
+        if (prog.owned === prog.total - 1) reserve = 50;
+      } else if (tile.type === 'utility' && countOwnedUtilities(player.id, false) >= 1) {
+        reserve = 60;
+      }
+
+      if (player.cash >= tile.price + reserve) {
+        await delay(600);
+        if (!isAutomated(player) || state.gameOver || player.bankrupt) return;
+        handleBuyProperty(player, tile);
+      } else {
+        // Bot can't afford or declines -> Open Public Auction so other players can bid!
+        addLog(`🔨 ${player.name} ما شراش "${tile.name}" — تفتح المزاد العلني!`, 'warn');
+        await runAuction(tile, player.id);
+      }
+    }
+
+    async function automatedTryUpgradeAndUnmortgage(player) {
+      const owned = getOrderedPlayerProperties(player.id);
+
+      // 1. Unmortgage if rich
+      for (const { tile, info } of owned) {
+        if (!isAutomated(player) || state.gameOver || player.bankrupt) return;
+        if (info.mortgaged) {
+          const cost = getUnmortgageCost(tile);
+          if (player.cash >= cost + 240) {
+            await delay(420);
+            handleUnmortgageProperty(player, tile, info);
+          }
+        }
+      }
+
+      // 2. Build houses/hotels on complete non-mortgaged color groups
+      for (const { tile, info } of owned) {
+        if (!isAutomated(player) || state.gameOver || player.bankrupt) return;
+        if (tile.type !== 'property') continue;
+        const prog = getGroupProgress(player.id, tile.groupId);
+        if (!prog.complete || prog.anyMortgaged) continue;
+        const cost = computeUpgradeCost(tile, info);
+        if (cost !== null && player.cash >= cost + 200) {
+          await delay(200);
+          handleUpgradeProperty(player, tile, info);
+        }
+      }
+    }
+
     // =========================================================================
     // TURN ENGINE (Doubles Roll-Again + 3 Doubles -> Jail + Bug-Free Bot Flow)
     // =========================================================================
@@ -11359,41 +11484,50 @@
 
       if (!state.hasRolled || state.extraRollPending) {
         state.botTimer = setTimeout(async () => {
-          const active = getCurrentPlayer();
-          if (!active || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
-          if (active.bankrupt) { advanceToNextAlivePlayer(); return; }
-          if (!isAutomated(active)) return;
-          // If playing again after doubles, resolve unbought tile before rolling again
-          if (state.extraRollPending) {
-            const tile = BOARD_TILES[active.position];
-            if (isBuyableTile(tile) && !state.tileOwnership[tile.id] && state.auctionedTileThisTurn !== tile.id) {
-              await automatedTryBuyOrAuction(active, tile);
+          try {
+            const active = getCurrentPlayer();
+            if (!active || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
+            if (active.bankrupt) { advanceToNextAlivePlayer(); return; }
+            if (!isAutomated(active)) return;
+            // If playing again after doubles, resolve unbought tile before rolling again
+            if (state.extraRollPending) {
+              const tile = BOARD_TILES[active.position];
+              if (isBuyableTile(tile) && !state.tileOwnership[tile.id] && state.auctionedTileThisTurn !== tile.id) {
+                await automatedTryBuyOrAuction(active, tile);
+              }
             }
-          }
-          if (!active.bankrupt && !state.gameOver && isAutomated(getCurrentPlayer())) {
-            rollDiceForCurrentPlayer();
+            if (!active.bankrupt && !state.gameOver && isAutomated(getCurrentPlayer())) {
+              rollDiceForCurrentPlayer();
+            }
+          } catch (err) {
+            console.error('Automated pre-roll error recovered:', err);
+            if (!state.gameOver) advanceToNextAlivePlayer();
           }
         }, 1000);
       } else {
         state.botTimer = setTimeout(async () => {
-          const active = getCurrentPlayer();
-          if (!active || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
-          if (active.bankrupt) {
-            advanceToNextAlivePlayer();
-            return;
-          }
-          if (!isAutomated(active)) return;
+          try {
+            const active = getCurrentPlayer();
+            if (!active || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
+            if (active.bankrupt) {
+              advanceToNextAlivePlayer();
+              return;
+            }
+            if (!isAutomated(active)) return;
 
-          const tile = BOARD_TILES[active.position];
-          if (isBuyableTile(tile) && !state.tileOwnership[tile.id] && state.auctionedTileThisTurn !== tile.id) {
-            await automatedTryBuyOrAuction(active, tile);
-          }
-          if (!active.bankrupt && !state.gameOver) {
-            await automatedTryUpgradeAndUnmortgage(active);
-          }
-          // Bots can proactively propose strategic deals (with price negotiation!)
-          if (!active.bankrupt && !state.gameOver && !state.online.activeAuction) {
-            await automatedConsiderMakingTrade(active);
+            const tile = BOARD_TILES[active.position];
+            if (isBuyableTile(tile) && !state.tileOwnership[tile.id] && state.auctionedTileThisTurn !== tile.id) {
+              await automatedTryBuyOrAuction(active, tile);
+            }
+            if (!active.bankrupt && !state.gameOver) {
+              await automatedTryUpgradeAndUnmortgage(active);
+            }
+            // Bots can proactively propose strategic deals (with price negotiation!)
+            if (!active.bankrupt && !state.gameOver && !state.online.activeAuction) {
+              await automatedConsiderMakingTrade(active);
+            }
+          } catch (err) {
+            console.error('Automated post-roll error recovered:', err);
           }
           // If bot just sent a remote trade offer to an online friend, pause until they reply!
           if (state.online.pendingTrade || state.online.activeAuction) return;
@@ -12358,30 +12492,28 @@
             opts.push({
               value: 'online_rematch',
               icon: '🌐',
-              label: 'الرجوع لغرفة الأونلاين (نفس الأصدقاء)',
-              sub: 'بدء جولة جديدة مع نفس رابط الغرفة',
-              badge: 'أونلاين',
+              label: t('quitOnlineRematchLbl'),
+              sub: t('quitOnlineRematchSub'),
+              badge: t('quitOnlineBadge'),
               accentClass: 'bg-sky-900/80 hover:bg-sky-800 border-sky-400/60 text-white'
             });
           }
           opts.push({
             value: 'confirm_new',
             icon: '🔄',
-            label: state.online.active ? 'مغادرة الغرفة وبدء لعبة جديدة' : 'نعم، ابدأ لعبة جديدة',
-            sub: 'فتح شاشة الإعداد وبدء جولة جديدة',
-            badge: 'تأكيد',
+            label: state.online.active ? t('quitLeaveOnlineLbl') : t('quitConfirmLocalLbl'),
+            sub: t('quitConfirmSub'),
+            badge: t('quitConfirmBadge'),
             accentClass: 'bg-rose-900/80 hover:bg-rose-800 border-rose-400/60 text-white'
           });
 
           const confirmed = await showChoiceModal({
             icon: '⚠️',
-            title: 'تأكيد بدء لعبة جديدة',
-            message: state.online.active
-              ? 'أنت حالياً فـ جولة أونلاين! واش بغيتي ترجع للغرفة ولا تغادر وتبدأ لعبة جديدة؟'
-              : 'واش متأكد بغيتي تبدأ لعبة جديدة؟ غادي يتم إنهاء الجولة الحالية والبدء من الصفر.',
+            title: t('quitConfirmTitle'),
+            message: state.online.active ? t('quitConfirmMsgOnline') : t('quitConfirmMsgLocal'),
             options: opts,
             allowCancel: true,
-            cancelText: 'إلغاء والبقاء في اللعبة'
+            cancelText: t('quitCancelStay')
           });
           if (!confirmed) return;
           if (confirmed === 'online_rematch') {
@@ -12433,6 +12565,28 @@
       };
       if (dom.btnThemeToggle) dom.btnThemeToggle.addEventListener('click', toggleThemeHandler);
       if (dom.btnSetupThemeToggle) dom.btnSetupThemeToggle.addEventListener('click', toggleThemeHandler);
+
+      // Live Device Theme & Language Sync (when user hasn't manually overridden)
+      try {
+        const lightMQ = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)');
+        if (lightMQ) {
+          const onSystemThemeChange = (e) => {
+            if (!hasManualThemeOverride()) {
+              applyTheme(e.matches ? 'light' : 'dark', false);
+            }
+          };
+          if (typeof lightMQ.addEventListener === 'function') {
+            lightMQ.addEventListener('change', onSystemThemeChange);
+          } else if (typeof lightMQ.addListener === 'function') {
+            lightMQ.addListener(onSystemThemeChange);
+          }
+        }
+      } catch (_) {}
+      window.addEventListener('languagechange', () => {
+        if (!hasManualLangOverride()) {
+          applyLanguage(getDevicePreferredLang(), false);
+        }
+      });
 
       // Character Picker Modal Close
       if (dom.btnCloseCharPicker) {
