@@ -706,11 +706,11 @@
       display: none;
     }
 
-    /* Solid inner core planes with smooth rounded radius so ZERO gaps show through rounded corners */
+    /* Solid inner core planes with smooth rounded radius (clean pearl white — no yellow seam) */
     .die-3d-core {
       position: absolute;
       inset: 1px;
-      background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 70%, #fde68a 100%);
+      background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
       border-radius: 9px;
       pointer-events: none;
     }
@@ -728,12 +728,11 @@
       height: var(--die-size);
       box-sizing: border-box;
       border-radius: 11px;
-      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 55%, #e2e8f0 100%);
-      border: 2px solid #f59e0b;
+      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 58%, #e2e8f0 100%);
+      border: 1px solid rgba(148, 163, 184, 0.35);
       box-shadow:
-        inset 0 2px 5px rgba(255, 255, 255, 0.95),
-        inset 0 -3px 5px rgba(15, 23, 42, 0.16),
-        0 0 0 0.5px rgba(245, 158, 11, 0.45);
+        inset 0 2px 5px rgba(255, 255, 255, 0.98),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.16);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
@@ -6005,11 +6004,12 @@
 
         dom.setupModal.classList.add('hidden');
         const rollOffResult = await runFirstPlayerRollOff(players, { onlineHostSlot: state.online.mySlot });
-        const firstIdx = rollOffResult?.winnerIndex ?? 0;
-        const first = players[firstIdx] || players[0];
+        // Order players from highest opening roll to lowest (preserving each player's seat id!)
+        const orderedPlayers = (rollOffResult?.orderedIndices || players.map((_, i) => i)).map(i => players[i]);
+        const first = orderedPlayers[0] || players[0];
         const initialGame = {
-          players,
-          currentPlayerIndex: firstIdx,
+          players: orderedPlayers,
+          currentPlayerIndex: 0,
           round: 1,
           hasRolled: false,
           doublesCount: 0,
@@ -10366,19 +10366,26 @@
       let contenders = players.map((_, idx) => idx);
       let roundNum = 1;
       let scores = {};
+      const rollHistory = players.map(() => []); // Stores each player's roll totals across rounds for full turn ordering
+      const lastRollObj = {};
       let winnerIndex = 0;
 
-      const renderRoster = (activeIdx = -1, finalWinnerIdx = -1) => {
-        rosterEl.innerHTML = players.map((p, idx) => {
+      const renderRoster = (activeIdx = -1, orderedFinal = null) => {
+        const displayOrder = Array.isArray(orderedFinal) ? orderedFinal : players.map((_, i) => i);
+        rosterEl.innerHTML = displayOrder.map((idx, rankPos) => {
+          const p = players[idx];
           const inRound = contenders.includes(idx);
-          const sc = scores[idx];
+          const sc = scores[idx] || lastRollObj[idx];
           const isActive = idx === activeIdx;
-          const isWinner = idx === finalWinnerIdx;
+          const isWinner = Array.isArray(orderedFinal) && rankPos === 0;
+          const rankPrefix = Array.isArray(orderedFinal)
+            ? `<span class="w-5 h-5 rounded-md ${isWinner ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'} text-[10px] font-black flex items-center justify-center shrink-0">#${rankPos + 1}</span>`
+            : '';
           const borderCls = isWinner
             ? 'border-amber-400 bg-amber-500/20 shadow-lg'
             : isActive
               ? 'border-emerald-400 bg-emerald-500/15'
-              : inRound
+              : (inRound || Array.isArray(orderedFinal))
                 ? 'border-slate-700 bg-slate-950/75'
                 : 'border-slate-800/60 bg-slate-950/40 opacity-50';
           const badgeHtml = isWinner
@@ -10392,6 +10399,7 @@
           return `
             <div class="rounded-xl border px-2.5 py-1.5 flex items-center justify-between gap-2 ${borderCls}">
               <div class="flex items-center gap-2 min-w-0">
+                ${rankPrefix}
                 <span class="char-shaped-avatar w-7 h-7 flex items-center justify-center shrink-0">${getPlayerCharSVG(p)}</span>
                 <span class="text-xs font-black text-white truncate">${escapeHtml(p.name)}</span>
               </div>
@@ -10464,7 +10472,9 @@
 
           const res = await animateRollOffDice();
           scores[idx] = res;
-          renderRoster(-1, -1);
+          lastRollObj[idx] = res;
+          rollHistory[idx].push(res.total);
+          renderRoster(-1, null);
           await delay(460);
         }
 
@@ -10479,20 +10489,34 @@
         await delay(750);
       }
 
+      // Build full turn order from highest roll to lowest roll (using tie-breaker scores for tied leaders!)
+      const orderedIndices = players.map((_, idx) => idx).sort((a, b) => {
+        const ha = rollHistory[a];
+        const hb = rollHistory[b];
+        const maxLen = Math.max(ha.length, hb.length);
+        for (let r = 0; r < maxLen; r++) {
+          const va = ha[r] ?? -1;
+          const vb = hb[r] ?? -1;
+          if (vb !== va) return vb - va;
+        }
+        return a - b;
+      });
+      winnerIndex = orderedIndices[0];
+
       const winner = players[winnerIndex];
-      const winScore = scores[winnerIndex] || { d1: 6, d2: 6, total: 12 };
+      const winScore = lastRollObj[winnerIndex] || { d1: 6, d2: 6, total: 12 };
       SoundFX.win();
       btnRoll.classList.add('hidden');
       currentBanner.textContent = `🏆 ${winner.token} ${winner.name} (${winScore.d1} + ${winScore.d2} = ${winScore.total})`;
       subEl.textContent = t('rollOffWinner');
-      renderRoster(-1, winnerIndex);
+      renderRoster(-1, orderedIndices);
 
       btnStart.classList.remove('hidden');
       await new Promise(resolve => {
         let done = false;
         const autoGo = setTimeout(() => {
           if (!done) { done = true; btnStart.removeEventListener('click', onGo); resolve(); }
-        }, 2600);
+        }, 3000);
         const onGo = () => {
           if (done) return;
           done = true;
@@ -10507,6 +10531,7 @@
       modal.classList.add('hidden');
       return {
         winnerIndex,
+        orderedIndices,
         winnerTotal: winScore.total,
         winnerD1: winScore.d1,
         winnerD2: winScore.d2
@@ -10584,10 +10609,13 @@
       renderTradeHistory();
       requestAnimationFrame(fitBoardToStage);
 
-      // Opening Roll-Off: Everyone rolls to decide who plays first!
+      // Opening Roll-Off: Everyone rolls to decide the full turn order (highest -> lowest)!
       const rollOff = await runFirstPlayerRollOff(state.players);
-      state.currentPlayerIndex = rollOff.winnerIndex;
-      state.expandedPlayerId = state.players[rollOff.winnerIndex]?.id ?? 0;
+      if (Array.isArray(rollOff.orderedIndices) && rollOff.orderedIndices.length === state.players.length) {
+        state.players = rollOff.orderedIndices.map(i => state.players[i]);
+      }
+      state.currentPlayerIndex = 0;
+      state.expandedPlayerId = state.players[0]?.id ?? 0;
 
       const first = getCurrentPlayer();
       dom.centerPrompt.textContent = `🏆 ${first.token} ${first.name} (${rollOff.winnerTotal}) — ${t('promptStart')}`;
