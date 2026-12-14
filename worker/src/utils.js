@@ -139,30 +139,77 @@ export function buildInitialOnlineGame(orderedSeats, botCount = 0, startingCash 
     });
   }
 
-  const first = players[0];
+  // Opening dice roll-off for Quick Match so turn order is strictly highest -> lowest roll!
+  const rollDie = () => {
+    const b = new Uint8Array(1);
+    crypto.getRandomValues(b);
+    return (b[0] % 6) + 1;
+  };
+  const rollHistory = players.map(() => []);
+  const lastRoll = players.map(() => ({ d1: 1, d2: 1, total: 2 }));
+  let contenders = players.map((_, idx) => idx);
+  for (let roundGuard = 0; roundGuard < 8 && contenders.length > 1; roundGuard++) {
+    let best = -1;
+    for (const idx of contenders) {
+      const d1 = rollDie();
+      const d2 = rollDie();
+      const total = d1 + d2;
+      lastRoll[idx] = { d1, d2, total };
+      rollHistory[idx].push(total);
+      if (total > best) best = total;
+    }
+    const tied = contenders.filter(idx => lastRoll[idx].total === best);
+    if (tied.length <= 1) break;
+    contenders = tied;
+  }
+
+  const orderedIndices = players.map((_, idx) => idx).sort((a, b) => {
+    const ha = rollHistory[a];
+    const hb = rollHistory[b];
+    const maxLen = Math.max(ha.length, hb.length);
+    for (let r = 0; r < maxLen; r++) {
+      const va = ha[r] ?? -1;
+      const vb = hb[r] ?? -1;
+      if (vb !== va) return vb - va;
+    }
+    return a - b;
+  });
+
+  const orderedPlayers = orderedIndices.map(i => players[i]);
+  const openingRollOrder = orderedIndices.map((origIdx, rank) => ({
+    rank: rank + 1,
+    id: players[origIdx].id,
+    name: players[origIdx].name,
+    token: players[origIdx].token,
+    d1: lastRoll[origIdx].d1,
+    d2: lastRoll[origIdx].d2,
+    total: lastRoll[origIdx].total
+  }));
+
+  const first = orderedPlayers[0];
+  const winRoll = openingRollOrder[0] || { d1: 6, d2: 5, total: 11 };
   return {
-    players,
+    players: orderedPlayers,
     currentPlayerIndex: 0,
+    openingRollOrder,
     round: 1,
     hasRolled: false,
     doublesCount: 0,
     extraRollPending: false,
     hasUsedTrainThisTurn: false,
     auctionedTileThisTurn: null,
-    lastDiceTotal: 7,
-    lastDie1: 6,
-    lastDie2: 5,
+    lastDiceTotal: winRoll.total,
+    lastDie1: winRoll.d1,
+    lastDie2: winRoll.d2,
     gameOver: false,
     selectedTileId: 0,
     tileOwnership: {},
-    centerPrompt: `${isQuickMatch ? '⚡ بدات مباراة سريعة' : '🌐 بدات اللعبة أونلاين'}! دور ${first.token} ${first.name} دابا.`,
+    centerPrompt: `🎲 ${first.token} ${first.name} (${winRoll.total}) #1!`,
     pendingTrade: null,
     activeAuction: null,
     toastEvent: {
       id: `start_${Date.now()}`,
-      text: isQuickMatch
-        ? `⚡ تم العثور على مباراة سريعة (${players.length} لاعبين)! بالتوفيق!`
-        : `🚀 بدات جولة دار المال أونلاين (${players.length} لاعبين)!`
+      text: `🏆 ${first.name} (${winRoll.d1}+${winRoll.d2}=${winRoll.total}) #1!`
     }
   };
 }
