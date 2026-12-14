@@ -47,6 +47,11 @@ function generateRoomCode() {
 function sanitizeRoomForClient(room, requesterClientId) {
   if (!room) return null;
   const mySeat = room.seats.find(s => s.clientId === requesterClientId);
+  const replacedByBot = Boolean(
+    Array.isArray(room.botReplacedClients) &&
+    requesterClientId &&
+    room.botReplacedClients.includes(requesterClientId)
+  );
   return {
     code: room.code,
     status: room.status,
@@ -58,6 +63,7 @@ function sanitizeRoomForClient(room, requesterClientId) {
     hostSlot: room.hostSlot,
     mySlot: mySeat ? mySeat.slot : -1,
     isHost: Boolean(mySeat && mySeat.slot === room.hostSlot),
+    replacedByBot,
     seats: room.seats.map(s => ({
       slot: s.slot,
       name: s.name,
@@ -75,10 +81,19 @@ function replaceSeatWithBot(room, slot, reasonText, now) {
   // Remove the departed human seat so host transfer & reconnection stay clean
   const seatIdx = room.seats.findIndex(s => s.slot === slot);
   let oldName = 'لاعب';
+  let removedClientId = '';
   if (seatIdx >= 0) {
     oldName = room.seats[seatIdx].name || oldName;
+    removedClientId = room.seats[seatIdx].clientId || '';
     room.seats.splice(seatIdx, 1);
     changed = true;
+  }
+
+  if (removedClientId) {
+    if (!Array.isArray(room.botReplacedClients)) room.botReplacedClients = [];
+    if (!room.botReplacedClients.includes(removedClientId)) {
+      room.botReplacedClients.push(removedClientId);
+    }
   }
 
   // Promote next connected human to Host if the Host departed
@@ -93,8 +108,9 @@ function replaceSeatWithBot(room, slot, reasonText, now) {
       oldName = p.name || oldName;
       p.isBot = true;
       p.autoPlay = false;
-      if (!p.name.includes('روبوت')) {
-        p.name = `${p.name} (روبوت)`;
+      p.replacedOffline = true;
+      if (!p.name.includes('روبوت') && !p.name.includes('Bot')) {
+        p.name = `${p.name} (Bot)`;
       }
       changed = true;
 
@@ -304,6 +320,20 @@ export default async function handler(req, res) {
 
       // 2. JOIN / RECONNECT ROOM
       if (action === 'join') {
+        if (
+          room.status === 'playing' &&
+          Array.isArray(room.botReplacedClients) &&
+          room.botReplacedClients.includes(clientId)
+        ) {
+          metric('rooms.joined', 1, { outcome: 'replaced_by_bot' });
+          return res.status(200).json({
+            ok: true,
+            spectator: true,
+            replacedByBot: true,
+            version: room.version,
+            room: sanitizeRoomForClient(room, clientId)
+          });
+        }
         const existing = room.seats.find(s => s.clientId === clientId);
         if (existing) {
           existing.lastSeen = now;
@@ -486,6 +516,7 @@ export default async function handler(req, res) {
         }
         room.status = 'lobby';
         room.game = null;
+        room.botReplacedClients = [];
         room.version += 1;
         room.updatedAt = now;
         await redis.set(roomKey(code), room, { ex: ROOM_TTL_SECONDS });

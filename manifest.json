@@ -1,0 +1,13 @@
+{
+  "id": "com.darelmal.app",
+  "name": "دار المال — إمبراطورية المدن المغربية",
+  "short_name": "دار المال",
+  "description": "لعبة الطاولة المغربية الأونلاين والمحلية — اشري المدن المغربية، تفاوض مع اللاعبين، ووسّع إمبراطوريتك العقارية!",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#060a14",
+  "theme_color": "#060a14"
+}
