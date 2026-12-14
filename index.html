@@ -166,17 +166,17 @@
       transform-style: preserve-3d;
     }
 
-    /* 3D Mode: Extra-clear tile readability on longer tilted board */
+    /* 3D Mode: Wider board utilizing free horizontal space + crisp tile readability */
     html[data-view="3d"] .board-3d-slab {
-      max-width: 1040px;
+      max-width: 1160px;
     }
     html[data-view="3d"] .tile-card .tile-name {
       font-size: 9px;
-      line-height: 1.15;
+      line-height: 1.12;
     }
     html[data-view="3d"] .tile-card .tile-meta {
       font-size: 8.5px;
-      line-height: 1.1;
+      line-height: 1.05;
     }
     @media (min-width: 640px) {
       html[data-view="3d"] .tile-card .tile-name {
@@ -452,6 +452,7 @@
 
     /* =====================================================================
        TWO REALISTIC PHYSICAL LUCK CARD DECKS ON THE BOARD DIAGONAL
+       Flat 2D in 2D mode; True Downward-Stacked 3D ONLY in 3D mode!
        ===================================================================== */
     .board-deck-diagonal {
       position: absolute;
@@ -471,7 +472,7 @@
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
     }
 
-    /* Stacked physical card edges beneath top card */
+    /* Stacked 3D card layers: HIDDEN in 2D mode, visible ONLY in 3D mode! */
     .board-deck-diagonal::before,
     .board-deck-diagonal::after {
       content: '';
@@ -479,18 +480,23 @@
       inset: 0;
       border-radius: 8px;
       pointer-events: none;
+      display: none;
     }
-    .board-deck-diagonal::before {
-      transform: translate3d(3px, 4px, -3px);
+
+    /* In 3D mode, rotate(-45deg) local (-dx, +dy) projects STRAIGHT DOWN onto the tilted board! */
+    html[data-view="3d"] .board-deck-diagonal::before {
+      display: block;
+      transform: translate3d(-3.5px, 3.5px, -4px);
       background: #e2e8f0;
       border: 1px solid #94a3b8;
       z-index: -1;
     }
-    .board-deck-diagonal::after {
-      transform: translate3d(6px, 8px, -6px);
+    html[data-view="3d"] .board-deck-diagonal::after {
+      display: block;
+      transform: translate3d(-7px, 7px, -8px);
       background: #cbd5e1;
       border: 1px solid #64748b;
-      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.65);
+      box-shadow: -3px 6px 14px rgba(0, 0, 0, 0.65);
       z-index: -2;
     }
 
@@ -509,22 +515,37 @@
       position: relative;
     }
 
+    /* 2D Mode: clean flat diagonal placement */
     .deck-pos-tl {
       top: 14%;
       left: 7%;
-      transform: rotate(-45deg) translateZ(8px);
+      transform: rotate(-45deg);
     }
     .deck-pos-tl:hover {
-      transform: rotate(-45deg) translate3d(0, -4px, 16px) scale(1.06);
+      transform: rotate(-45deg) scale(1.06);
     }
 
     .deck-pos-br {
       bottom: 14%;
       right: 7%;
-      transform: rotate(-45deg) translateZ(8px);
+      transform: rotate(-45deg);
     }
     .deck-pos-br:hover {
-      transform: rotate(-45deg) translate3d(0, -4px, 16px) scale(1.06);
+      transform: rotate(-45deg) scale(1.06);
+    }
+
+    /* 3D Mode ONLY: elevated 3D deck with downward-facing card stack */
+    html[data-view="3d"] .deck-pos-tl {
+      transform: rotate(-45deg) translateZ(10px);
+    }
+    html[data-view="3d"] .deck-pos-tl:hover {
+      transform: rotate(-45deg) translate3d(2px, -2px, 16px) scale(1.06);
+    }
+    html[data-view="3d"] .deck-pos-br {
+      transform: rotate(-45deg) translateZ(10px);
+    }
+    html[data-view="3d"] .deck-pos-br:hover {
+      transform: rotate(-45deg) translate3d(2px, -2px, 16px) scale(1.06);
     }
 
     .deck-bakht {
@@ -6679,24 +6700,24 @@
         dom.boardSlab3D.style.width = `${Math.floor(w)}px`;
         dom.boardSlab3D.style.height = `${Math.floor(h)}px`;
       } else {
-        // 3D Mode: Make the board longer vertically to compensate for rotateX perspective
-        // foreshortening so every city name and price along all 4 sides looks crystal-clear!
-        const tiltStretch = (mode === 'phone-portrait' || mode === 'phone-landscape') ? 1.08 : 1.15;
-        const maxH = availH * tiltStretch;
+        // 3D Mode: Keep full height safely inside stage (ZERO bottom clipping!)
+        // and expand HORIZONTALLY into the free side space so all cities look wide & clear!
+        const padY3D = (mode === 'phone-portrait' || mode === 'phone-landscape') ? 16 : 26;
+        const maxH = Math.max(120, stageH - padY3D);
         const ratio3D = mode === 'phone-portrait'
-          ? 0.86
+          ? 1.02
           : mode === 'phone-landscape'
-            ? 0.96
+            ? 1.18
             : mode === 'tablet-portrait'
-              ? 0.90
-              : 0.94;
+              ? 1.14
+              : 1.24;
 
-        const maxCapW = mode === 'desktop' ? 1040 : availW;
-        let h = maxH;
-        let w = h * ratio3D;
-        if (w > Math.min(availW, maxCapW)) {
-          w = Math.min(availW, maxCapW);
-          h = Math.min(maxH, w / ratio3D);
+        const maxCapW = mode === 'desktop' ? 1160 : availW;
+        let w = Math.min(availW, maxCapW);
+        let h = w / ratio3D;
+        if (h > maxH) {
+          h = maxH;
+          w = Math.min(availW, maxCapW, h * ratio3D);
         }
         dom.boardSlab3D.style.aspectRatio = 'auto';
         dom.boardSlab3D.style.width = `${Math.floor(w)}px`;
@@ -6836,11 +6857,11 @@
         topBar.appendChild(buildEl);
 
         const body = document.createElement('div');
-        body.className = 'flex-1 flex flex-col items-center justify-start pt-0.5 px-0.5 text-center leading-tight overflow-hidden';
+        body.className = 'flex-1 flex flex-col items-center justify-center px-0.5 text-center leading-tight overflow-hidden';
 
         if (tile.type !== 'property' && tile.icon) {
           const iconEl = document.createElement('div');
-          iconEl.className = 'tile-icon text-[11px] sm:text-sm leading-none';
+          iconEl.className = 'tile-icon text-[10px] sm:text-xs leading-none';
           iconEl.textContent = tile.icon;
           body.appendChild(iconEl);
         }
