@@ -16,6 +16,7 @@
     rel="stylesheet" />
   <style>
     :root {
+      color-scheme: dark;
       --bg-obsidian: #060a14;
       --bg-surface: #0e1628;
       --bg-elevated: #17233b;
@@ -63,9 +64,83 @@
       padding-right: max(6px, env(safe-area-inset-right));
     }
 
-    /* Clean Flat Moroccan Royal Center */
+    /* Subtle Moroccan 8-Point Zellige Geometric Center */
     .zellige-bg {
       background-color: #0b1324;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f59e0b' stroke-opacity='0.065' stroke-width='1'%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 56px 56px;
+    }
+
+    /* Accessible Focus-Visible Rings, Caret, Tabular Numerals & Firefox Scrollbars */
+    :focus-visible {
+      outline: 2px solid #fbbf24 !important;
+      outline-offset: 2px;
+    }
+
+    html[data-theme="light"] :focus-visible {
+      outline-color: #b45309 !important;
+    }
+
+    input, textarea {
+      caret-color: #fbbf24;
+    }
+
+    html[data-theme="light"] input,
+    html[data-theme="light"] textarea {
+      caret-color: #b45309;
+    }
+
+    #onlineTurnCountdownPill,
+    #mobPlayerCash,
+    #debtBalanceBadge,
+    #auctionHighestBid,
+    #auctionBidSliderLabel,
+    #tradeCashLabel,
+    #incomingCounterCashLabel,
+    #cityDeedPriceBadge,
+    .tile-meta {
+      font-variant-numeric: tabular-nums;
+    }
+
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) rgba(15, 23, 42, 0.45);
+    }
+
+    html[data-theme="light"] * {
+      scrollbar-color: rgba(100, 116, 139, 0.4) rgba(203, 213, 225, 0.45);
+    }
+
+    /* Adaptive Dark Scrim on Vibrant City Deed Header for ≥ 7:1 WCAG AA Contrast */
+    .city-deed-header {
+      position: relative;
+      text-shadow: 0 1px 3px rgba(15, 23, 42, 0.65);
+    }
+
+    .city-deed-header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.24) 0%, rgba(15, 23, 42, 0.56) 100%);
+      pointer-events: none;
+    }
+
+    .city-deed-header > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Respect Reduced Motion Preferences */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .animate-pulse {
+        animation: none !important;
+      }
     }
 
     /* =====================================================================
@@ -332,23 +407,7 @@
       opacity: 0.72;
     }
 
-    .tile-card.station-travel-target {
-      border-color: #38bdf8 !important;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.75), 0 0 22px rgba(56, 189, 248, 0.65) !important;
-      animation: pulseStation 1.1s ease-in-out infinite;
-    }
 
-    @keyframes pulseStation {
-
-      0%,
-      100% {
-        transform: translateZ(12px);
-      }
-
-      50% {
-        transform: translateZ(20px);
-      }
-    }
 
     .tile-color-bar {
       height: 8px;
@@ -1199,30 +1258,22 @@
     }
 
     /* =====================================================================
-       VOLUME-STYLE PRICE SLIDER (For Trading & Auctions)
+       PRICE SLIDER (For Trading & Auctions — RTL/LTR + Light/Dark Aware)
        ===================================================================== */
-    .volume-slider-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
     input[type="range"].volume-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
       height: 14px;
       border-radius: 999px;
-      outline: none;
       cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
       background: linear-gradient(to left,
           var(--slider-color, #10b981) 0%,
           var(--slider-color, #10b981) var(--pct, 0%),
-          #1e293b var(--pct, 0%),
-          #1e293b 100%);
+          var(--slider-track, #1e293b) var(--pct, 0%),
+          var(--slider-track, #1e293b) 100%);
     }
 
     input[type="range"].volume-slider::-webkit-slider-thumb {
@@ -1233,7 +1284,7 @@
       border-radius: 999px;
       background-color: #f8fafc;
       border: 3px solid var(--slider-color, #10b981);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 10px var(--slider-glow, rgba(16, 185, 129, 0.6));
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65), 0 0 10px var(--slider-glow, rgba(16, 185, 129, 0.5));
       cursor: grab;
       transition: transform 0.14s ease;
     }
@@ -1248,23 +1299,8 @@
       border-radius: 999px;
       background: #f8fafc;
       border: 3px solid var(--slider-color, #10b981);
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
       cursor: grab;
-    }
-
-    .volume-bars {
-      display: flex;
-      align-items: flex-end;
-      gap: 2px;
-      height: 16px;
-      padding: 0 2px;
-    }
-
-    .volume-bar-seg {
-      width: 4px;
-      border-radius: 2px;
-      background: #1e293b;
-      transition: background 0.15s ease, box-shadow 0.15s ease;
     }
 
     @keyframes modalPop {
@@ -1711,7 +1747,12 @@
       text-align: left;
     }
 
-    html[dir="ltr"] input[type="range"].volume-slider {
+    html[dir="ltr"] .text-left {
+      text-align: right;
+    }
+
+    html[dir="ltr"] input[type="range"].volume-slider,
+    [dir="ltr"] input[type="range"].volume-slider {
       background: linear-gradient(to right,
           var(--slider-color, #10b981) 0%,
           var(--slider-color, #10b981) var(--pct, 0%),
@@ -1723,6 +1764,7 @@
        LIGHT MODE THEME (Warm Moroccan Ivory & Sandstone Tabletop Palette)
        ===================================================================== */
     html[data-theme="light"] {
+      color-scheme: light;
       --bg-obsidian: #ede6d8;
       --bg-surface: #ffffff;
       --bg-elevated: #f6f2ea;
@@ -1734,9 +1776,17 @@
       color: #0f172a;
     }
 
+    html[data-theme="light"] ::selection {
+      background: rgba(217, 119, 6, 0.25);
+      color: #78350f;
+    }
+
     html[data-theme="light"] .zellige-bg {
       background-color: #f8f4ea;
-      background-image: radial-gradient(circle at 50% 45%, #fffdf8 0%, #f1e9d8 100%);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2392400e' stroke-opacity='0.075' stroke-width='1'%3E%3Crect x='20' y='20' width='24' height='24'/%3E%3Crect x='20' y='20' width='24' height='24' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5'/%3E%3C/g%3E%3C/svg%3E"),
+        radial-gradient(circle at 50% 45%, #fffdf8 0%, #f1e9d8 100%);
+      background-size: 56px 56px, cover;
     }
 
     html[data-theme="light"] .board-3d-slab {
@@ -1842,23 +1892,31 @@
     html[data-theme="light"] .bg-slate-950\/90,
     html[data-theme="light"] .bg-slate-950\/85,
     html[data-theme="light"] .bg-slate-950\/80,
-    html[data-theme="light"] .bg-slate-950\/75,
+    html[data-theme="light"] .bg-slate-950\/75:not(#playersDrawerBackdrop),
     html[data-theme="light"] .bg-slate-950\/70,
     html[data-theme="light"] .bg-slate-950\/60,
-    html[data-theme="light"] .bg-slate-950\/50 {
+    html[data-theme="light"] .bg-slate-950\/55,
+    html[data-theme="light"] .bg-slate-950\/50,
+    html[data-theme="light"] .bg-slate-950\/40 {
       background-color: #f3efe6 !important;
       color: #0f172a;
     }
 
-    /* Keep modal backdrops softly dim */
-    html[data-theme="light"] .fixed.inset-0 {
+    /* Keep modal & drawer backdrops softly translucent (never opaque cream!) */
+    html[data-theme="light"] .fixed.inset-0:not(#playersDrawerOverlay),
+    html[data-theme="light"] #playersDrawerBackdrop {
       background-color: rgba(15, 23, 42, 0.48) !important;
+    }
+
+    html[data-theme="light"] #playersDrawerOverlay {
+      background-color: transparent !important;
     }
 
     html[data-theme="light"] .bg-slate-800,
     html[data-theme="light"] .bg-slate-800\/95,
     html[data-theme="light"] .bg-slate-800\/90,
-    html[data-theme="light"] .bg-slate-800\/80 {
+    html[data-theme="light"] .bg-slate-800\/80,
+    html[data-theme="light"] .bg-slate-700\/85 {
       background-color: #e8e2d5 !important;
       color: #0f172a !important;
     }
@@ -1869,28 +1927,69 @@
 
     html[data-theme="light"] .bg-emerald-950\/40,
     html[data-theme="light"] .bg-emerald-950\/30,
+    html[data-theme="light"] .bg-emerald-950\/60,
+    html[data-theme="light"] .bg-emerald-950\/70,
     html[data-theme="light"] .bg-emerald-950\/80 {
-      background-color: rgba(16, 185, 129, 0.12) !important;
+      background-color: rgba(16, 185, 129, 0.14) !important;
     }
 
+    html[data-theme="light"] .hover\:bg-emerald-900\/80:hover {
+      background-color: rgba(16, 185, 129, 0.24) !important;
+    }
+
+    html[data-theme="light"] .bg-rose-950\/35,
     html[data-theme="light"] .bg-rose-950\/40,
+    html[data-theme="light"] .bg-rose-950\/50,
     html[data-theme="light"] .bg-rose-950\/70,
-    html[data-theme="light"] .bg-rose-950\/75 {
-      background-color: rgba(244, 63, 94, 0.12) !important;
+    html[data-theme="light"] .bg-rose-950\/75,
+    html[data-theme="light"] .bg-rose-900\/80 {
+      background-color: rgba(244, 63, 94, 0.14) !important;
     }
 
+    html[data-theme="light"] .hover\:bg-rose-900\/80:hover,
+    html[data-theme="light"] .hover\:bg-rose-800:hover {
+      background-color: rgba(244, 63, 94, 0.24) !important;
+    }
+
+    html[data-theme="light"] .bg-indigo-950\/60,
     html[data-theme="light"] .bg-indigo-950\/70,
     html[data-theme="light"] .bg-indigo-900\/75 {
-      background-color: rgba(99, 102, 241, 0.15) !important;
+      background-color: rgba(99, 102, 241, 0.14) !important;
+    }
+
+    html[data-theme="light"] .hover\:bg-indigo-900\/80:hover,
+    html[data-theme="light"] .hover\:bg-indigo-800:hover {
+      background-color: rgba(99, 102, 241, 0.24) !important;
     }
 
     html[data-theme="light"] .bg-sky-900\/80,
+    html[data-theme="light"] .bg-sky-950\/75,
     html[data-theme="light"] .bg-sky-950\/80 {
-      background-color: rgba(14, 165, 233, 0.15) !important;
+      background-color: rgba(14, 165, 233, 0.14) !important;
     }
 
-    html[data-theme="light"] .bg-amber-950\/45 {
-      background-color: rgba(245, 158, 11, 0.14) !important;
+    html[data-theme="light"] .hover\:bg-sky-900:hover,
+    html[data-theme="light"] .hover\:bg-sky-900\/80:hover,
+    html[data-theme="light"] .hover\:bg-sky-800:hover {
+      background-color: rgba(14, 165, 233, 0.24) !important;
+    }
+
+    html[data-theme="light"] .bg-cyan-950\/75 {
+      background-color: rgba(6, 182, 212, 0.14) !important;
+    }
+
+    html[data-theme="light"] .hover\:bg-cyan-900\/80:hover {
+      background-color: rgba(6, 182, 212, 0.24) !important;
+    }
+
+    html[data-theme="light"] .bg-amber-950\/45,
+    html[data-theme="light"] .bg-amber-950\/55,
+    html[data-theme="light"] .bg-amber-950\/70 {
+      background-color: rgba(245, 158, 11, 0.15) !important;
+    }
+
+    html[data-theme="light"] .hover\:bg-amber-900\/80:hover {
+      background-color: rgba(245, 158, 11, 0.26) !important;
     }
 
     html[data-theme="light"] .border-slate-800,
@@ -1902,7 +2001,7 @@
     html[data-theme="light"] .border-slate-700\/65,
     html[data-theme="light"] .border-slate-600\/70,
     html[data-theme="light"] .border-slate-600\/60 {
-      border-color: rgba(148, 134, 112, 0.38) !important;
+      border-color: rgba(148, 134, 112, 0.42) !important;
     }
 
     html[data-theme="light"] .text-white {
@@ -1914,63 +2013,73 @@
       color: #1e293b !important;
     }
 
-    html[data-theme="light"] .text-slate-300 {
+    html[data-theme="light"] .text-slate-300,
+    html[data-theme="light"] .text-slate-300\/90 {
       color: #334155 !important;
     }
 
-    html[data-theme="light"] .text-slate-400 {
+    html[data-theme="light"] .text-slate-400,
+    html[data-theme="light"] .text-slate-500 {
       color: #475569 !important;
     }
 
-    html[data-theme="light"] .text-slate-500 {
-      color: #64748b !important;
+    html[data-theme="light"] .text-amber-400,
+    html[data-theme="light"] .text-amber-300,
+    html[data-theme="light"] .text-amber-300\/95,
+    html[data-theme="light"] .text-amber-200 {
+      color: #92400e !important;
     }
 
-    html[data-theme="light"] .text-amber-300,
-    html[data-theme="light"] .text-amber-200 {
-      color: #b45309 !important;
+    html[data-theme="light"] .text-orange-300,
+    html[data-theme="light"] .text-orange-200 {
+      color: #9a3412 !important;
     }
 
     html[data-theme="light"] .text-yellow-300,
     html[data-theme="light"] .text-yellow-200 {
-      color: #a16207 !important;
+      color: #854d0e !important;
     }
 
     html[data-theme="light"] .text-emerald-300,
     html[data-theme="light"] .text-emerald-400,
-    html[data-theme="light"] .text-emerald-200 {
-      color: #047857 !important;
+    html[data-theme="light"] .text-emerald-200,
+    html[data-theme="light"] .text-emerald-200\/80 {
+      color: #065f46 !important;
     }
 
     html[data-theme="light"] .text-sky-300,
     html[data-theme="light"] .text-sky-200,
-    html[data-theme="light"] .text-sky-100 {
-      color: #0369a1 !important;
+    html[data-theme="light"] .text-sky-100,
+    html[data-theme="light"] .text-sky-50 {
+      color: #075985 !important;
     }
 
     html[data-theme="light"] .text-indigo-300,
     html[data-theme="light"] .text-indigo-200,
     html[data-theme="light"] .text-indigo-100 {
-      color: #4338ca !important;
+      color: #3730a3 !important;
     }
 
     html[data-theme="light"] .text-rose-300,
     html[data-theme="light"] .text-rose-400,
-    html[data-theme="light"] .text-rose-200 {
-      color: #be123c !important;
+    html[data-theme="light"] .text-rose-200,
+    html[data-theme="light"] .text-rose-200\/80,
+    html[data-theme="light"] .text-rose-100 {
+      color: #9f1239 !important;
     }
 
     html[data-theme="light"] .text-purple-200,
     html[data-theme="light"] .text-purple-100 {
-      color: #6d28d9 !important;
+      color: #5b21b6 !important;
     }
 
     html[data-theme="light"] .text-cyan-300,
     html[data-theme="light"] .text-cyan-200 {
-      color: #0e7490 !important;
+      color: #155e75 !important;
     }
 
-    /* Keep white text on vibrant solid action buttons & card decks */
+    /* Keep white text on vibrant solid action buttons, badges & card decks */
+    html[data-theme="light"] #chatUnreadBadge,
     html[data-theme="light"] .bg-emerald-600,
     html[data-theme="light"] .bg-indigo-600,
     html[data-theme="light"] .bg-indigo-600\/90,
@@ -2032,12 +2141,8 @@
               <span id="onlineConnDot" class="inline-block w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400"></span>
               <span id="onlineRoomBadgeCode" class="font-mono tracking-wider">------</span>
             </button>
-            <span id="onlineTurnCountdownPill" class="hidden text-[10px] font-black px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/55 animate-pulse shrink-0">
+            <span id="onlineTurnCountdownPill" role="status" aria-live="polite" class="hidden text-[10px] font-black px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-400/55 animate-pulse shrink-0">
               ⏳ 30s
-            </span>
-            <span id="headerFeaturesPill" data-i18n="headerFeatures"
-              class="hidden xl:inline-flex text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
-              40 خانة (10×10) • قطارات 🚆 • ماء وكهرباء ⚡💧 • مزاد 🔨
             </span>
           </div>
         </div>
@@ -2097,8 +2202,8 @@
         <div id="boardStage"
           class="flex-1 min-h-0 bg-slate-900/55 border border-slate-800/80 rounded-2xl sm:rounded-3xl flex items-center justify-center overflow-hidden relative">
           <!-- Subtle Live Toast for Highlights -->
-          <div id="boardToast"
-            class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-30 max-w-[92%] px-3 py-1.5 rounded-xl bg-slate-900/95 border border-indigo-400/60 text-[11px] sm:text-xs font-black text-indigo-100 shadow-xl truncate">
+          <div id="boardToast" role="status" aria-live="polite" aria-atomic="true"
+            class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-[62] max-w-[92%] px-3 py-1.5 rounded-xl bg-slate-900/95 border border-indigo-400/60 text-[11px] sm:text-xs font-black text-indigo-100 shadow-xl truncate">
           </div>
           <!-- Clickable Pill when Spectator Minimizes an Active Live Trade -->
           <button id="btnReopenLiveTrade" type="button"
@@ -2107,7 +2212,7 @@
             <span id="reopenLiveTradeLabel">صفقة جارية الآن — اضغط للمشاهدة</span>
           </button>
           <!-- Visual Completed / Rejected Deal Summary Banner (Visible to ALL players!) -->
-          <div id="dealSummaryBanner"
+          <div id="dealSummaryBanner" role="status" aria-live="polite"
             class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md bg-slate-900/95 border-2 border-emerald-400/70 rounded-2xl p-2.5 shadow-2xl text-right space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span id="dealSummaryTitle" class="text-[11px] sm:text-xs font-black text-emerald-300">🤝 تمت
@@ -2165,7 +2270,7 @@
                         class="text-sm sm:text-xl lg:text-2xl font-black tracking-wide text-amber-300 drop-shadow leading-tight">
                         دار المال
                       </div>
-                      <p id="centerPrompt"
+                      <p id="centerPrompt" role="status" aria-live="polite" aria-atomic="true"
                         class="text-[11px] sm:text-xs lg:text-sm text-slate-100 font-bold line-clamp-2 min-h-[1.8rem] flex items-center justify-center px-1">
                         ارمي النرد باش تبدأ الجولة ديالك!
                       </p>
@@ -2173,8 +2278,8 @@
 
                     <!-- 3D Floating Dice on Player Turn -> Drop to Turn 2D! -->
                     <div class="flex flex-col items-center gap-1.5 mt-1">
-                      <div id="diceTapArea" title="Tap or Drop Dice to Roll"
-                        class="dice-mode-2d flex items-center justify-center gap-6 sm:gap-9 py-2.5 cursor-pointer select-none">
+                      <div id="diceTapArea" role="button" tabindex="0" title="Tap or Drop Dice to Roll"
+                        class="dice-mode-2d flex items-center justify-center gap-6 sm:gap-9 py-2.5 cursor-pointer select-none rounded-2xl">
                         <div class="dice-scene-3d">
                           <div id="die3dShell1" class="die-3d-shell"></div>
                           <div id="dieCube1" class="cube-3d"></div>
@@ -2219,7 +2324,7 @@
                           class="hidden btn-game relative px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-emerald-300 font-extrabold text-xs border border-emerald-400/40 items-center justify-center gap-1 shrink-0">
                           <span>💼</span>
                           <span id="drawerPropsBadge"
-                            class="text-[10px] font-black bg-emerald-500/20 text-emerald-200 px-1.5 py-0.2 rounded-md border border-emerald-400/30">0</span>
+                            class="text-[10px] font-black bg-emerald-500/20 text-emerald-200 px-1.5 py-0.5 rounded-md border border-emerald-400/30">0</span>
                         </button>
                       </div>
                     </div>
@@ -2242,7 +2347,7 @@
                           class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded shrink-0 border border-white/30"></span>
                         <div class="truncate">
                           <span id="inspName" class="font-extrabold text-amber-300">الانطلاق</span>
-                          <span id="inspDetails" class="text-slate-300 mr-1.5">تاخد 200 درهم ملي تفوت عليها</span>
+                          <span id="inspDetails" class="text-slate-300 ms-1.5">تاخد 200 درهم ملي تفوت عليها</span>
                         </div>
                       </div>
                       <span id="inspOwnerBadge"
@@ -2324,7 +2429,7 @@
           <div class="flex items-center justify-between mb-1.5 gap-2 shrink-0">
             <div class="flex items-center gap-1.5 min-w-0">
               <span>💼</span>
-              <h2 data-i18n="playersHubTitle" class="text-xs sm:text-sm font-black text-amber-300 truncate">
+              <h2 id="playersHubHeading" data-i18n="playersHubTitle" class="text-xs sm:text-sm font-black text-amber-300 truncate">
                 اللاعبون، رأس المال والممتلكات
               </h2>
             </div>
@@ -2375,7 +2480,7 @@
   <!-- =======================================================================
        PHONE PORTRAIT SLIDE-UP DRAWER FOR PLAYERS & PROPERTIES
        ======================================================================= -->
-  <div id="playersDrawerOverlay" class="fixed inset-0 z-40 hidden flex-col justify-end">
+  <div id="playersDrawerOverlay" role="dialog" aria-modal="true" aria-labelledby="playersHubHeading" class="fixed inset-0 z-40 hidden flex-col justify-end">
     <div id="playersDrawerBackdrop" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
     <div class="drawer-sheet-anim relative z-10 w-full max-w-lg mx-auto h-[80dvh] flex flex-col px-2 pb-2">
       <div class="flex justify-center py-1.5 shrink-0">
@@ -2388,7 +2493,7 @@
   <!-- =======================================================================
        MODAL 1: SETUP / NEW GAME (2 to 8 Players)
        ======================================================================= -->
-  <div id="setupModal"
+  <div id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupModalHeading"
     class="fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div
       class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3.5 sm:p-5 shadow-2xl space-y-2.5 sm:space-y-4 max-h-[94dvh] flex flex-col overflow-hidden">
@@ -2398,7 +2503,7 @@
             class="inline-block text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 mb-1">
             دار المال — إمبراطورية المدن المغربية
           </span>
-          <h2 data-i18n="setupTitle" class="text-lg sm:text-2xl font-black text-white leading-tight">إعداد الجلسة
+          <h2 id="setupModalHeading" data-i18n="setupTitle" class="text-lg sm:text-2xl font-black text-white leading-tight">إعداد الجلسة
             الملكية</h2>
         </div>
         <div class="flex items-center gap-1 shrink-0">
@@ -2473,7 +2578,7 @@
       <!-- ONLINE MULTIPLAYER SETUP & LOBBY VIEW -->
       <div id="onlineSetupView" class="hidden flex-1 min-h-0 flex-col gap-2.5 overflow-hidden">
         <!-- Inline Online Error Banner -->
-        <div id="onlineErrorMsg"
+        <div id="onlineErrorMsg" role="alert" aria-live="assertive"
           class="hidden shrink-0 rounded-xl bg-rose-950/75 border border-rose-500/50 px-3 py-2 text-xs font-bold text-rose-200">
         </div>
 
@@ -2652,7 +2757,7 @@
   <!-- =======================================================================
        MODAL 2: CLEAN FOCUSED TRADE & NEGOTIATION MODAL
        ======================================================================= -->
-  <div id="tradeModal"
+  <div id="tradeModal" role="dialog" aria-modal="true" aria-labelledby="tradeModalTitleText"
     class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3">
     <div
       class="modal-anim bg-slate-900 border border-indigo-400/45 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3 sm:p-4 shadow-2xl space-y-2.5 sm:space-y-3 max-h-[94dvh] flex flex-col overflow-hidden">
@@ -2874,7 +2979,7 @@
   <!-- =======================================================================
        MODAL 3: PUBLIC AUCTION MODAL (When player can't afford or passes on a land)
        ======================================================================= -->
-  <div id="auctionModal"
+  <div id="auctionModal" role="dialog" aria-modal="true" aria-labelledby="auctionModalHeading"
     class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
     <div
       class="modal-anim bg-slate-900 border border-amber-400/50 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[94dvh] flex flex-col overflow-y-auto">
@@ -2882,7 +2987,7 @@
         <div class="flex items-center gap-2">
           <span class="text-2xl">🔨</span>
           <div>
-            <h3 class="text-lg font-black text-amber-300">المزاد العلني على العقار</h3>
+            <h3 id="auctionModalHeading" class="text-lg font-black text-amber-300">المزاد العلني على العقار</h3>
             <p id="auctionSubtitle" class="text-xs text-slate-400">الكل يقدر يزايد باش يربح هاد الأرض!</p>
           </div>
         </div>
@@ -2956,20 +3061,20 @@
       </div>
 
       <!-- Mini Auction Feed -->
-      <div id="auctionLog" class="max-h-20 overflow-y-auto text-[11px] text-slate-300 space-y-0.5 px-1"></div>
+      <div id="auctionLog" role="log" aria-live="polite" class="max-h-20 overflow-y-auto text-[11px] text-slate-300 space-y-0.5 px-1"></div>
     </div>
   </div>
 
   <!-- =======================================================================
        MODAL 4: DEBT RESCUE MODAL (Sell Houses or Mortgage to Survive!)
        ======================================================================= -->
-  <div id="debtModal"
+  <div id="debtModal" role="dialog" aria-modal="true" aria-labelledby="debtModalHeading"
     class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
     <div
       class="modal-anim bg-slate-900 border border-rose-500/60 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[94dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="text-lg font-black text-rose-400 flex items-center gap-2">
+          <h3 id="debtModalHeading" class="text-lg font-black text-rose-400 flex items-center gap-2">
             <span>🚨</span>
             <span>إنقاذ من الدين والإفلاس!</span>
           </h3>
@@ -3001,7 +3106,7 @@
   <!-- =======================================================================
        MODAL 5: INTERACTIVE CHOICE MODAL (Train Transport / Tornado Target / Mystery Gift)
        ======================================================================= -->
-  <div id="choiceModal"
+  <div id="choiceModal" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"
     class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
     <div
       class="modal-anim bg-slate-900 border border-sky-400/45 rounded-2xl sm:rounded-3xl max-w-md w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[92dvh] flex flex-col overflow-hidden">
@@ -3023,12 +3128,12 @@
   <!-- =======================================================================
        MODAL 6: RULES MODAL
        ======================================================================= -->
-  <div id="rulesModal"
-    class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+  <div id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalHeading"
+    class="fixed inset-0 z-[55] hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div
       class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[92dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-black text-amber-300 flex items-center gap-2"><span>📜</span><span>قواعد دار
+        <h3 id="rulesModalHeading" class="text-lg font-black text-amber-300 flex items-center gap-2"><span>📜</span><span>قواعد دار
             المال</span></h3>
         <button id="btnCloseRules" type="button"
           class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
@@ -3061,8 +3166,8 @@
   <!-- =======================================================================
        MODAL 7: EVENT / WINNER MODAL
        ======================================================================= -->
-  <div id="eventModal"
-    class="fixed inset-0 z-50 hidden bg-slate-950/82 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+  <div id="eventModal" role="dialog" aria-modal="true" aria-labelledby="eventTitle"
+    class="fixed inset-0 z-[54] hidden bg-slate-950/82 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div
       class="modal-anim bg-slate-900 border border-amber-400/45 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl text-center space-y-3 max-h-[90dvh] overflow-y-auto">
       <div id="eventIcon"
@@ -3088,10 +3193,10 @@
   <!-- =======================================================================
        MODAL 8: MOROCCAN CHARACTER PICKER MODAL (Local Setup & Online Lobby)
        ======================================================================= -->
-  <div id="charPickerModal"
-    class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
+  <div id="charPickerModal" role="dialog" aria-modal="true" aria-labelledby="charPickerTitle"
+    class="fixed inset-0 z-[56] hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
     <div
-      class="modal-anim bg-slate-900 border border-amber-400/50 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 shadow-2xl space-y-3">
+      class="modal-anim bg-slate-900 border border-amber-400/50 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <h3 id="charPickerTitle" class="text-base sm:text-lg font-black text-amber-300">🇲🇦 اختار الشخصية المغربية</h3>
         <button id="btnCloseCharPicker" type="button"
@@ -3104,8 +3209,8 @@
   <!-- =======================================================================
        MODAL 9: 3D ANIMATED CARD DRAW & READ-CONFIRMATION MODAL
        ======================================================================= -->
-  <div id="cardDrawModal"
-    class="fixed inset-0 z-50 hidden bg-slate-950/86 backdrop-blur-sm flex items-center justify-center p-3">
+  <div id="cardDrawModal" role="dialog" aria-modal="true" aria-labelledby="cardFrontTitle"
+    class="fixed inset-0 z-[52] hidden bg-slate-950/86 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="card-flip-scene">
       <div id="cardFlipInner" class="card-flip-inner">
         <!-- Back of Card (Moroccan Deck Motif) -->
@@ -3152,8 +3257,8 @@
   <!-- =======================================================================
        MODAL 10: FLOATING ANIMATED CITY DEED CARD (BUY OR AUCTION)
        ======================================================================= -->
-  <div id="cityLandingOverlay"
-    class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3">
+  <div id="cityLandingOverlay" role="dialog" aria-modal="true" aria-labelledby="cityDeedName"
+    class="fixed inset-0 z-[52] hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="city-deed-stage w-full max-w-xs sm:max-w-sm">
       <div id="cityDeedCard"
         class="city-deed-floating-card rounded-3xl bg-slate-900 border-2 border-amber-400/75 overflow-hidden">
@@ -3204,7 +3309,7 @@
   <!-- =======================================================================
        MODAL 12: OPENING ROLL-OFF MODAL (DECIDE WHO PLAYS FIRST!)
        ======================================================================= -->
-  <div id="firstPlayerRollModal"
+  <div id="firstPlayerRollModal" role="dialog" aria-modal="true" aria-labelledby="rollOffTitle"
     class="fixed inset-0 z-[65] hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3">
     <div
       class="modal-anim bg-slate-900 border-2 border-amber-400/65 rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl space-y-3.5 text-center max-h-[92dvh] flex flex-col overflow-hidden">
@@ -3220,7 +3325,7 @@
       <div id="rollOffDiceWrap"
         class="shrink-0 flex flex-col items-center justify-center gap-2 py-2 bg-slate-950/80 border border-slate-800 rounded-2xl">
         <div id="rollOffCurrentBanner" class="text-xs sm:text-sm font-black text-white">...</div>
-        <div id="rollOffDiceTap" class="flex items-center justify-center gap-5 py-1 cursor-pointer select-none">
+        <div id="rollOffDiceTap" role="button" tabindex="0" class="flex items-center justify-center gap-5 py-1 cursor-pointer select-none rounded-xl">
           <div class="dice-scene-3d">
             <div id="rollOffDie1" class="cube-3d"></div>
           </div>
@@ -3247,8 +3352,8 @@
   <!-- =======================================================================
        FLOATING ONLINE GAME CHAT PANEL (Visible only in Online Mode)
        ======================================================================= -->
-  <div id="onlineChatPanel"
-    class="hidden fixed bottom-3 left-3 z-[60] w-[calc(100vw-24px)] sm:w-80 max-w-sm h-[58dvh] max-h-[430px] bg-slate-900/95 backdrop-blur-md border border-sky-400/55 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+  <div id="onlineChatPanel" role="dialog" aria-label="Chat"
+    class="hidden fixed bottom-3 start-3 z-[45] w-[calc(100vw-24px)] sm:w-80 max-w-sm h-[58dvh] max-h-[430px] bg-slate-900/95 backdrop-blur-md border border-sky-400/55 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
     <div class="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/90 border-b border-slate-800">
       <div class="flex items-center gap-1.5">
         <span>💬</span>
@@ -3258,7 +3363,7 @@
         class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-black text-xs flex items-center justify-center">✕</button>
     </div>
 
-    <div id="chatMessagesList" class="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-2 text-right">
+    <div id="chatMessagesList" role="log" aria-live="polite" class="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-2 text-right">
       <div data-i18n="chatWelcome" class="text-[11px] text-slate-500 text-center py-4 font-bold">مرحباً بك فـ دردشة دار المال! تقدر تناقش الصفقات واللعب مع صحابك هنا.</div>
     </div>
 
@@ -3356,7 +3461,7 @@
         quitConfirmBadge: 'تأكيد',
         quitCancelStay: 'إلغاء والبقاء في اللعبة',
         auctionHighestNowLbl: 'أعلى عرض حالياً',
-        auctionYourBidLbl: '🔊 عرضك المقترح:',
+        auctionYourBidLbl: '🔨 عرضك المقترح:',
         auctionBotThinking: '🤖 الذكاء الاصطناعي كيحسب القيمة ديال المزاد...',
         debtCurrentBalance: 'الرصيد الحالي',
         jailUseVipBtn: '🎟️ استعمل تصريح مرور VIP',
@@ -3392,7 +3497,7 @@
         shareInviteText: 'تعال تلعب معايا دار المال أونلاين! رمز الغرفة: {code}',
         chatNotReadyToast: '🟡 الاتصال غير جاهز لإرسال الرسالة.',
         charPickerDefaultTitle: '🇲🇦 اختار الشخصية المغربية',
-        wsOpenErr: 'تعذر فتح اتصال WebSocket بالخادم.',
+        wsOpenErr: 'تعذر الاتصال بالخادم — تحقق من الإنترنت وحاول مجدداً.',
         wsReconnectedToast: '🟢 تم استرجاع الاتصال بالغرفة!',
         wsKickedMsg: 'تمت إزالتك من الغرفة من طرف المضيف.',
         wsRoomErr: 'حدث خطأ في الاتصال بالغرفة.',
@@ -3498,6 +3603,14 @@
         defaultNoticeTitle: 'إشعار',
         defaultChoiceTitle: 'اختر',
         defaultCloseStay: 'إغلاق / بقاء',
+        debtConfirmBankrupt: '⚠️ اضغط مجدداً لتأكيد الإفلاس!',
+        localPlayAgainBtn: '🔄 العب جولة جديدة (نفس اللاعبين)',
+        ariaClose: 'إغلاق',
+        ariaThemeToggle: 'تبديل الوضع الفاتح والداكن',
+        ariaLangSwitch: 'تغيير اللغة',
+        ariaViewToggle: 'تبديل العرض 2D و 3D',
+        ariaDiceTap: 'اضغط لرمي النرد',
+        secUnit: 'ث',
         setupTitle: 'إعداد الجلسة الملكية',
         modeLocal: '🎮 لعب محلي',
         modeOnline: '🌐 أونلاين مع صحابك',
@@ -3508,7 +3621,7 @@
         onlineNamePlaceholder: 'مثلاً: أمين',
         onlineCharPick: '🇲🇦 اختار شخصيتك المغربية:',
         quickMatchTitleBox: '⚡ لعب سريع عشوائي (أونلاين)',
-        quickMatchLive: 'مباشر WebSocket',
+        quickMatchLive: 'لعب مباشر',
         quickMatchDuel: '⚡ تحدي ثنائي',
         quickMatchDuelSub: '2 لاعبين • سريع',
         quickMatchClassic: '🏆 كلاسيكي',
@@ -3640,7 +3753,7 @@
         addedCash: '💵 مبلغ مضاف',
         currentPropsHeading: '🏙️ ممتلكاته الحالية:',
         yourPropsHeading: '🏙️ ممتلكاتك الحالية:',
-        negotiatePrice: '🔊 تفاوض على الثمن:',
+        negotiatePrice: '💰 تفاوض على الثمن:',
         proposePriceBtn: '💬 اقترح هذا الثمن',
         noCards: 'لا توجد بطاقات',
         stationsGroup: 'محطات القطار 🚆',
@@ -3770,7 +3883,7 @@
         quitConfirmBadge: 'Confirmer',
         quitCancelStay: 'Annuler et rester en jeu',
         auctionHighestNowLbl: 'Meilleure enchère',
-        auctionYourBidLbl: '🔊 Votre enchère :',
+        auctionYourBidLbl: '🔨 Votre enchère :',
         auctionBotThinking: '🤖 Le bot évalue l’enchère...',
         debtCurrentBalance: 'Solde actuel',
         jailUseVipBtn: '🎟️ Utiliser Passe VIP',
@@ -3806,7 +3919,7 @@
         shareInviteText: 'Viens jouer à Dar El Mal en ligne ! Code de la salle : {code}',
         chatNotReadyToast: '🟡 Connexion non prête pour envoyer le message.',
         charPickerDefaultTitle: '🇲🇦 Choisissez votre personnage',
-        wsOpenErr: 'Impossible d’ouvrir la connexion WebSocket.',
+        wsOpenErr: 'Impossible de joindre le serveur — vérifiez votre connexion.',
         wsReconnectedToast: '🟢 Reconnecté à la salle !',
         wsKickedMsg: 'Vous avez été exclu de la salle par l’hôte.',
         wsRoomErr: 'Erreur de connexion à la salle.',
@@ -3912,6 +4025,14 @@
         defaultNoticeTitle: 'Notification',
         defaultChoiceTitle: 'Choisir',
         defaultCloseStay: 'Fermer / Rester',
+        debtConfirmBankrupt: '⚠️ Cliquez encore pour confirmer la faillite !',
+        localPlayAgainBtn: '🔄 Rejouer (mêmes joueurs)',
+        ariaClose: 'Fermer',
+        ariaThemeToggle: 'Basculer thème clair / sombre',
+        ariaLangSwitch: 'Changer la langue',
+        ariaViewToggle: 'Basculer la vue 2D / 3D',
+        ariaDiceTap: 'Cliquez pour lancer les dés',
+        secUnit: 's',
         setupTitle: 'Configuration de la partie',
         modeLocal: '🎮 Partie locale',
         modeOnline: '🌐 En ligne avec amis',
@@ -3922,7 +4043,7 @@
         onlineNamePlaceholder: 'Ex : Amine',
         onlineCharPick: '🇲🇦 Choisissez votre pion marocain :',
         quickMatchTitleBox: '⚡ Match rapide aléatoire (En ligne)',
-        quickMatchLive: 'WebSocket Live',
+        quickMatchLive: 'En direct',
         quickMatchDuel: '⚡ Duel',
         quickMatchDuelSub: '2 joueurs • Rapide',
         quickMatchClassic: '🏆 Classique',
@@ -4054,7 +4175,7 @@
         addedCash: '💵 Argent ajouté',
         currentPropsHeading: '🏙️ Propriétés actuelles :',
         yourPropsHeading: '🏙️ Vos propriétés :',
-        negotiatePrice: '🔊 Négocier le prix :',
+        negotiatePrice: '💰 Négocier le prix :',
         proposePriceBtn: '💬 Proposer ce prix',
         noCards: 'Aucune propriété',
         stationsGroup: 'Gares ferroviaires 🚆',
@@ -4184,7 +4305,7 @@
         quitConfirmBadge: 'Confirm',
         quitCancelStay: 'Cancel & Stay in Game',
         auctionHighestNowLbl: 'Current Highest Bid',
-        auctionYourBidLbl: '🔊 Your Bid:',
+        auctionYourBidLbl: '🔨 Your Bid:',
         auctionBotThinking: '🤖 AI is evaluating the auction...',
         debtCurrentBalance: 'Current Balance',
         jailUseVipBtn: '🎟️ Use VIP Jail Pass',
@@ -4220,7 +4341,7 @@
         shareInviteText: 'Join me for Dar El Mal online! Room code: {code}',
         chatNotReadyToast: '🟡 Connection not ready to send message.',
         charPickerDefaultTitle: '🇲🇦 Pick Your Moroccan Character',
-        wsOpenErr: 'Could not open WebSocket connection.',
+        wsOpenErr: 'Could not connect to the game server — check your internet and retry.',
         wsReconnectedToast: '🟢 Reconnected to the room!',
         wsKickedMsg: 'You were removed from the room by the host.',
         wsRoomErr: 'Room connection error.',
@@ -4326,6 +4447,14 @@
         defaultNoticeTitle: 'Notice',
         defaultChoiceTitle: 'Choose',
         defaultCloseStay: 'Close / Stay',
+        debtConfirmBankrupt: '⚠️ Click again to confirm bankruptcy!',
+        localPlayAgainBtn: '🔄 Play Again (Same Setup)',
+        ariaClose: 'Close',
+        ariaThemeToggle: 'Toggle Light / Dark Theme',
+        ariaLangSwitch: 'Switch Language',
+        ariaViewToggle: 'Toggle 2D / 3D View',
+        ariaDiceTap: 'Click or press Space to roll dice',
+        secUnit: 's',
         setupTitle: 'Royal Match Setup',
         modeLocal: '🎮 Local Play',
         modeOnline: '🌐 Online Friends',
@@ -4336,7 +4465,7 @@
         onlineNamePlaceholder: 'e.g. Amine',
         onlineCharPick: '🇲🇦 Pick Your Moroccan Figurine:',
         quickMatchTitleBox: '⚡ Quick Match (Online)',
-        quickMatchLive: 'Live WebSocket',
+        quickMatchLive: 'Live Match',
         quickMatchDuel: '⚡ 2P Duel',
         quickMatchDuelSub: '2 Players • Fast',
         quickMatchClassic: '🏆 Classic',
@@ -4468,7 +4597,7 @@
         addedCash: '💵 Added Cash',
         currentPropsHeading: '🏙️ Current properties:',
         yourPropsHeading: '🏙️ Your properties:',
-        negotiatePrice: '🔊 Negotiate Price:',
+        negotiatePrice: '💰 Negotiate Price:',
         proposePriceBtn: '💬 Propose This Price',
         noCards: 'No properties',
         stationsGroup: 'Train Stations 🚆',
@@ -4915,6 +5044,32 @@
       const onlineNameLbl = document.querySelector('label[for="onlineNameInput"]');
       if (onlineNameLbl) onlineNameLbl.textContent = t('onlineNameLabel');
 
+      // Localized accessible labels & tooltips for icon buttons, close buttons, and inputs
+      const setAria = (sel, val) => {
+        const e = document.querySelector(sel);
+        if (e && val) { e.setAttribute('aria-label', val); e.setAttribute('title', val); }
+      };
+      setAria('#btnThemeToggle', t('ariaThemeToggle'));
+      setAria('#btnSetupThemeToggle', t('ariaThemeToggle'));
+      setAria('#btnLangSwitch', t('ariaLangSwitch'));
+      setAria('#btnCamera3D', t('ariaViewToggle'));
+      setAria('#btnRules', t('btnRules'));
+      setAria('#btnSound', SoundFX.enabled ? t('btnSoundOn') : t('btnSoundOff'));
+      setAria('#btnNewSetup', t('btnNewGame'));
+      setAria('#btnToggleChat', t('btnChat'));
+      setAria('#onlineRoomBadge', t('btnCopyLink'));
+      setAria('#btnOpenPlayersDrawer', t('playersHubTitle'));
+      setAria('#diceTapArea', t('ariaDiceTap'));
+      setAria('#deckBakht', t('deckBakhtFull'));
+      setAria('#deckSouk', t('deckSoukFull'));
+      ['#btnCloseDealSummary', '#btnClosePlayersDrawer', '#btnCloseTrade', '#btnCloseRules', '#btnCloseCharPicker', '#btnCloseChat']
+        .forEach(sel => setAria(sel, t('ariaClose')));
+      setAria('#onlineJoinCodeInput', t('roomCodePlaceholder'));
+      setAria('#chatInput', t('chatPlaceholder'));
+      setAria('#tradeCashSlider', t('negotiatePrice'));
+      setAria('#incomingCounterSlider', t('negotiatePrice'));
+      setAria('#auctionBidSlider', t('auctionYourBidLbl'));
+
       // Translate quick chat reaction buttons
       const qChats = t('quickChats');
       if (Array.isArray(qChats)) {
@@ -4961,60 +5116,6 @@
         renderSetupPlayerInputs();
         renderOnlineCharPicker();
         if (typeof renderTradeHistory === 'function') renderTradeHistory();
-        if (typeof renderTutorialStep === 'function' && !document.getElementById('tutorialModal')?.classList.contains('hidden')) {
-          renderTutorialStep();
-        }
-      }
-    }
-
-    // --- Interactive New-Device Cookie Tutorial ---
-    let tutorialStepIndex = 0;
-
-    function renderTutorialStep() {
-      const steps = t('tutorialSteps');
-      if (!Array.isArray(steps) || steps.length === 0) return;
-      tutorialStepIndex = Math.max(0, Math.min(steps.length - 1, tutorialStepIndex));
-      const step = steps[tutorialStepIndex];
-      const badge = document.getElementById('tutorialBadge');
-      const icon = document.getElementById('tutorialIcon');
-      const title = document.getElementById('tutorialTitle');
-      const body = document.getElementById('tutorialBody');
-      const dots = document.getElementById('tutorialDots');
-      const btnPrev = document.getElementById('btnTutorialPrev');
-      const btnNext = document.getElementById('btnTutorialNext');
-      const btnSkip = document.getElementById('btnTutorialSkip');
-
-      if (badge) badge.textContent = `🎓 ${tutorialStepIndex + 1} / ${steps.length}`;
-      if (icon) icon.textContent = step.icon;
-      if (title) title.textContent = step.title;
-      if (body) body.textContent = step.body;
-      if (btnSkip) btnSkip.textContent = t('tutSkip');
-      if (btnPrev) {
-        btnPrev.textContent = t('tutPrev');
-        btnPrev.disabled = tutorialStepIndex === 0;
-      }
-      if (btnNext) {
-        btnNext.textContent = tutorialStepIndex === steps.length - 1 ? t('tutDone') : t('tutNext');
-      }
-      if (dots) {
-        dots.innerHTML = steps.map((_, idx) => `
-          <span class="h-2 rounded-full transition-all ${idx === tutorialStepIndex ? 'w-6 bg-amber-400' : 'w-2 bg-slate-700'
-          }"></span>
-        `).join('');
-      }
-    }
-
-    function openTutorialModal(startAtZero = true) {
-      if (startAtZero) tutorialStepIndex = 0;
-      renderTutorialStep();
-      document.getElementById('tutorialModal')?.classList.remove('hidden');
-    }
-
-    function closeTutorialModal(markCookie = true) {
-      document.getElementById('tutorialModal')?.classList.add('hidden');
-      if (markCookie) {
-        setCookie('darelmal_tutorial_seen', '1', 365);
-        try { localStorage.setItem('darelmal_tutorial_seen', '1'); } catch (_) { }
       }
     }
 
@@ -6775,8 +6876,8 @@
         infoDiv.innerHTML = `
           <div class="text-xs font-black text-white truncate flex items-center gap-1">
             <span>${escapeHtml(seat.name)}</span>
-            ${seat.isMe ? `<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">${t('youTag')}</span>` : ''}
-            ${seat.isHost ? `<span class="text-[9.5px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">${t('hostTag')}</span>` : ''}
+            ${seat.isMe ? `<span class="text-[9.5px] px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/40">${t('youTag')}</span>` : ''}
+            ${seat.isHost ? `<span class="text-[9.5px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">${t('hostTag')}</span>` : ''}
           </div>
           <div class="text-[10px] text-emerald-400 font-bold">${getCharName(ch)} • ${seat.isMe ? t('lobbyClickChangeChar') : t('lobbyConnectedNow')}</div>
         `;
@@ -8430,6 +8531,9 @@
       BOARD_TILES.forEach(tile => {
         const card = document.createElement('div');
         card.id = `tile-${tile.id}`;
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
+        card.setAttribute('aria-label', `${getTileName(tile)}${isBuyableTile(tile) ? ' ' + formatMAD(tile.price) : ''}`);
         const hasTileIcon = tile.type !== 'property' && Boolean(tile.icon);
         card.className = hasTileIcon ? 'tile-card tile-has-icon' : 'tile-card';
         card.style.gridRow = String(tile.row);
@@ -8497,11 +8601,15 @@
         card.appendChild(body);
         card.appendChild(tokensEl);
 
-        card.addEventListener('click', () => {
+        const selectTile = () => {
           SoundFX.click();
           state.selectedTileId = tile.id;
           renderInspector();
           renderBoardHighlights();
+        };
+        card.addEventListener('click', selectTile);
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectTile(); }
         });
 
         dom.boardGrid.appendChild(card);
@@ -8791,12 +8899,19 @@
 
         // Card Header (Always Visible: Identity + Special Cards + Capital + Auto-Play)
         const header = document.createElement('div');
-        header.className = 'p-2.5 flex items-center justify-between gap-2 cursor-pointer select-none';
-        header.addEventListener('click', (e) => {
-          if (e.target.closest('button')) return;
+        header.className = 'p-2.5 flex items-center justify-between gap-2 cursor-pointer select-none rounded-t-2xl';
+        header.setAttribute('role', 'button');
+        header.tabIndex = 0;
+        header.setAttribute('aria-expanded', String(isExpanded && !p.bankrupt));
+        const togglePlayerAccordion = (e) => {
+          if (e.target && e.target.closest && e.target.closest('button')) return;
           SoundFX.click();
           state.expandedPlayerId = state.expandedPlayerId === p.id ? -1 : p.id;
           renderPlayersAndControls();
+        };
+        header.addEventListener('click', togglePlayerAccordion);
+        header.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlayerAccordion(e); }
         });
 
         const left = document.createElement('div');
@@ -8818,21 +8933,21 @@
         nameRow.appendChild(nameSpan);
 
         if (p.isBot) {
-          nameRow.insertAdjacentHTML('beforeend', '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-700/85 text-slate-300">AI</span>');
+          nameRow.insertAdjacentHTML('beforeend', '<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-700/85 text-slate-300">AI</span>');
         } else if (p.autoPlay && !p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">${t('badgeBot')}</span>`);
+          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">${t('badgeBot')}</span>`);
         }
         if (p.inJail && !p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-orange-500/20 text-orange-300 border border-orange-500/35">${t('badgeInJail')}</span>`);
+          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/35">${t('badgeInJail')}</span>`);
         }
         if (p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-300">${t('badgeBankrupt')}</span>`);
+          nameRow.insertAdjacentHTML('beforeend', `<span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300">${t('badgeBankrupt')}</span>`);
         }
         if (p.shields > 0 && !p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', `<span title="${t('shieldTooltip')}" class="text-[9px] font-black px-1.5 py-0.2 rounded bg-sky-500/25 text-sky-200 border border-sky-400/50">🛡️×${p.shields}</span>`);
+          nameRow.insertAdjacentHTML('beforeend', `<span title="${t('shieldTooltip')}" class="text-[9px] font-black px-1.5 py-0.5 rounded bg-sky-500/25 text-sky-200 border border-sky-400/50">🛡️×${p.shields}</span>`);
         }
         if (p.jailFreeCards > 0 && !p.bankrupt) {
-          nameRow.insertAdjacentHTML('beforeend', `<span title="${t('vipTooltip')}" class="text-[9px] font-black px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-200 border border-amber-400/45">🎟️×${p.jailFreeCards}</span>`);
+          nameRow.insertAdjacentHTML('beforeend', `<span title="${t('vipTooltip')}" class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 border border-amber-400/45">🎟️×${p.jailFreeCards}</span>`);
         }
 
         // Sub row: location + ordered property color mini-bars
@@ -9363,7 +9478,7 @@
       if (dom.onlineTurnCountdownPill) {
         if (isMine) {
           dom.onlineTurnCountdownPill.classList.remove('hidden');
-          dom.onlineTurnCountdownPill.textContent = `⏳ ${remSec}s`;
+          dom.onlineTurnCountdownPill.textContent = `⏳ ${remSec}${t('secUnit')}`;
           dom.onlineTurnCountdownPill.className = `text-[10px] font-black px-1.5 py-0.5 rounded-full border shrink-0 transition-colors ${
             remSec <= 8
               ? 'bg-rose-500/25 border-rose-400 text-rose-200 animate-pulse'
@@ -9432,6 +9547,7 @@
       player.cash -= cost;
       state.tileOwnership[tile.id] = { ownerId: player.id, level: 0, mortgaged: false };
       SoundFX.buy();
+      resetOnlineTurnDeadline();
 
       if (tile.type === 'property') {
         const prog = getGroupProgress(player.id, tile.groupId);
@@ -9472,6 +9588,7 @@
       player.cash -= cost;
       propInfo.level += 1;
       SoundFX.buy();
+      resetOnlineTurnDeadline();
 
       const label = propInfo.level === 3 ? t('histHotel') : propInfo.level === 2 ? t('histHouse2') : t('histHouse1');
       const newRent = computeTileRent(tile, propInfo);
@@ -11017,7 +11134,23 @@
           resolve(false);
         };
 
+        let bankruptArmed = false;
+        let bankruptArmTimer = null;
         const onBankrupt = () => {
+          const remainingAssets = getOrderedPlayerProperties(player.id).filter(x => x.info.level > 0 || !x.info.mortgaged);
+          if (remainingAssets.length > 0 && !bankruptArmed) {
+            bankruptArmed = true;
+            SoundFX.click();
+            dom.btnDeclareBankrupt.textContent = t('debtConfirmBankrupt');
+            clearTimeout(bankruptArmTimer);
+            bankruptArmTimer = setTimeout(() => {
+              bankruptArmed = false;
+              dom.btnDeclareBankrupt.textContent = t('debtBankrupt');
+            }, 4000);
+            return;
+          }
+          clearTimeout(bankruptArmTimer);
+          dom.btnDeclareBankrupt.textContent = t('debtBankrupt');
           SoundFX.rent();
           cleanup();
           declareBankruptcy(player, creditorId);
@@ -11077,7 +11210,9 @@
           pushOnlineState(t('winnerOnlineToast').replace('{name}', winner.name));
         }
         if (dom.btnOnlineRematch) {
-          dom.btnOnlineRematch.classList.toggle('hidden', !(state.online.active && state.online.isHost));
+          const canRematch = !state.online.active || state.online.isHost;
+          dom.btnOnlineRematch.textContent = state.online.active ? t('rematchBtn') : t('localPlayAgainBtn');
+          dom.btnOnlineRematch.classList.toggle('hidden', !canRematch);
         }
         await showEventModal({
           icon: '🏆',
@@ -12086,6 +12221,7 @@
         input.maxLength = 20;
         input.value = cfg.name;
         input.placeholder = `P${i + 1}`;
+        input.setAttribute('aria-label', localizePlayerName(`لاعب ${i + 1}`, cfg.isBot));
         input.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-1.5 text-xs font-bold text-white outline-none';
         input.addEventListener('input', e => { state.setupConfigs[i].name = e.target.value; });
 
@@ -12522,10 +12658,90 @@
         });
       }
 
-      // Close drawer cleanly on Escape key
+      // Unified Escape-key modal dismissal & keyboard gameplay shortcuts
       window.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && state.playersDrawerOpen) setPlayersDrawer(false);
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const typing = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
+
+        if (e.key === 'Escape') {
+          if (dom.charPickerModal && !dom.charPickerModal.classList.contains('hidden')) {
+            SoundFX.click(); dom.charPickerModal.classList.add('hidden'); return;
+          }
+          if (dom.rulesModal && !dom.rulesModal.classList.contains('hidden')) {
+            SoundFX.click(); dom.rulesModal.classList.add('hidden'); return;
+          }
+          if (state.online.chatOpen) {
+            SoundFX.click(); setOnlineChatOpen(false); return;
+          }
+          if (dom.eventModal && !dom.eventModal.classList.contains('hidden')) {
+            dom.btnCloseEvent?.click(); return;
+          }
+          if (dom.choiceModal && !dom.choiceModal.classList.contains('hidden') && dom.btnChoiceCancel && !dom.btnChoiceCancel.classList.contains('hidden')) {
+            dom.btnChoiceCancel.click(); return;
+          }
+          if (state.trade.open && !dom.tradeBuilderView.classList.contains('hidden')) {
+            SoundFX.click(); closeTradeModal(false); return;
+          }
+          if (state.playersDrawerOpen) {
+            setPlayersDrawer(false); return;
+          }
+          return;
+        }
+
+        if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+
+        // Enter confirms Card Draw or Event Modal
+        if (e.key === 'Enter') {
+          if (dom.cardDrawModal && !dom.cardDrawModal.classList.contains('hidden') && dom.btnConfirmCardRead && !dom.btnConfirmCardRead.disabled) {
+            e.preventDefault(); dom.btnConfirmCardRead.click(); return;
+          }
+          if (dom.eventModal && !dom.eventModal.classList.contains('hidden')) {
+            e.preventDefault(); dom.btnCloseEvent?.click(); return;
+          }
+        }
+
+        // Gameplay accelerators when board is active and no modal is open
+        const modalOpen = [dom.setupModal, dom.tradeModal, dom.auctionModal, dom.debtModal, dom.choiceModal, dom.rulesModal, dom.eventModal, dom.charPickerModal, dom.cardDrawModal, dom.cityLandingOverlay, document.getElementById('firstPlayerRollModal')]
+          .some(m => m && !m.classList.contains('hidden'));
+        if (modalOpen) return;
+
+        if (e.key === ' ' || e.key === 'r' || e.key === 'R') {
+          if (dom.btnRollDice && !dom.btnRollDice.disabled) {
+            e.preventDefault(); rollDiceForCurrentPlayer();
+          }
+        } else if (e.key === 'e' || e.key === 'E') {
+          if (dom.btnEndTurn && !dom.btnEndTurn.disabled) {
+            e.preventDefault(); endCurrentTurn();
+          }
+        } else if (e.key === 't' || e.key === 'T') {
+          if (dom.btnOpenTradeCenter && !dom.btnOpenTradeCenter.disabled) {
+            e.preventDefault(); openTradeModal();
+          }
+        }
       });
+
+      // Backdrop-click dismissal for Rules and Character Picker modals + keyboard Enter/Space on Dice Tap
+      if (dom.rulesModal) {
+        dom.rulesModal.addEventListener('click', (e) => {
+          if (e.target === dom.rulesModal) { SoundFX.click(); dom.rulesModal.classList.add('hidden'); }
+        });
+      }
+      if (dom.charPickerModal) {
+        dom.charPickerModal.addEventListener('click', (e) => {
+          if (e.target === dom.charPickerModal) { SoundFX.click(); dom.charPickerModal.classList.add('hidden'); }
+        });
+      }
+      if (dom.diceTapArea) {
+        dom.diceTapArea.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dom.diceTapArea.click(); }
+        });
+      }
+      const rollOffTapEl = document.getElementById('rollOffDiceTap');
+      if (rollOffTapEl) {
+        rollOffTapEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); rollOffTapEl.click(); }
+        });
+      }
 
       // Responsive layout & zero-scroll auto-fit board observer
       window.addEventListener('resize', () => syncResponsiveLayout(false));
@@ -12765,7 +12981,7 @@
         }
         closeTradeModal(false);
         if (wasOnline) {
-          pushOnlineState(`❌ ${pending ? pending.toPlayer.name : 'Player'} declined.`);
+          pushOnlineState(t('tradeRejectedToast'));
         }
       });
 
@@ -12900,8 +13116,14 @@
       }
       if (dom.btnOnlineRematch) {
         dom.btnOnlineRematch.addEventListener('click', () => {
-          dom.eventModal.classList.add('hidden');
-          requestOnlineRematch();
+          SoundFX.click();
+          if (state.online.active) {
+            dom.eventModal.classList.add('hidden');
+            requestOnlineRematch();
+          } else {
+            dom.btnCloseEvent?.click();
+            startNewGame();
+          }
         });
       }
 
