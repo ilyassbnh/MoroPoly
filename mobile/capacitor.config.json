@@ -1,0 +1,18 @@
+{
+  "appId": "com.darelmal.app",
+  "appName": "Dar El Mal",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#060a14",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "AdMob": {
+      "testingDevices": [],
+      "initializeForTesting": true
+    }
+  }
+}

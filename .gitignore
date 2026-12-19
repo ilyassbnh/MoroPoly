@@ -4,3 +4,11 @@ node_modules/
 .wrangler/
 worker/node_modules/
 worker/.wrangler/
+mobile/node_modules/
+mobile/www/
+mobile/tailwind-input.css
+mobile/tailwind.config.cjs
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties

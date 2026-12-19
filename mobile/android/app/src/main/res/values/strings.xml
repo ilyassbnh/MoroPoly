@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Dar El Mal</string>
+    <string name="title_activity_main">Dar El Mal</string>
+    <string name="package_name">com.darelmal.app</string>
+    <string name="custom_url_scheme">com.darelmal.app</string>
+</resources>

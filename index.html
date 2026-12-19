@@ -7,7 +7,10 @@
   <meta name="theme-color" content="#060a14" />
   <meta name="description" content="دار المال — لعبة الطاولة المغربية العقارية أونلاين ومع الأصدقاء" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>دار المال — إمبراطورية المدن المغربية</title>
+  <script src="./monetization-config.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -3179,6 +3182,13 @@
 
       <div id="debtAssetsList" class="flex-1 overflow-y-auto space-y-2 max-h-72 pr-0.5"></div>
 
+      <!-- Optional Rewarded Ad Rescue (Visible on Android AdMob, 1x per match) -->
+      <button id="btnDebtWatchAd" type="button"
+        class="hidden btn-game w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/65 text-amber-200 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5">
+        <span>🎬</span>
+        <span id="debtWatchAdLabel" data-i18n="adDebtRescueBtn">شاهد إعلان قصير: +150 د.م إنقاذ</span>
+      </button>
+
       <div class="flex items-center gap-2 pt-1">
         <button id="btnDebtSurvived" type="button"
           class="hidden btn-game flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
@@ -3299,6 +3309,37 @@
           <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">V</kbd> 🎥 <span data-i18n="settingsKeyView">2D/3D</span></div>
           <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">S</kbd> ⚙️ <span data-i18n="settingsKeySettings">الإعدادات</span></div>
           <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">Esc</kbd> ✕ <span data-i18n="settingsKeyClose">إغلاق</span></div>
+        </div>
+      </div>
+
+      <!-- Store (Remove Ads IAP) & Privacy Policy -->
+      <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+            <span>💎</span>
+            <span data-i18n="storeSectionTitle">المتجر والخصوصية</span>
+          </div>
+          <span id="adFreeStatusBadge"
+            class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50"
+            data-i18n="adFreeActiveBadge">✓ بدون إعلانات</span>
+        </div>
+        <div id="storePurchaseRow" class="flex items-center gap-2">
+          <button id="btnRemoveAds" type="button"
+            class="btn-game flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[11px] shadow flex items-center justify-center gap-1.5">
+            <span>🚫</span>
+            <span id="btnRemoveAdsLabel" data-i18n="storeRemoveAdsBtn">إزالة الإعلانات</span>
+            <span id="removeAdsPricePill" class="px-1.5 py-0.5 rounded bg-emerald-950/60 text-emerald-200 text-[10px] tabular-nums">$2.99</span>
+          </button>
+          <button id="btnRestorePurchases" type="button"
+            class="btn-game py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 font-bold text-[10.5px]"
+            data-i18n="storeRestoreBtn">استعادة</button>
+        </div>
+        <p id="storeStatusHint" class="hidden text-[10.5px] font-bold text-slate-400"></p>
+        <div class="flex items-center justify-between text-[10.5px] pt-1 border-t border-slate-800/80">
+          <a href="./privacy.html" target="_blank" rel="noopener"
+            class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2"
+            data-i18n="privacyPolicyLink">🔒 سياسة الخصوصية</a>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -4027,7 +4068,22 @@
         settingsKeyView: 'تغيير المنظور 2D/3D',
         settingsKeySettings: 'الإعدادات',
         settingsKeyClose: 'إغلاق',
-        settingsDoneBtn: '✓ تم'
+        settingsDoneBtn: '✓ تم',
+        storeSectionTitle: 'المتجر والخصوصية',
+        storeRemoveAdsBtn: 'إزالة الإعلانات للأبد',
+        storeRestoreBtn: 'استعادة الشراء',
+        adFreeActiveBadge: '✓ بدون إعلانات',
+        privacyPolicyLink: '🔒 سياسة الخصوصية',
+        storeWebHint: 'الشراء داخل التطبيق متاح عبر نسخة Google Play على أندرويد.',
+        storeSuccessToast: '💎 تم تفعيل النسخة بدون إعلانات! شكراً لدعمك.',
+        storeRestoredToast: '✅ تمت استعادة مشترياتك بنجاح.',
+        storeNoRestoreToast: 'لم يتم العثور على مشتريات سابقة لهذا الحساب.',
+        storeFailedToast: 'تعذر إتمام عملية الشراء حالياً. حاول لاحقاً.',
+        adDebtRescueBtn: 'شاهد إعلان قصير: +{cash} إنقاذ',
+        adJailEscapeBtn: '🎬 إعلان: خروج مجاني من التوقيف',
+        adLoadingText: '⏳ جاري تحميل الإعلان...',
+        adRewardGrantedToast: '🎬🎁 تم منح المكافأة بنجاح!',
+        adNotReadyToast: 'الإعلان غير متاح حالياً، حاول بعد لحظات.'
       },
       fr: {
         dir: 'ltr',
@@ -4467,7 +4523,22 @@
         settingsKeyView: 'Vue 2D/3D',
         settingsKeySettings: 'Paramètres',
         settingsKeyClose: 'Fermer',
-        settingsDoneBtn: '✓ Terminé'
+        settingsDoneBtn: '✓ Terminé',
+        storeSectionTitle: 'Boutique & Confidentialité',
+        storeRemoveAdsBtn: 'Supprimer les pubs',
+        storeRestoreBtn: 'Restaurer',
+        adFreeActiveBadge: '✓ Sans publicité',
+        privacyPolicyLink: '🔒 Politique de confidentialité',
+        storeWebHint: 'Les achats intégrés sont disponibles sur l’app Android Google Play.',
+        storeSuccessToast: '💎 Version sans publicité activée ! Merci pour votre soutien.',
+        storeRestoredToast: '✅ Vos achats ont été restaurés.',
+        storeNoRestoreToast: 'Aucun achat précédent trouvé pour ce compte.',
+        storeFailedToast: 'Impossible de finaliser l’achat pour le moment.',
+        adDebtRescueBtn: 'Voir une pub : +{cash} de secours',
+        adJailEscapeBtn: '🎬 Pub : Sortie gratuite de prison',
+        adLoadingText: '⏳ Chargement de la pub...',
+        adRewardGrantedToast: '🎬🎁 Récompense accordée !',
+        adNotReadyToast: 'Publicité indisponible pour le moment, réessayez.'
       },
       en: {
         dir: 'ltr',
@@ -4907,7 +4978,22 @@
         settingsKeyView: '2D/3D View',
         settingsKeySettings: 'Settings',
         settingsKeyClose: 'Close',
-        settingsDoneBtn: '✓ Done'
+        settingsDoneBtn: '✓ Done',
+        storeSectionTitle: 'Store & Privacy',
+        storeRemoveAdsBtn: 'Remove Ads Forever',
+        storeRestoreBtn: 'Restore',
+        adFreeActiveBadge: '✓ Ad-Free Active',
+        privacyPolicyLink: '🔒 Privacy Policy',
+        storeWebHint: 'In-app purchases are available in the Android Google Play app.',
+        storeSuccessToast: '💎 Ad-Free mode unlocked! Thank you for supporting Dar El Mal.',
+        storeRestoredToast: '✅ Purchases restored successfully.',
+        storeNoRestoreToast: 'No previous purchases found on this account.',
+        storeFailedToast: 'Purchase could not be completed right now.',
+        adDebtRescueBtn: 'Watch short ad: +{cash} bailout',
+        adJailEscapeBtn: '🎬 Watch Ad: Free Jail Exit',
+        adLoadingText: '⏳ Loading ad...',
+        adRewardGrantedToast: '🎬🎁 Reward granted!',
+        adNotReadyToast: 'Ad is not ready right now, please try again shortly.'
       }
     };
 
@@ -5233,6 +5319,9 @@
         const sTitle = t('settingsBtnTitle');
         btnSettingsEl.title = sTitle;
         btnSettingsEl.setAttribute('aria-label', sTitle);
+      }
+      if (typeof NativeMonetization !== 'undefined' && NativeMonetization.refreshStoreUI) {
+        NativeMonetization.refreshStoreUI();
       }
 
       // Translate key static modals & labels
@@ -6009,6 +6098,313 @@
             flashStage(opts.flashColor || 'rgba(245, 158, 11, 0.28)');
           }
         }
+      };
+    })();
+
+    // --- Native AdMob + Google Play Billing Monetization Bridge (Capacitor Android/iOS + Safe Web Fallback) ---
+    const NativeMonetization = (() => {
+      const ADFREE_STORAGE_KEY = 'darelmal_entitlement_adfree_v1';
+      let initialized = false;
+      let adFree = false;
+      let lastInterstitialMs = 0;
+      let bannerVisible = false;
+      let interstitialReady = false;
+      let rewardedReady = false;
+      let matchDebtRescueAdsUsed = 0;
+      let matchJailEscapeAdsUsed = 0;
+      let displayPrice = '$2.99';
+
+      try {
+        adFree = localStorage.getItem(ADFREE_STORAGE_KEY) === '1';
+      } catch (_) { }
+
+      function getConfig() {
+        return window.DARELMAL_MONETIZATION_CONFIG || {
+          testingMode: true,
+          admob: { android: {}, ios: {} },
+          billing: { removeAdsProductId: 'darelmal_remove_ads', displayPriceFallback: '$2.99' },
+          rules: { interstitialCooldownMs: 180000, debtRescueBonusCash: 150, maxDebtRescueAdsPerMatch: 1, maxJailEscapeAdsPerMatch: 1 }
+        };
+      }
+
+      function getPlatform() {
+        try {
+          const cap = window.Capacitor;
+          if (cap && typeof cap.getPlatform === 'function') return cap.getPlatform();
+        } catch (_) { }
+        return 'web';
+      }
+
+      function isNative() {
+        try {
+          const cap = window.Capacitor;
+          return Boolean(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+        } catch (_) { return false; }
+      }
+
+      function getAdMobPlugin() {
+        try {
+          return window.Capacitor?.Plugins?.AdMob || null;
+        } catch (_) { return null; }
+      }
+
+      function getUnitIds() {
+        const cfg = getConfig();
+        const plat = getPlatform();
+        return plat === 'ios' ? (cfg.admob?.ios || {}) : (cfg.admob?.android || {});
+      }
+
+      function setAdFree(val) {
+        adFree = Boolean(val);
+        try { localStorage.setItem(ADFREE_STORAGE_KEY, adFree ? '1' : '0'); } catch (_) { }
+        if (adFree) hideLobbyBanner();
+        refreshStoreUI();
+      }
+
+      function refreshStoreUI() {
+        const badge = document.getElementById('adFreeStatusBadge');
+        const row = document.getElementById('storePurchaseRow');
+        const pricePill = document.getElementById('removeAdsPricePill');
+        const hint = document.getElementById('storeStatusHint');
+        if (pricePill) pricePill.textContent = displayPrice || getConfig().billing?.displayPriceFallback || '$2.99';
+        if (badge) badge.classList.toggle('hidden', !adFree);
+        if (row) row.classList.toggle('hidden', adFree);
+        if (hint && !isNative() && !adFree) {
+          hint.textContent = typeof t === 'function' ? t('storeWebHint') : '';
+          hint.classList.remove('hidden');
+        } else if (hint && (isNative() || adFree)) {
+          hint.classList.add('hidden');
+        }
+      }
+
+      async function prepareInterstitial() {
+        const admob = getAdMobPlugin();
+        const units = getUnitIds();
+        if (!admob || adFree || !units.interstitialId) return;
+        try {
+          await admob.prepareInterstitial({
+            adId: units.interstitialId,
+            isTesting: Boolean(getConfig().testingMode)
+          });
+          interstitialReady = true;
+        } catch (_) {
+          interstitialReady = false;
+        }
+      }
+
+      async function prepareRewarded() {
+        const admob = getAdMobPlugin();
+        const units = getUnitIds();
+        if (!admob || !units.rewardedId) return;
+        try {
+          await admob.prepareRewardVideoAd({
+            adId: units.rewardedId,
+            isTesting: Boolean(getConfig().testingMode)
+          });
+          rewardedReady = true;
+        } catch (_) {
+          rewardedReady = false;
+        }
+      }
+
+      function initBilling() {
+        const cfg = getConfig();
+        displayPrice = cfg.billing?.displayPriceFallback || '$2.99';
+        const productId = cfg.billing?.removeAdsProductId || 'darelmal_remove_ads';
+        try {
+          const store = window.CdvPurchase?.store;
+          const Platform = window.CdvPurchase?.Platform;
+          const ProductType = window.CdvPurchase?.ProductType;
+          if (!store || !Platform || !ProductType) return;
+
+          const plat = getPlatform() === 'ios' ? Platform.APPLE_APPSTORE : Platform.GOOGLE_PLAY;
+          store.register([{ id: productId, type: ProductType.NON_CONSUMABLE, platform: plat }]);
+          store.when()
+            .productUpdated((p) => {
+              if (p.id === productId) {
+                if (p.pricing?.price) displayPrice = p.pricing.price;
+                if (p.owned) setAdFree(true);
+                refreshStoreUI();
+              }
+            })
+            .approved((transaction) => {
+              transaction.finish();
+              setAdFree(true);
+              if (typeof showBoardToast === 'function') showBoardToast(t('storeSuccessToast'));
+            });
+          store.initialize([plat]).catch(() => { });
+        } catch (_) { }
+      }
+
+      async function init() {
+        if (initialized) return;
+        initialized = true;
+        refreshStoreUI();
+        if (!isNative()) return;
+
+        initBilling();
+        const admob = getAdMobPlugin();
+        if (!admob) return;
+        try {
+          await admob.initialize({ initializeForTesting: Boolean(getConfig().testingMode) });
+          // GDPR / UMP consent flow (required for EEA/UK Play Store compliance)
+          if (typeof admob.requestConsentInfo === 'function') {
+            const consentInfo = await admob.requestConsentInfo();
+            if (consentInfo?.isConsentFormAvailable && consentInfo?.status === 'REQUIRED') {
+              await admob.showConsentForm();
+            }
+          }
+          await Promise.all([prepareInterstitial(), prepareRewarded()]);
+          showLobbyBanner();
+        } catch (_) { }
+      }
+
+      async function showLobbyBanner() {
+        if (!isNative() || adFree || bannerVisible) return;
+        const admob = getAdMobPlugin();
+        const units = getUnitIds();
+        if (!admob || !units.bannerId) return;
+        try {
+          await admob.showBanner({
+            adId: units.bannerId,
+            adSize: 'ADAPTIVE_BANNER',
+            position: 'BOTTOM_CENTER',
+            margin: 0,
+            isTesting: Boolean(getConfig().testingMode)
+          });
+          bannerVisible = true;
+        } catch (_) { }
+      }
+
+      async function hideLobbyBanner() {
+        if (!bannerVisible) return;
+        const admob = getAdMobPlugin();
+        bannerVisible = false;
+        if (!admob) return;
+        try { await admob.hideBanner(); } catch (_) { }
+      }
+
+      async function showInterstitial(placement = 'match_end') {
+        if (!isNative() || adFree) return false;
+        const cooldown = getConfig().rules?.interstitialCooldownMs ?? 180000;
+        if (Date.now() - lastInterstitialMs < cooldown) return false;
+        const admob = getAdMobPlugin();
+        if (!admob) return false;
+        try {
+          if (!interstitialReady) await prepareInterstitial();
+          if (!interstitialReady) return false;
+          const wasSoundOn = SoundFX.isEnabled();
+          if (wasSoundOn) SoundFX.setVolume('master', 0);
+          await admob.showInterstitial();
+          lastInterstitialMs = Date.now();
+          interstitialReady = false;
+          if (wasSoundOn) SoundFX.setVolume('master', SoundFX.getPrefs().master || 0.85);
+          prepareInterstitial();
+          return true;
+        } catch (_) {
+          interstitialReady = false;
+          prepareInterstitial();
+          return false;
+        }
+      }
+
+      function canShowRewarded(kind) {
+        if (!isNative()) return false;
+        const rules = getConfig().rules || {};
+        if (kind === 'debt_rescue') return matchDebtRescueAdsUsed < (rules.maxDebtRescueAdsPerMatch ?? 1);
+        if (kind === 'jail_escape') return matchJailEscapeAdsUsed < (rules.maxJailEscapeAdsPerMatch ?? 1);
+        return false;
+      }
+
+      async function showRewarded(kind) {
+        if (!canShowRewarded(kind)) return false;
+        const admob = getAdMobPlugin();
+        if (!admob) return false;
+        try {
+          if (!rewardedReady) await prepareRewarded();
+          if (!rewardedReady) return false;
+          const prevMaster = SoundFX.getPrefs().master;
+          SoundFX.setVolume('master', 0);
+          const reward = await admob.showRewardVideoAd();
+          SoundFX.setVolume('master', prevMaster);
+          rewardedReady = false;
+          prepareRewarded();
+          if (reward) {
+            if (kind === 'debt_rescue') matchDebtRescueAdsUsed += 1;
+            if (kind === 'jail_escape') matchJailEscapeAdsUsed += 1;
+            return true;
+          }
+          return false;
+        } catch (_) {
+          rewardedReady = false;
+          prepareRewarded();
+          return false;
+        }
+      }
+
+      async function purchaseRemoveAds() {
+        if (adFree) return true;
+        if (!isNative()) {
+          if (typeof showBoardToast === 'function') showBoardToast(t('storeWebHint'));
+          return false;
+        }
+        try {
+          const store = window.CdvPurchase?.store;
+          const productId = getConfig().billing?.removeAdsProductId || 'darelmal_remove_ads';
+          const product = store?.get(productId);
+          const offer = product?.getOffer();
+          if (offer) {
+            await offer.order();
+            return true;
+          }
+        } catch (_) { }
+        if (typeof showBoardToast === 'function') showBoardToast(t('storeFailedToast'));
+        return false;
+      }
+
+      async function restorePurchases() {
+        if (!isNative()) {
+          if (typeof showBoardToast === 'function') showBoardToast(t('storeWebHint'));
+          return false;
+        }
+        try {
+          const store = window.CdvPurchase?.store;
+          if (store && typeof store.restorePurchases === 'function') {
+            await store.restorePurchases();
+            if (typeof showBoardToast === 'function') {
+              showBoardToast(adFree ? t('storeRestoredToast') : t('storeNoRestoreToast'));
+            }
+            return adFree;
+          }
+        } catch (_) { }
+        if (typeof showBoardToast === 'function') showBoardToast(t('storeNoRestoreToast'));
+        return false;
+      }
+
+      function onMatchStart() {
+        matchDebtRescueAdsUsed = 0;
+        matchJailEscapeAdsUsed = 0;
+        hideLobbyBanner();
+      }
+
+      function getDebtRescueBonus() {
+        return getConfig().rules?.debtRescueBonusCash ?? 150;
+      }
+
+      return {
+        init,
+        isNative,
+        isAdFree: () => adFree,
+        refreshStoreUI,
+        showLobbyBanner,
+        hideLobbyBanner,
+        showInterstitial,
+        canShowRewarded,
+        showRewarded,
+        purchaseRemoveAds,
+        restorePurchases,
+        onMatchStart,
+        getDebtRescueBonus
       };
     })();
 
@@ -10382,6 +10778,32 @@
           if (state.online.active) pushOnlineState(t('jailBailToast').replace('{name}', current.name));
         });
         dom.actionButtonsArea.appendChild(btnBail);
+
+        // Optional Rewarded Ad Free Jail Escape (Native Android AdMob, 1x per match)
+        if (!state.online.active && current.jailFreeCards <= 0 && NativeMonetization.canShowRewarded('jail_escape')) {
+          const btnAdJail = document.createElement('button');
+          btnAdJail.type = 'button';
+          btnAdJail.className = 'btn-game px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/60 text-amber-200 text-xs font-black';
+          btnAdJail.textContent = t('adJailEscapeBtn');
+          btnAdJail.addEventListener('click', async () => {
+            btnAdJail.disabled = true;
+            btnAdJail.textContent = t('adLoadingText');
+            const rewarded = await NativeMonetization.showRewarded('jail_escape');
+            if (rewarded) {
+              SoundFX.buy();
+              current.inJail = false;
+              current.jailTurns = 0;
+              GameFeel.feedback('medium', { tileId: JAIL_TILE_ID, popTile: true, text: '🔓 VIP', tone: 'gold', particles: 14 });
+              showBoardToast(t('adRewardGrantedToast'));
+              addLog(`🎬🔓 ${current.name} شاهد إعلان وخرج مجاناً من التوقيف!`, 'money');
+              renderPlayersAndControls();
+            } else {
+              showBoardToast(t('adNotReadyToast'));
+              renderPlayersAndControls();
+            }
+          });
+          dom.actionButtonsArea.appendChild(btnAdJail);
+        }
       }
 
       // 2. Buy OR Auction current unowned land after rolling
@@ -12167,6 +12589,17 @@
           dom.btnDebtSurvived.classList.toggle('hidden', !survived);
           dom.btnDeclareBankrupt.classList.toggle('hidden', survived);
 
+          const btnWatchAd = document.getElementById('btnDebtWatchAd');
+          const lblWatchAd = document.getElementById('debtWatchAdLabel');
+          if (btnWatchAd) {
+            const showAdRescue = !survived && !state.online.active && NativeMonetization.canShowRewarded('debt_rescue');
+            btnWatchAd.classList.toggle('hidden', !showAdRescue);
+            btnWatchAd.disabled = false;
+            if (lblWatchAd) {
+              lblWatchAd.textContent = t('adDebtRescueBtn').replace('{cash}', formatMAD(NativeMonetization.getDebtRescueBonus()));
+            }
+          }
+
           dom.debtAssetsList.innerHTML = '';
           const props = getOrderedPlayerProperties(player.id);
           const liquidatable = props.filter(x => x.info.level > 0 || !x.info.mortgaged);
@@ -12230,9 +12663,32 @@
           });
         };
 
+        const btnWatchAd = document.getElementById('btnDebtWatchAd');
+        const onWatchAdRescue = async () => {
+          if (!btnWatchAd || btnWatchAd.disabled) return;
+          btnWatchAd.disabled = true;
+          const lbl = document.getElementById('debtWatchAdLabel');
+          if (lbl) lbl.textContent = t('adLoadingText');
+          const ok = await NativeMonetization.showRewarded('debt_rescue');
+          if (ok) {
+            const bonus = NativeMonetization.getDebtRescueBonus();
+            player.cash += bonus;
+            SoundFX.buy();
+            GameFeel.feedback('medium', { tileId: player.position, text: `+${bonus} ${t('currency')}`, tone: 'emerald', particles: 16 });
+            showBoardToast(t('adRewardGrantedToast'));
+            addLog(`🎬💵 ${player.name} حصل على منحة إنقاذ +${bonus} درهم!`, 'money');
+            renderPlayersAndControls();
+            renderDebtModal();
+          } else {
+            showBoardToast(t('adNotReadyToast'));
+            renderDebtModal();
+          }
+        };
+
         const cleanup = () => {
           dom.btnDebtSurvived.removeEventListener('click', onSurvived);
           dom.btnDeclareBankrupt.removeEventListener('click', onBankrupt);
+          btnWatchAd?.removeEventListener('click', onWatchAdRescue);
           dom.debtModal.classList.add('hidden');
           state.inDebtModal = false;
         };
@@ -12269,6 +12725,7 @@
 
         dom.btnDebtSurvived.addEventListener('click', onSurvived);
         dom.btnDeclareBankrupt.addEventListener('click', onBankrupt);
+        btnWatchAd?.addEventListener('click', onWatchAdRescue);
         renderDebtModal();
         dom.debtModal.classList.remove('hidden');
       });
@@ -12330,6 +12787,8 @@
           message: t('winnerMsgLocal').replace('{name}', winner.name),
           extra: t('winnerExtra').replace('{cash}', formatMAD(winner.cash)).replace('{net}', formatMAD(getNetWorth(winner)))
         });
+        // Show AdMob interstitial cleanly only after the match ends (never mid-turn!)
+        await NativeMonetization.showInterstitial('match_end');
       }
     }
 
@@ -13732,6 +14191,7 @@
       state.tileOwnership = {};
       state.tradeHistory = [];
       CardDeckEngine.reset();
+      NativeMonetization.onMatchStart();
       state.spotlightPlayerId = null;
       state.inCityCardModal = false;
       hideDealSummaryBannerNow();
@@ -14352,6 +14812,7 @@
         renderSetupPlayerInputs();
         setSetupMode('local');
         dom.setupModal.classList.remove('hidden');
+        NativeMonetization.showLobbyBanner();
       });
 
       dom.btnRules.addEventListener('click', () => { SoundFX.click(); dom.rulesModal.classList.remove('hidden'); });
@@ -14450,7 +14911,16 @@
         slShake?.addEventListener('change', () => GameFeel.addTrauma(0.32));
         chkFlash?.addEventListener('change', () => { SoundFX.click(); GameFeel.setReduceFlash(chkFlash.checked); });
         chkMotion?.addEventListener('change', () => { SoundFX.click(); GameFeel.setReduceMotion(chkMotion.checked); });
+        document.getElementById('btnRemoveAds')?.addEventListener('click', () => {
+          SoundFX.click();
+          NativeMonetization.purchaseRemoveAds();
+        });
+        document.getElementById('btnRestorePurchases')?.addEventListener('click', () => {
+          SoundFX.click();
+          NativeMonetization.restorePurchases();
+        });
         syncUI();
+        NativeMonetization.refreshStoreUI();
       })();
 
       // Language Switcher (AR / FR / EN)
@@ -14603,6 +15073,13 @@
           }
         }
       } catch (_) { }
+      // Initialize AdMob + Google Play Billing bridge (native Android/iOS) & register PWA Service Worker
+      NativeMonetization.init();
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => { });
+        });
+      }
     }
 
     window.addEventListener('DOMContentLoaded', init);

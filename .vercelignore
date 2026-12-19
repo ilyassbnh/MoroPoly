@@ -1,2 +1,5 @@
 worker/
 .wrangler/
+mobile/
+store-assets/
+docs/
