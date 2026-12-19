@@ -9,7 +9,44 @@ const QUEUE_MODES = {
 export class MatchmakerDO extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    this.presence = new Map();
     this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
+  }
+
+  heartbeatAndStats(clientId = '') {
+    const now = Date.now();
+    const TTL_MS = 45_000;
+    const cleanId = String(clientId || '').trim().slice(0, 64);
+    if (cleanId) {
+      this.presence.set(cleanId, now);
+    }
+
+    // Prune stale heartbeats older than 45 seconds
+    for (const [id, lastSeen] of this.presence.entries()) {
+      if (now - lastSeen > TTL_MS) {
+        this.presence.delete(id);
+      }
+    }
+
+    const activeIds = new Set(this.presence.keys());
+    let searchingDuel = 0;
+    let searchingClassic = 0;
+    for (const ws of this.ctx.getWebSockets()) {
+      const att = ws.deserializeAttachment();
+      if (!att) continue;
+      if (att.clientId) activeIds.add(att.clientId);
+      if (att.mode === 'duel_2') searchingDuel++;
+      else if (att.mode === 'standard_4') searchingClassic++;
+    }
+
+    return {
+      ok: true,
+      onlineCount: activeIds.size,
+      searchingDuel,
+      searchingClassic,
+      searchingTotal: searchingDuel + searchingClassic,
+      time: now
+    };
   }
 
   sendJson(ws, payload) {

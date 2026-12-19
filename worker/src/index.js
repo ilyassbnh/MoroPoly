@@ -26,6 +26,14 @@ export default {
         return jsonResponse({ ok: true, service: 'darelmal-realtime', time: Date.now() }, 200, corsHeaders);
       }
 
+      // Live online server presence & quick-match queue count
+      if (path === '/api/online-stats' && (request.method === 'GET' || request.method === 'POST')) {
+        const clientId = String(url.searchParams.get('clientId') || '').slice(0, 64);
+        const stub = env.MATCHMAKER.getByName('global-matchmaker');
+        const stats = await stub.heartbeatAndStats(clientId);
+        return jsonResponse(stats, 200, corsHeaders);
+      }
+
       // Create a private room and return its unique 6-character code
       if (path === '/api/room/create' && request.method === 'POST') {
         const body = await request.json().catch(() => ({}));

@@ -217,6 +217,21 @@
       z-index: 55;
     }
 
+    @keyframes revGainPop {
+      0% { opacity: 0; transform: translateY(4px) scale(0.82); }
+      18% { opacity: 1; transform: translateY(0) scale(1.06); }
+      35% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .rev-gain-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-variant-numeric: tabular-nums;
+      animation: revGainPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
     @keyframes fxFloatRise {
       0% { opacity: 0; transform: translate(-50%, -25%) scale(0.72); }
       16% { opacity: 1; transform: translate(-50%, -65%) scale(1.12); }
@@ -2723,6 +2738,17 @@
 
         <!-- Step A: Quick Match OR Private Room Create/Join -->
         <div id="onlineEntryView" class="flex-1 min-h-0 flex flex-col justify-center gap-2.5 overflow-y-auto py-1">
+          <!-- Live Server Player Count & Queue Availability Bar -->
+          <div id="onlineServerPresenceBar"
+            class="flex items-center justify-between gap-2 rounded-xl bg-emerald-950/45 border border-emerald-500/40 px-3 py-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="onlinePresenceDot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+              <span id="onlineServerCountText" class="font-black text-emerald-200 truncate">جاري فحص السيرفر...</span>
+            </div>
+            <span id="onlineServerQueuePill"
+              class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 shrink-0 tabular-nums"></span>
+          </div>
+
           <div class="space-y-1">
             <label for="onlineNameInput" class="block text-xs font-bold text-slate-300">اسمك فـ اللعب أونلاين:</label>
             <input id="onlineNameInput" type="text" maxlength="20" dir="auto" autocomplete="off" spellcheck="false" placeholder="مثلاً: أمين"
@@ -4130,7 +4156,11 @@
         adJailEscapeBtn: '🎬 إعلان: خروج مجاني من التوقيف',
         adLoadingText: '⏳ جاري تحميل الإعلان...',
         adRewardGrantedToast: '🎬🎁 تم منح المكافأة بنجاح!',
-        adNotReadyToast: 'الإعلان غير متاح حالياً، حاول بعد لحظات.'
+        adNotReadyToast: 'الإعلان غير متاح حالياً، حاول بعد لحظات.',
+        onlinePresenceChecking: 'جاري فحص عدد اللاعبين على السيرفر...',
+        onlinePresenceNow: '{n} لاعب أونلاين الآن',
+        onlinePresenceQueue: 'في البحث: {q}',
+        onlinePresenceOffline: 'السيرفر غير متصل حالياً'
       },
       fr: {
         dir: 'ltr',
@@ -4585,7 +4615,11 @@
         adJailEscapeBtn: '🎬 Pub : Sortie gratuite de prison',
         adLoadingText: '⏳ Chargement de la pub...',
         adRewardGrantedToast: '🎬🎁 Récompense accordée !',
-        adNotReadyToast: 'Publicité indisponible pour le moment, réessayez.'
+        adNotReadyToast: 'Publicité indisponible pour le moment, réessayez.',
+        onlinePresenceChecking: 'Vérification des joueurs en ligne...',
+        onlinePresenceNow: '{n} joueur(s) en ligne',
+        onlinePresenceQueue: 'En file : {q}',
+        onlinePresenceOffline: 'Serveur hors ligne'
       },
       en: {
         dir: 'ltr',
@@ -5040,7 +5074,11 @@
         adJailEscapeBtn: '🎬 Watch Ad: Free Jail Exit',
         adLoadingText: '⏳ Loading ad...',
         adRewardGrantedToast: '🎬🎁 Reward granted!',
-        adNotReadyToast: 'Ad is not ready right now, please try again shortly.'
+        adNotReadyToast: 'Ad is not ready right now, please try again shortly.',
+        onlinePresenceChecking: 'Checking players online...',
+        onlinePresenceNow: '{n} player(s) online now',
+        onlinePresenceQueue: 'Searching: {q}',
+        onlinePresenceOffline: 'Server unreachable right now'
       }
     };
 
@@ -7005,6 +7043,7 @@
       botTimer: null,
       botLastOfferRound: {},
       botLastBotTradeRound: {},
+      revenueFlashByPlayer: {},
       inAuction: false,
       inDebtModal: false,
       inBotOffer: false,
@@ -7798,6 +7837,72 @@
       }
     }
 
+    // --- Live Online Server Presence Polling (shows how many players are on the server!) ---
+    let onlinePresenceTimer = null;
+    async function fetchOnlineServerStats() {
+      const txtEl = document.getElementById('onlineServerCountText');
+      const dotEl = document.getElementById('onlinePresenceDot');
+      const queueEl = document.getElementById('onlineServerQueuePill');
+      if (!txtEl) return;
+      try {
+        const cid = typeof getOrCreateClientId === 'function' ? getOrCreateClientId() : '';
+        const base = getOnlineServerBase();
+        const res = await fetch(`${base}/api/online-stats?clientId=${encodeURIComponent(cid)}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('status_' + res.status);
+        const data = await res.json();
+        const onlineCount = Math.max(1, Number(data.onlineCount) || 1);
+        const searching = Math.max(0, Number(data.searchingTotal) || 0);
+        txtEl.textContent = t('onlinePresenceNow').replace('{n}', String(onlineCount));
+        if (dotEl) dotEl.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0';
+        if (queueEl) {
+          if (searching > 0) {
+            queueEl.textContent = t('onlinePresenceQueue').replace('{q}', String(searching));
+            queueEl.classList.remove('hidden');
+          } else {
+            queueEl.classList.add('hidden');
+          }
+        }
+      } catch (_) {
+        txtEl.textContent = t('onlinePresenceOffline');
+        if (dotEl) dotEl.className = 'inline-block w-2 h-2 rounded-full bg-slate-500 shrink-0';
+        if (queueEl) queueEl.classList.add('hidden');
+      }
+    }
+
+    function startOnlinePresencePolling() {
+      clearInterval(onlinePresenceTimer);
+      const txtEl = document.getElementById('onlineServerCountText');
+      if (txtEl) txtEl.textContent = t('onlinePresenceChecking');
+      fetchOnlineServerStats();
+      onlinePresenceTimer = setInterval(() => {
+        if (dom.setupModal && !dom.setupModal.classList.contains('hidden') && !dom.onlineSetupView.classList.contains('hidden')) {
+          fetchOnlineServerStats();
+        } else {
+          stopOnlinePresencePolling();
+        }
+      }, 15000);
+    }
+
+    function stopOnlinePresencePolling() {
+      clearInterval(onlinePresenceTimer);
+      onlinePresenceTimer = null;
+    }
+
+    function flashOwnerRevenue(ownerId, amount) {
+      if (ownerId === null || ownerId === undefined || !(amount > 0)) return;
+      const prev = state.revenueFlashByPlayer[ownerId];
+      if (prev && prev.timer) clearTimeout(prev.timer);
+      const totalAmt = (prev && prev.expiresAt > Date.now()) ? prev.amount + amount : amount;
+      const expiresAt = Date.now() + 3600;
+      const timer = setTimeout(() => {
+        if (state.revenueFlashByPlayer[ownerId]?.expiresAt <= Date.now()) {
+          delete state.revenueFlashByPlayer[ownerId];
+          renderPlayersAndControls();
+        }
+      }, 3650);
+      state.revenueFlashByPlayer[ownerId] = { amount: totalAmt, expiresAt, timer };
+    }
+
     function setSetupMode(mode) {
       const isOnline = mode === 'online';
       dom.localSetupView.classList.toggle('hidden', isOnline);
@@ -7814,6 +7919,8 @@
         : 'font-bold bg-transparent border-transparent text-slate-400 hover:text-slate-200'
         }`;
       setOnlineError('');
+      if (isOnline) startOnlinePresencePolling();
+      else stopOnlinePresencePolling();
     }
 
     async function copyInviteLink(code) {
@@ -10660,6 +10767,10 @@
             }`;
           const cashClass = p.cash >= 250 ? 'text-emerald-400' : p.cash >= 0 ? 'text-amber-300' : 'text-rose-400';
           const statusTiny = p.bankrupt ? '💀' : p.inJail ? '⛓️' : p.shields > 0 ? '🛡️' : (p.isBot ? '🤖' : '');
+          const revFlash = state.revenueFlashByPlayer[p.id];
+          const revHtml = (revFlash && revFlash.expiresAt > Date.now())
+            ? `<div class="rev-gain-pill text-[9px] font-black text-emerald-300 bg-emerald-500/20 border border-emerald-400/50 rounded-md px-1 py-0.5 mt-0.5 leading-none">+${revFlash.amount.toLocaleString('en-US')} ${t('currency')}</div>`
+            : '';
           chip.innerHTML = `
             <span class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border border-white/85 shadow ${isTurn ? 'ring-1 ring-amber-300' : ''}" style="background:${p.color}">${getPlayerCharSVG(p)}</span>
             <div class="min-w-0 flex-1 leading-tight">
@@ -10671,6 +10782,7 @@
                 <span class="text-[10px] font-black ${cashClass}">${p.cash.toLocaleString('en-US')}</span>
                 <span class="text-[9px] font-bold text-slate-400 shrink-0">${orderedProps.length}🏙️</span>
               </div>
+              ${revHtml}
             </div>
           `;
           chip.addEventListener('click', () => {
@@ -10802,6 +10914,14 @@
           }`;
         cashDiv.textContent = `${p.cash.toLocaleString('en-US')} ${t('currency')}`;
         rightCol.appendChild(cashDiv);
+
+        const revFlashCard = state.revenueFlashByPlayer[p.id];
+        if (revFlashCard && revFlashCard.expiresAt > Date.now()) {
+          const revEl = document.createElement('div');
+          revEl.className = 'rev-gain-pill text-[10px] font-black text-emerald-300 bg-emerald-500/20 border border-emerald-400/50 rounded-md px-1.5 py-0.5 leading-none';
+          revEl.textContent = `+${revFlashCard.amount.toLocaleString('en-US')} ${t('currency')}`;
+          rightCol.appendChild(revEl);
+        }
 
         const capDiv = document.createElement('div');
         capDiv.className = 'text-[9.5px] font-bold text-slate-400';
@@ -13320,7 +13440,10 @@
           } else {
             SoundFX.rent();
             player.cash -= rent;
-            if (owner && !owner.bankrupt) owner.cash += rent;
+            if (owner && !owner.bankrupt) {
+              owner.cash += rent;
+              if (rent > 0) flashOwnerRevenue(owner.id, rent);
+            }
             if (rent > 0) {
               GameFeel.feedback(rent >= 150 ? 'large' : 'medium', {
                 tileId: tile.id,
