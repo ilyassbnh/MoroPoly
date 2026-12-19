@@ -29,6 +29,9 @@
       --cam-tx: 0px;
       --cam-ty: 0px;
       --cam-zoom: 1;
+      --shake-x: 0px;
+      --shake-y: 0px;
+      --shake-rot: 0deg;
     }
 
     * {
@@ -157,6 +160,81 @@
       position: relative;
       overflow: hidden;
       padding: 4px;
+      transform: translate3d(var(--shake-x), var(--shake-y), 0) rotate(var(--shake-rot));
+      will-change: transform;
+    }
+
+    /* Warm Moroccan Tabletop Lantern Rim-Light & Atmospheric Vignette */
+    #boardStage {
+      background-image:
+        radial-gradient(ellipse 75% 65% at 50% 38%, rgba(245, 158, 11, 0.085) 0%, rgba(16, 185, 129, 0.03) 45%, transparent 78%);
+    }
+
+    html[data-theme="light"] #boardStage {
+      background-image:
+        radial-gradient(ellipse 75% 65% at 50% 38%, rgba(217, 119, 6, 0.09) 0%, rgba(16, 185, 129, 0.03) 45%, transparent 78%);
+    }
+
+    /* Monopoly Complete Group Visual Distinction (Shape + Rim Glow) */
+    .tile-card.tile-monopoly {
+      box-shadow:
+        0 0 0 1px rgba(251, 191, 36, 0.55),
+        0 4px 12px rgba(245, 158, 11, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    /* Squash & Stretch Overshoot Pop on Purchase / Build / Shield */
+    @keyframes tilePopJuice {
+      0% { transform: scale3d(1, 1, 1); }
+      30% { transform: scale3d(1.13, 0.9, 1) translateZ(8px); }
+      68% { transform: scale3d(0.96, 1.05, 1) translateZ(4px); }
+      100% { transform: scale3d(1, 1, 1) translateZ(0); }
+    }
+
+    .tile-card.tile-pop-juice {
+      animation: tilePopJuice 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 25;
+    }
+
+    /* Floating Cash / Event Number Popups */
+    .fx-float-pop {
+      position: absolute;
+      pointer-events: none;
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+      font-size: 13px;
+      line-height: 1;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transform: translate(-50%, -50%);
+      animation: fxFloatRise 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 55;
+    }
+
+    @keyframes fxFloatRise {
+      0% { opacity: 0; transform: translate(-50%, -25%) scale(0.72); }
+      16% { opacity: 1; transform: translate(-50%, -65%) scale(1.12); }
+      32% { opacity: 1; transform: translate(-50%, -85%) scale(1); }
+      80% { opacity: 0.95; transform: translate(-50%, -145%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -175%) scale(0.92); }
+    }
+
+    /* Accessibility: Reduce Motion disables continuous animations & 3D transitions */
+    html[data-reduce-motion="true"] .board-3d-slab,
+    html[data-reduce-motion="true"] .board-3d-slab.cam-following {
+      transition: none !important;
+    }
+    html[data-reduce-motion="true"] .tile-card.tile-pop-juice,
+    html[data-reduce-motion="true"] .fx-float-pop {
+      animation-duration: 0.01ms !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html:not([data-reduce-motion="false"]) .board-3d-slab {
+        transition: none !important;
+      }
     }
 
     .board-3d-slab {
@@ -2175,9 +2253,13 @@
           <span data-i18n="btnRules" class="hidden md:inline">القواعد</span>
         </button>
 
-        <button id="btnSound" type="button" title="Sound" class="btn-game h-7 w-7 sm:h-auto sm:w-auto sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center justify-center gap-1">
+        <button id="btnSound" type="button" title="Sound" aria-label="Toggle Sound" class="btn-game h-7 w-7 sm:h-auto sm:w-auto sm:px-2.5 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center justify-center gap-1">
           <span id="soundIcon">🔊</span>
           <span id="soundLabel" data-i18n="btnSoundOn" class="hidden lg:inline">الصوت</span>
+        </button>
+
+        <button id="btnSettings" type="button" title="Audio & Accessibility Settings (S)" aria-label="Audio & Accessibility Settings" class="btn-game h-7 w-7 sm:h-auto sm:w-auto sm:px-2 sm:py-1.5 rounded-lg sm:rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-[11px] sm:text-xs font-bold text-slate-200 flex items-center justify-center">
+          <span>⚙️</span>
         </button>
 
         <button id="btnNewSetup" type="button" title="New Game" class="btn-game h-7 w-7 sm:h-auto sm:w-auto sm:px-3 sm:py-1.5 rounded-lg sm:rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-[11px] sm:text-xs font-black shadow-md shadow-amber-500/20 flex items-center justify-center gap-1">
@@ -2201,6 +2283,13 @@
         <!-- Auto-Fit 2D/3D Board Stage -->
         <div id="boardStage"
           class="flex-1 min-h-0 bg-slate-900/55 border border-slate-800/80 rounded-2xl sm:rounded-3xl flex items-center justify-center overflow-hidden relative">
+          <!-- Pooled Particle Canvas, Impact Tint Flash & Floating Number Layer -->
+          <div id="stageImpactFlash" aria-hidden="true"
+            class="pointer-events-none absolute inset-0 z-40 rounded-2xl sm:rounded-3xl opacity-0 transition-opacity duration-200"></div>
+          <canvas id="fxParticleCanvas" aria-hidden="true"
+            class="pointer-events-none absolute inset-0 w-full h-full z-[45]"></canvas>
+          <div id="fxFloatLayer" aria-hidden="true"
+            class="pointer-events-none absolute inset-0 z-[55] overflow-hidden"></div>
           <!-- Subtle Live Toast for Highlights -->
           <div id="boardToast" role="status" aria-live="polite" aria-atomic="true"
             class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 z-[62] max-w-[92%] px-3 py-1.5 rounded-xl bg-slate-900/95 border border-indigo-400/60 text-[11px] sm:text-xs font-black text-indigo-100 shadow-xl truncate">
@@ -3128,6 +3217,98 @@
   <!-- =======================================================================
        MODAL 6: RULES MODAL
        ======================================================================= -->
+  <!-- Audio, Feel & Accessibility Settings Modal -->
+  <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalHeading"
+    class="hidden fixed inset-0 z-[65] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-md bg-slate-900 border border-amber-400/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <h2 id="settingsModalHeading" class="text-sm sm:text-base font-black text-amber-300 flex items-center gap-2">
+          <span>⚙️</span>
+          <span id="settingsTitleText">الإعدادات والصوت وسهولة الوصول</span>
+        </h2>
+        <button id="btnCloseSettings" type="button" aria-label="Close settings"
+          class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Audio Mixing Sliders (Quadratic Perceptual dB Taper) -->
+      <div class="space-y-2.5 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+        <div class="text-xs font-black text-emerald-300 flex items-center gap-1.5">
+          <span>🎛️</span>
+          <span id="settingsAudioSection">مزج الصوت (Audio Mixer)</span>
+        </div>
+        <label class="block space-y-1">
+          <div class="flex justify-between text-[11px] font-bold text-slate-200">
+            <span id="lblVolMaster">الصوت الرئيسي (Master)</span>
+            <span id="valVolMaster" class="tabular-nums text-amber-300">85%</span>
+          </div>
+          <input id="sliderVolMaster" type="range" min="0" max="100" value="85"
+            class="w-full accent-amber-400 cursor-pointer" />
+        </label>
+        <label class="block space-y-1">
+          <div class="flex justify-between text-[11px] font-bold text-slate-200">
+            <span id="lblVolSfx">المؤثرات الصوتية (SFX)</span>
+            <span id="valVolSfx" class="tabular-nums text-emerald-300">90%</span>
+          </div>
+          <input id="sliderVolSfx" type="range" min="0" max="100" value="90"
+            class="w-full accent-emerald-400 cursor-pointer" />
+        </label>
+        <label class="block space-y-1">
+          <div class="flex justify-between text-[11px] font-bold text-slate-200">
+            <span id="lblVolAmb">أجواء مغربية هادئة (Ambience)</span>
+            <span id="valVolAmb" class="tabular-nums text-sky-300">25%</span>
+          </div>
+          <input id="sliderVolAmb" type="range" min="0" max="100" value="25"
+            class="w-full accent-sky-400 cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- Game Feel & Accessibility Controls -->
+      <div class="space-y-2.5 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
+        <div class="text-xs font-black text-amber-300 flex items-center gap-1.5">
+          <span>✨</span>
+          <span id="settingsFeelSection">الحركة وسهولة الوصول (Accessibility)</span>
+        </div>
+        <label class="block space-y-1">
+          <div class="flex justify-between text-[11px] font-bold text-slate-200">
+            <span id="lblShakeStrength">قوة اهتزاز الكاميرا (Shake)</span>
+            <span id="valShakeStrength" class="tabular-nums text-amber-300">70%</span>
+          </div>
+          <input id="sliderShakeStrength" type="range" min="0" max="100" value="70"
+            class="w-full accent-amber-400 cursor-pointer" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-200 cursor-pointer py-1">
+          <span id="lblReduceFlash">تقليل الوميض (Reduce Flashing)</span>
+          <input id="chkReduceFlash" type="checkbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-200 cursor-pointer py-1">
+          <span id="lblReduceMotion">تقليل حركة الكاميرا والزووم (Reduce Motion)</span>
+          <input id="chkReduceMotion" type="checkbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
+        </label>
+      </div>
+
+      <!-- Keyboard Shortcuts Quick Reference -->
+      <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
+        <div class="text-xs font-black text-sky-300 flex items-center gap-1.5">
+          <span>⌨️</span>
+          <span id="settingsKeysSection">اختصارات لوحة المفاتيح</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-[10.5px] font-bold text-slate-300">
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">R</kbd> 🎲</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">E</kbd> ⏭️ End Turn</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">T</kbd> 🤝 Trade</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">V</kbd> 🎥 2D/3D</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">S</kbd> ⚙️ Settings</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">Esc</kbd> ✕ Close</div>
+        </div>
+      </div>
+
+      <button id="btnDoneSettings" type="button"
+        class="btn-game w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg">
+        ✓ تم (Done)
+      </button>
+    </div>
+  </div>
+
   <div id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalHeading"
     class="fixed inset-0 z-[55] hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div
@@ -5138,62 +5319,636 @@
      * =========================================================================
      */
 
-    // --- Sound Engine (Web Audio API — 100% Offline) ---
+    // --- Sound Engine (Web Audio API — Bus Mixing Graph, dB Sliders, SFX Variation & Adaptive Ambience) ---
     const SoundFX = (() => {
+      const PREF_KEY = 'darelmal_audio_prefs_v1';
       let ctx = null;
-      let enabled = true;
+      let buses = null;
+      let noiseBuffer = null;
+      let activeVoices = 0;
+      const MAX_VOICES = 24;
+      let ambienceTimer = null;
+      let duckReleaseTimer = null;
+      let lastStepFreq = 0;
+
+      // Saved 0..1 slider values (quadratic perceptual taper -> true silence at 0)
+      const prefs = {
+        enabled: true,
+        master: 0.85,
+        sfx: 0.90,
+        ambience: 0.25
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.enabled === 'boolean') prefs.enabled = saved.enabled;
+          if (typeof saved.master === 'number') prefs.master = Math.max(0, Math.min(1, saved.master));
+          if (typeof saved.sfx === 'number') prefs.sfx = Math.max(0, Math.min(1, saved.sfx));
+          if (typeof saved.ambience === 'number') prefs.ambience = Math.max(0, Math.min(1, saved.ambience));
+        }
+      } catch (_) { }
+
+      function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (_) { }
+      }
+
+      // Perceptual slider-to-linear-gain mapping (square the 0..1 slider, true 0 at mute)
+      function sliderToGain(slider01) {
+        const clamped = Math.max(0, Math.min(1, Number(slider01) || 0));
+        return clamped <= 0.001 ? 0 : clamped * clamped;
+      }
+
+      function applyBusGains() {
+        if (!ctx || !buses) return;
+        const now = ctx.currentTime;
+        const mGain = prefs.enabled ? sliderToGain(prefs.master) : 0;
+        const sGain = sliderToGain(prefs.sfx);
+        const aGain = sliderToGain(prefs.ambience);
+        buses.master.gain.setTargetAtTime(mGain, now, 0.02);
+        buses.sfx.gain.setTargetAtTime(sGain, now, 0.02);
+        buses.ui.gain.setTargetAtTime(sGain * 0.85, now, 0.02);
+        buses.ambience.gain.setTargetAtTime(aGain * 0.42, now, 0.06);
+      }
+
+      function createNoiseBuffer(audio) {
+        const len = Math.floor(audio.sampleRate * 0.25);
+        const buf = audio.createBuffer(1, len, audio.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+        return buf;
+      }
 
       function ensureCtx() {
-        if (!enabled) return null;
+        if (!prefs.enabled) return null;
         try {
           if (!ctx) {
             const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) ctx = new AC();
+            if (!AC) return null;
+            ctx = new AC();
+            // Bus Graph: [SFX, UI, (Ambience -> MusicDuck)] -> Master -> Limiter(-1 dBTP) -> Analyser -> Destination
+            const master = ctx.createGain();
+            const sfx = ctx.createGain();
+            const ui = ctx.createGain();
+            const ambience = ctx.createGain();
+            const musicDuck = ctx.createGain();
+            const limiter = ctx.createDynamicsCompressor();
+            limiter.threshold.value = -3.0;
+            limiter.knee.value = 4.0;
+            limiter.ratio.value = 12.0;
+            limiter.attack.value = 0.003;
+            limiter.release.value = 0.15;
+            const analyser = ctx.createAnalyser();
+            analyser.fftSize = 256;
+
+            sfx.connect(master);
+            ui.connect(master);
+            ambience.connect(musicDuck);
+            musicDuck.connect(master);
+            master.connect(limiter);
+            limiter.connect(analyser);
+            analyser.connect(ctx.destination);
+
+            buses = { master, sfx, ui, ambience, musicDuck, limiter, analyser };
+            noiseBuffer = createNoiseBuffer(ctx);
+            applyBusGains();
+            startAmbienceLoop();
           }
-          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => { });
+          if (ctx.state === 'suspended' && !document.hidden) {
+            ctx.resume().catch(() => { });
+          }
           return ctx;
         } catch (_) { return null; }
       }
 
-      function playTone(freq, duration = 0.09, type = 'sine', gainVal = 0.075, delay = 0) {
+      // Smoothly duck Ambience under dramatic game events without overwriting user's Ambience slider
+      function duckAmbience(holdMs = 900, targetGain = 0.26) {
+        if (!ctx || !buses) return;
+        const now = ctx.currentTime;
+        buses.musicDuck.gain.cancelScheduledValues(now);
+        buses.musicDuck.gain.setTargetAtTime(targetGain, now, 0.04);
+        clearTimeout(duckReleaseTimer);
+        duckReleaseTimer = setTimeout(() => {
+          if (!ctx || !buses) return;
+          buses.musicDuck.gain.setTargetAtTime(1.0, ctx.currentTime, 0.18);
+        }, holdMs);
+      }
+
+      function playTone(freq, duration = 0.09, type = 'sine', gainVal = 0.08, delay = 0, opts = {}) {
         const audio = ensureCtx();
-        if (!audio) return;
+        if (!audio || !buses || activeVoices >= MAX_VOICES) return;
         try {
+          const pitchJitter = opts.pitchJitter || 0;
+          const gainJitter = opts.gainJitter || 0;
+          const finalFreq = Math.max(40, freq * (1 + (Math.random() * 2 - 1) * pitchJitter));
+          const finalGain = Math.max(0.002, gainVal * (1 + (Math.random() * 2 - 1) * gainJitter));
+          const targetBus = opts.bus === 'ui' ? buses.ui : opts.bus === 'ambience' ? buses.ambience : buses.sfx;
           const now = audio.currentTime + delay;
+
           const osc = audio.createOscillator();
           const gain = audio.createGain();
           osc.type = type;
-          osc.frequency.setValueAtTime(freq, now);
-          gain.gain.setValueAtTime(0.001, now);
-          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+          osc.frequency.setValueAtTime(finalFreq, now);
+          if (opts.slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(40, opts.slideTo), now + duration);
+          }
+
+          gain.gain.setValueAtTime(0.0008, now);
+          gain.gain.exponentialRampToValueAtTime(finalGain, now + (opts.attack || 0.012));
           gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-          osc.connect(gain);
-          gain.connect(audio.destination);
+
+          if (opts.filterFreq) {
+            const flt = audio.createBiquadFilter();
+            flt.type = opts.filterType || 'lowpass';
+            flt.frequency.setValueAtTime(opts.filterFreq, now);
+            osc.connect(flt);
+            flt.connect(gain);
+          } else {
+            osc.connect(gain);
+          }
+          gain.connect(targetBus);
+
+          activeVoices++;
+          osc.onended = () => { activeVoices = Math.max(0, activeVoices - 1); };
           osc.start(now);
-          osc.stop(now + duration + 0.02);
+          osc.stop(now + duration + 0.025);
         } catch (_) { }
       }
 
+      function playNoise(duration = 0.04, filterFreq = 1800, gainVal = 0.04, delay = 0, filterType = 'bandpass', busName = 'sfx') {
+        const audio = ensureCtx();
+        if (!audio || !buses || !noiseBuffer || activeVoices >= MAX_VOICES) return;
+        try {
+          const now = audio.currentTime + delay;
+          const src = audio.createBufferSource();
+          src.buffer = noiseBuffer;
+          const flt = audio.createBiquadFilter();
+          flt.type = filterType;
+          flt.frequency.setValueAtTime(filterFreq * (0.9 + Math.random() * 0.2), now);
+          flt.Q.value = 1.6;
+          const gain = audio.createGain();
+          gain.gain.setValueAtTime(0.0008, now);
+          gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          src.connect(flt);
+          flt.connect(gain);
+          gain.connect(busName === 'ui' ? buses.ui : buses.sfx);
+
+          activeVoices++;
+          src.onended = () => { activeVoices = Math.max(0, activeVoices - 1); };
+          src.start(now);
+          src.stop(now + duration + 0.02);
+        } catch (_) { }
+      }
+
+      // Gentle procedural Moroccan Hijaz / Pentatonic lounge pluck ambience
+      const HIJAZ_NOTES = [293.66, 311.13, 369.99, 392.00, 440.00, 466.16, 554.37, 587.33];
+      let ambNoteIdx = 0;
+      function startAmbienceLoop() {
+        clearTimeout(ambienceTimer);
+        const scheduleNext = () => {
+          const waitMs = 2600 + Math.random() * 2400;
+          ambienceTimer = setTimeout(() => {
+            if (prefs.enabled && prefs.ambience > 0.01 && ctx && ctx.state === 'running' && !document.hidden) {
+              const step = Math.random() < 0.65 ? 1 : (Math.random() < 0.5 ? -1 : 2);
+              ambNoteIdx = (ambNoteIdx + step + HIJAZ_NOTES.length) % HIJAZ_NOTES.length;
+              const f = HIJAZ_NOTES[ambNoteIdx] * (Math.random() < 0.25 ? 0.5 : 1);
+              playTone(f, 1.35, 'triangle', 0.055, 0, { bus: 'ambience', attack: 0.03, filterFreq: 980, pitchJitter: 0.004 });
+              if (Math.random() < 0.38) {
+                const fifth = f * 1.5;
+                playTone(fifth, 1.1, 'sine', 0.028, 0.22, { bus: 'ambience', attack: 0.04, filterFreq: 1200 });
+              }
+            }
+            scheduleNext();
+          }, waitMs);
+        };
+        scheduleNext();
+      }
+
+      // Suspend cleanly when browser tab is backgrounded so audio never glitches on resume
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (!ctx) return;
+          if (document.hidden) {
+            ctx.suspend().catch(() => { });
+          } else if (prefs.enabled) {
+            ctx.resume().catch(() => { });
+          }
+        });
+      }
+
       return {
-        toggle() {
-          enabled = !enabled;
-          if (enabled) { ensureCtx(); this.click(); }
-          return enabled;
+        isEnabled() { return prefs.enabled; },
+        getPrefs() { return { ...prefs }; },
+        getAnalyser() { return buses ? buses.analyser : null; },
+        sliderToGain,
+        setVolume(channel, value01) {
+          const v = Math.max(0, Math.min(1, Number(value01) || 0));
+          if (channel === 'master') prefs.master = v;
+          else if (channel === 'sfx') prefs.sfx = v;
+          else if (channel === 'ambience') prefs.ambience = v;
+          savePrefs();
+          if (prefs.enabled) ensureCtx();
+          applyBusGains();
         },
-        click() { playTone(540, 0.05, 'triangle', 0.055); },
-        diceTick() { playTone(230 + Math.random() * 220, 0.04, 'square', 0.035); },
-        step() { playTone(400, 0.05, 'sine', 0.05); },
-        buy() { playTone(523, 0.09, 'triangle', 0.08, 0); playTone(659, 0.11, 'triangle', 0.08, 0.07); playTone(784, 0.15, 'triangle', 0.08, 0.14); },
-        trade() { playTone(440, 0.08, 'triangle', 0.075, 0); playTone(554, 0.09, 'triangle', 0.075, 0.06); playTone(659, 0.11, 'triangle', 0.08, 0.12); playTone(880, 0.15, 'triangle', 0.08, 0.18); },
-        train() { playTone(310, 0.12, 'sawtooth', 0.045, 0); playTone(465, 0.18, 'triangle', 0.06, 0.09); },
-        shield() { playTone(660, 0.09, 'sine', 0.08, 0); playTone(990, 0.16, 'sine', 0.08, 0.08); },
-        tornado() { playTone(240, 0.14, 'sawtooth', 0.06, 0); playTone(165, 0.22, 'sawtooth', 0.06, 0.1); },
-        auction() { playTone(620, 0.06, 'triangle', 0.07, 0); playTone(740, 0.08, 'triangle', 0.07, 0.06); },
-        rent() { playTone(420, 0.09, 'sawtooth', 0.045, 0); playTone(330, 0.14, 'sawtooth', 0.045, 0.08); },
-        chance() { playTone(587, 0.09, 'sine', 0.075, 0); playTone(880, 0.13, 'sine', 0.075, 0.07); },
-        cardFlip() { playTone(320, 0.06, 'triangle', 0.055, 0); playTone(520, 0.08, 'sine', 0.065, 0.06); playTone(760, 0.1, 'sine', 0.06, 0.12); },
-        chat() { playTone(720, 0.05, 'sine', 0.045, 0); playTone(920, 0.07, 'sine', 0.045, 0.05); },
-        win() { [523, 659, 784, 1046].forEach((n, i) => playTone(n, 0.18, 'triangle', 0.09, i * 0.11)); }
+        toggle() {
+          prefs.enabled = !prefs.enabled;
+          savePrefs();
+          if (prefs.enabled) {
+            ensureCtx();
+            applyBusGains();
+            this.click();
+          } else {
+            applyBusGains();
+          }
+          return prefs.enabled;
+        },
+        click() {
+          playTone(560, 0.045, 'triangle', 0.055, 0, { bus: 'ui', pitchJitter: 0.04, gainJitter: 0.1 });
+        },
+        diceTick() {
+          // Layered wooden dice clatter (filtered noise + varied wood knock)
+          playNoise(0.032, 1650, 0.05, 0, 'bandpass');
+          playTone(210 + Math.random() * 190, 0.038, 'triangle', 0.045, 0, { pitchJitter: 0.06, slideTo: 130 });
+        },
+        diceLand(isDoubles = false) {
+          playNoise(0.05, 700, 0.075, 0, 'lowpass');
+          playTone(150, 0.09, 'sine', 0.09, 0, { slideTo: 65 });
+          if (isDoubles) {
+            playTone(587.33, 0.12, 'triangle', 0.085, 0.05);
+            playTone(880.00, 0.18, 'triangle', 0.09, 0.13);
+          }
+        },
+        step(stepIdx = 0) {
+          // Warm wooden footfall with anti-repeat pitch variation & subtle hop cadence
+          const pentatonic = [360, 392, 420, 440, 480];
+          let base = pentatonic[stepIdx % pentatonic.length];
+          if (Math.abs(base - lastStepFreq) < 5) base *= 1.06;
+          lastStepFreq = base;
+          playTone(base, 0.055, 'triangle', 0.058, 0, { pitchJitter: 0.045, gainJitter: 0.14, slideTo: base * 0.78 });
+        },
+        buy() {
+          playTone(523.25, 0.09, 'triangle', 0.08, 0, { pitchJitter: 0.015 });
+          playTone(659.25, 0.11, 'triangle', 0.08, 0.065, { pitchJitter: 0.015 });
+          playTone(783.99, 0.16, 'triangle', 0.085, 0.13);
+        },
+        build(level = 1) {
+          const base = 392 + level * 55;
+          playNoise(0.035, 1100, 0.055, 0, 'bandpass');
+          playTone(base, 0.08, 'triangle', 0.085, 0);
+          playTone(base * 1.25, 0.11, 'triangle', 0.085, 0.07);
+          if (level >= 3) playTone(base * 1.5, 0.2, 'sine', 0.095, 0.14);
+        },
+        monopoly() {
+          duckAmbience(1200, 0.22);
+          [440, 554.37, 659.25, 880].forEach((n, i) => playTone(n, 0.22, 'triangle', 0.09, i * 0.085));
+        },
+        trade() {
+          duckAmbience(800, 0.35);
+          playTone(440, 0.08, 'triangle', 0.075, 0);
+          playTone(554.37, 0.09, 'triangle', 0.075, 0.06);
+          playTone(659.25, 0.11, 'triangle', 0.08, 0.12);
+          playTone(880, 0.16, 'triangle', 0.085, 0.18);
+        },
+        train() {
+          playNoise(0.11, 1400, 0.04, 0, 'bandpass');
+          playTone(310, 0.14, 'sawtooth', 0.045, 0, { filterFreq: 1200 });
+          playTone(465, 0.2, 'triangle', 0.065, 0.09);
+        },
+        shield() {
+          playTone(660, 0.1, 'sine', 0.085, 0);
+          playTone(990, 0.18, 'sine', 0.09, 0.07);
+          playTone(1320, 0.22, 'triangle', 0.05, 0.14);
+        },
+        tornado() {
+          duckAmbience(1100, 0.2);
+          playNoise(0.24, 520, 0.095, 0, 'bandpass');
+          playTone(260, 0.18, 'sawtooth', 0.06, 0, { slideTo: 120, filterFreq: 900 });
+          playTone(185, 0.24, 'sawtooth', 0.06, 0.1, { slideTo: 85, filterFreq: 750 });
+        },
+        auction() {
+          duckAmbience(700, 0.35);
+          playNoise(0.03, 950, 0.06, 0, 'lowpass');
+          playTone(620, 0.065, 'triangle', 0.075, 0, { pitchJitter: 0.02 });
+          playTone(740, 0.09, 'triangle', 0.075, 0.055);
+        },
+        rent() {
+          playTone(420, 0.1, 'sawtooth', 0.048, 0, { filterFreq: 1100, slideTo: 360 });
+          playTone(310, 0.16, 'sawtooth', 0.048, 0.08, { filterFreq: 900, slideTo: 240 });
+        },
+        jail() {
+          duckAmbience(950, 0.25);
+          playNoise(0.06, 800, 0.07, 0, 'bandpass');
+          playTone(220, 0.16, 'sawtooth', 0.06, 0, { filterFreq: 850, slideTo: 165 });
+          playTone(155, 0.24, 'triangle', 0.075, 0.12, { slideTo: 110 });
+        },
+        chance() {
+          duckAmbience(900, 0.3);
+          playTone(587.33, 0.09, 'sine', 0.075, 0);
+          playTone(739.99, 0.1, 'sine', 0.075, 0.06);
+          playTone(880, 0.15, 'triangle', 0.08, 0.12);
+        },
+        cardFlip() {
+          playNoise(0.055, 2400, 0.045, 0, 'highpass');
+          playTone(340, 0.06, 'triangle', 0.055, 0, { pitchJitter: 0.03 });
+          playTone(540, 0.08, 'sine', 0.065, 0.055);
+          playTone(780, 0.1, 'sine', 0.06, 0.11);
+        },
+        chat() {
+          playTone(720, 0.05, 'sine', 0.045, 0, { bus: 'ui', pitchJitter: 0.03 });
+          playTone(920, 0.07, 'sine', 0.045, 0.05, { bus: 'ui' });
+        },
+        win() {
+          duckAmbience(2200, 0.15);
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) =>
+            playTone(n, 0.24, 'triangle', 0.095, i * 0.1)
+          );
+        }
+      };
+    })();
+
+    // --- Game Feel Engine (Trauma Camera Shake, Pooled Particles, Floating Popups & Accessibility) ---
+    const GameFeel = (() => {
+      const PREF_KEY = 'darelmal_feel_prefs_v1';
+      const prefersReduced = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const prefs = {
+        shakeStrength: prefersReduced ? 0 : 0.7,
+        reduceFlash: Boolean(prefersReduced),
+        reduceMotion: Boolean(prefersReduced)
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREF_KEY) || 'null');
+        if (saved && typeof saved === 'object') {
+          if (typeof saved.shakeStrength === 'number') prefs.shakeStrength = Math.max(0, Math.min(1, saved.shakeStrength));
+          if (typeof saved.reduceFlash === 'boolean') prefs.reduceFlash = saved.reduceFlash;
+          if (typeof saved.reduceMotion === 'boolean') prefs.reduceMotion = saved.reduceMotion;
+        }
+      } catch (_) { }
+
+      function savePrefs() {
+        try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (_) { }
+        if (typeof document !== 'undefined') {
+          document.documentElement.dataset.reduceMotion = prefs.reduceMotion ? 'true' : 'false';
+        }
+      }
+      savePrefs();
+
+      // Trauma shake state (real-time wall-clock decay)
+      let trauma = 0;
+      let shakeTime = 0;
+      let lastFrameMs = 0;
+      let rafId = null;
+      const DECAY_RATE = 1.85; // reaches 0 within ~0.55s
+      const MAX_OFFSET_X = 9;
+      const MAX_OFFSET_Y = 7;
+      const MAX_ROLL_DEG = 0.85;
+
+      // WCAG 2.3.1 flash guard: at most 3 flashes per second (min 360ms gap)
+      let lastFlashMs = 0;
+      let flashTimer = null;
+
+      // Pre-allocated particle pool (zero GC spikes during bursts)
+      const POOL_SIZE = 72;
+      const particles = Array.from({ length: POOL_SIZE }, () => ({
+        active: false, x: 0, y: 0, vx: 0, vy: 0, size: 4, life: 0, maxLife: 0.6, color: '#fbbf24', rot: 0, vrot: 0, shape: 0
+      }));
+      let activeParticleCount = 0;
+
+      function getStageAndCanvas() {
+        const stage = document.getElementById('boardStage');
+        const canvas = document.getElementById('fxParticleCanvas');
+        return { stage, canvas };
+      }
+
+      function getTileCenterInStage(tileId) {
+        const { stage } = getStageAndCanvas();
+        if (!stage) return null;
+        const stageRect = stage.getBoundingClientRect();
+        const tileEl = typeof tileId === 'number' ? document.getElementById(`tile-${tileId}`) : null;
+        if (!tileEl) return { x: stageRect.width * 0.5, y: stageRect.height * 0.45 };
+        const tr = tileEl.getBoundingClientRect();
+        return {
+          x: Math.max(24, Math.min(stageRect.width - 24, (tr.left + tr.width * 0.5) - stageRect.left)),
+          y: Math.max(24, Math.min(stageRect.height - 24, (tr.top + tr.height * 0.5) - stageRect.top))
+        };
+      }
+
+      function spawnParticles(x, y, count, palette) {
+        if (prefs.reduceMotion || count <= 0) return;
+        const colors = palette && palette.length ? palette : ['#fbbf24', '#34d399', '#f59e0b', '#fef08a'];
+        let spawned = 0;
+        for (let i = 0; i < POOL_SIZE && spawned < count; i++) {
+          const p = particles[i];
+          if (p.active) continue;
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 65 + Math.random() * 195;
+          p.active = true;
+          p.x = x;
+          p.y = y;
+          p.vx = Math.cos(angle) * speed;
+          p.vy = Math.sin(angle) * speed - 65;
+          p.size = 3.2 + Math.random() * 4.2;
+          p.maxLife = 0.45 + Math.random() * 0.42;
+          p.life = p.maxLife;
+          p.color = colors[spawned % colors.length];
+          p.rot = Math.random() * Math.PI * 2;
+          p.vrot = (Math.random() - 0.5) * 10;
+          p.shape = spawned % 2; // 0 = diamond/confetti, 1 = circle spark
+          activeParticleCount++;
+          spawned++;
+        }
+        ensureLoop();
+      }
+
+      function addTrauma(amount) {
+        if (prefs.reduceMotion || prefs.shakeStrength <= 0.001) return;
+        trauma = Math.min(1, trauma + Math.max(0, amount));
+        ensureLoop();
+      }
+
+      function resetShakeVars() {
+        document.documentElement.style.setProperty('--shake-x', '0px');
+        document.documentElement.style.setProperty('--shake-y', '0px');
+        document.documentElement.style.setProperty('--shake-rot', '0deg');
+      }
+
+      function tick(now) {
+        if (document.hidden) {
+          trauma = 0;
+          resetShakeVars();
+          rafId = null;
+          return;
+        }
+        const dt = lastFrameMs > 0 ? Math.min(0.05, Math.max(0.001, (now - lastFrameMs) / 1000)) : 0.016;
+        lastFrameMs = now;
+
+        // 1. Update decaying camera trauma (summed sines, never static jitter)
+        if (trauma > 0) {
+          trauma = Math.max(0, trauma - DECAY_RATE * dt);
+          if (trauma <= 0.0001) {
+            trauma = 0;
+            resetShakeVars();
+          } else {
+            const shake = trauma * trauma * prefs.shakeStrength;
+            shakeTime += dt * 34;
+            const ox = MAX_OFFSET_X * Math.sin(shakeTime * 1.7) * shake;
+            const oy = MAX_OFFSET_Y * Math.sin(shakeTime * 2.3) * shake;
+            const rot = MAX_ROLL_DEG * Math.sin(shakeTime * 1.1) * shake;
+            document.documentElement.style.setProperty('--shake-x', `${ox.toFixed(2)}px`);
+            document.documentElement.style.setProperty('--shake-y', `${oy.toFixed(2)}px`);
+            document.documentElement.style.setProperty('--shake-rot', `${rot.toFixed(3)}deg`);
+          }
+        }
+
+        // 2. Update pooled particle canvas
+        const { stage, canvas } = getStageAndCanvas();
+        if (canvas && stage && activeParticleCount > 0) {
+          const dpr = Math.min(2, window.devicePixelRatio || 1);
+          const w = stage.clientWidth;
+          const h = stage.clientHeight;
+          if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+            canvas.width = Math.max(1, Math.floor(w * dpr));
+            canvas.height = Math.max(1, Math.floor(h * dpr));
+          }
+          const c2d = canvas.getContext('2d');
+          if (c2d) {
+            c2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+            c2d.clearRect(0, 0, w, h);
+            let remaining = 0;
+            for (let i = 0; i < POOL_SIZE; i++) {
+              const p = particles[i];
+              if (!p.active) continue;
+              p.life -= dt;
+              if (p.life <= 0) {
+                p.active = false;
+                continue;
+              }
+              remaining++;
+              p.vy += 360 * dt; // soft gravity
+              p.vx *= (1 - 1.4 * dt);
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.rot += p.vrot * dt;
+              const alpha = Math.max(0, Math.min(1, p.life / p.maxLife));
+              c2d.globalAlpha = alpha;
+              c2d.fillStyle = p.color;
+              c2d.save();
+              c2d.translate(p.x, p.y);
+              c2d.rotate(p.rot);
+              if (p.shape === 0) {
+                c2d.fillRect(-p.size * 0.5, -p.size * 0.35, p.size, p.size * 0.7);
+              } else {
+                c2d.beginPath();
+                c2d.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+                c2d.fill();
+              }
+              c2d.restore();
+            }
+            c2d.globalAlpha = 1;
+            activeParticleCount = remaining;
+            if (remaining === 0) c2d.clearRect(0, 0, w, h);
+          }
+        }
+
+        if (trauma > 0 || activeParticleCount > 0) {
+          rafId = requestAnimationFrame(tick);
+        } else {
+          rafId = null;
+          lastFrameMs = 0;
+        }
+      }
+
+      function ensureLoop() {
+        if (rafId !== null || document.hidden) return;
+        lastFrameMs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      function flashStage(colorCss = 'rgba(245, 158, 11, 0.22)') {
+        const now = performance.now();
+        if (now - lastFlashMs < 360) return; // WCAG <= 3 flashes/sec guard
+        lastFlashMs = now;
+        const el = document.getElementById('stageImpactFlash');
+        if (!el) return;
+        if (prefs.reduceFlash) {
+          el.style.background = 'none';
+          el.style.boxShadow = `inset 0 0 0 3px ${colorCss}`;
+        } else {
+          el.style.boxShadow = 'none';
+          el.style.background = `radial-gradient(circle at 50% 45%, ${colorCss}, transparent 72%)`;
+        }
+        el.style.opacity = '1';
+        clearTimeout(flashTimer);
+        flashTimer = setTimeout(() => { el.style.opacity = '0'; }, 190);
+      }
+
+      function popTile(tileId) {
+        if (prefs.reduceMotion || typeof tileId !== 'number') return;
+        const card = document.getElementById(`tile-${tileId}`);
+        if (!card) return;
+        card.classList.remove('tile-pop-juice');
+        void card.offsetWidth;
+        card.classList.add('tile-pop-juice');
+        setTimeout(() => card.classList.remove('tile-pop-juice'), 380);
+      }
+
+      function popNumber(tileId, text, tone = 'gold') {
+        const layer = document.getElementById('fxFloatLayer');
+        if (!layer || !text) return;
+        const pt = getTileCenterInStage(tileId);
+        if (!pt) return;
+        const el = document.createElement('div');
+        const toneClasses = {
+          emerald: 'bg-emerald-950/90 text-emerald-300 border border-emerald-400/70',
+          rose: 'bg-rose-950/90 text-rose-300 border border-rose-400/70',
+          sky: 'bg-sky-950/90 text-sky-200 border border-sky-400/70',
+          gold: 'bg-amber-950/90 text-amber-300 border border-amber-400/75'
+        };
+        el.className = `fx-float-pop ${toneClasses[tone] || toneClasses.gold}`;
+        el.style.left = `${pt.x}px`;
+        el.style.top = `${pt.y}px`;
+        el.textContent = text;
+        layer.appendChild(el);
+        const remove = () => { if (el.parentNode) el.parentNode.removeChild(el); };
+        el.addEventListener('animationend', remove, { once: true });
+        setTimeout(remove, 1300);
+      }
+
+      return {
+        getPrefs() { return { ...prefs }; },
+        setShakeStrength(val01) {
+          prefs.shakeStrength = Math.max(0, Math.min(1, Number(val01) || 0));
+          if (prefs.shakeStrength <= 0.001) { trauma = 0; resetShakeVars(); }
+          savePrefs();
+        },
+        setReduceFlash(v) { prefs.reduceFlash = Boolean(v); savePrefs(); },
+        setReduceMotion(v) {
+          prefs.reduceMotion = Boolean(v);
+          if (prefs.reduceMotion) { trauma = 0; resetShakeVars(); }
+          savePrefs();
+        },
+        addTrauma,
+        popTile,
+        popNumber,
+        feedback(tier = 'small', opts = {}) {
+          const pt = getTileCenterInStage(opts.tileId);
+          if (opts.popTile && typeof opts.tileId === 'number') popTile(opts.tileId);
+          if (opts.text) popNumber(opts.tileId, opts.text, opts.tone || 'gold');
+          if (tier === 'small') {
+            addTrauma(0.14);
+            if (pt && opts.particles) spawnParticles(pt.x, pt.y, opts.particles, opts.palette);
+          } else if (tier === 'medium') {
+            addTrauma(0.36);
+            if (pt) spawnParticles(pt.x, pt.y, opts.particles || 10, opts.palette);
+            if (opts.flashColor) flashStage(opts.flashColor);
+          } else if (tier === 'large') {
+            addTrauma(0.78);
+            if (pt) spawnParticles(pt.x, pt.y, opts.particles || 28, opts.palette);
+            flashStage(opts.flashColor || 'rgba(245, 158, 11, 0.28)');
+          }
+        }
       };
     })();
 
@@ -5417,6 +6172,192 @@
         icon: '🚧'
       }
     ];
+
+    // --- Seeded Fisher-Yates Card Deck Engine (Zones: drawPile, discardPile, limbo) ---
+    const CardDeckEngine = (() => {
+      const CARD_BY_ID = new Map(CHANCE_CARDS.map(c => [c.id, c]));
+      const DECK_TEMPLATES = {
+        bakht: CHANCE_CARDS.filter(c => c.deck === 'bakht').map(c => c.id),
+        souk: CHANCE_CARDS.filter(c => c.deck === 'souk').map(c => c.id)
+      };
+
+      let rngState = (Date.now() ^ 0x9e3779b9) >>> 0;
+      const decks = {
+        bakht: { drawPile: [], discardPile: [], limbo: [] },
+        souk: { drawPile: [], discardPile: [], limbo: [] }
+      };
+
+      // Dedicated Mulberry32 PRNG for deterministic, reproducible deck shuffles
+      function nextRand() {
+        rngState = (rngState + 0x6D2B79F5) >>> 0;
+        let tVal = Math.imul(rngState ^ (rngState >>> 15), 1 | rngState);
+        tVal = (tVal + Math.imul(tVal ^ (tVal >>> 7), 61 | tVal)) ^ tVal;
+        return ((tVal ^ (tVal >>> 14)) >>> 0) / 4294967296;
+      }
+
+      // Unbiased Fisher-Yates shuffle with inclusive upper bound [0..i]
+      function fisherYates(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(nextRand() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function updateDeckBadges() {
+        const bEl = document.getElementById('deckBakhtCount');
+        const sEl = document.getElementById('deckSoukCount');
+        if (bEl) bEl.textContent = `${decks.bakht.drawPile.length}/${DECK_TEMPLATES.bakht.length}`;
+        if (sEl) sEl.textContent = `${decks.souk.drawPile.length}/${DECK_TEMPLATES.souk.length}`;
+      }
+
+      function reset(seed = null) {
+        rngState = (seed !== null ? Number(seed) : (Date.now() ^ Math.floor(Math.random() * 0xffffffff))) >>> 0;
+        ['bakht', 'souk'].forEach(key => {
+          decks[key] = {
+            drawPile: fisherYates([...DECK_TEMPLATES[key]]),
+            discardPile: [],
+            limbo: []
+          };
+        });
+        updateDeckBadges();
+      }
+
+      function draw(deckType = 'bakht') {
+        const key = deckType === 'souk' ? 'souk' : 'bakht';
+        const d = decks[key];
+        let reshuffled = false;
+        if (d.drawPile.length === 0) {
+          if (d.discardPile.length === 0) {
+            // Failsafe recovery if both piles somehow emptied
+            d.drawPile = fisherYates(DECK_TEMPLATES[key].filter(id => !d.limbo.includes(id)));
+          } else {
+            d.drawPile = fisherYates(d.discardPile.splice(0, d.discardPile.length));
+          }
+          reshuffled = true;
+        }
+        const cardId = d.drawPile.pop();
+        if (cardId) d.limbo.push(cardId);
+        updateDeckBadges();
+        return { card: CARD_BY_ID.get(cardId) || CHANCE_CARDS[0], reshuffled };
+      }
+
+      function finishResolve(deckType = 'bakht', cardId) {
+        const key = deckType === 'souk' ? 'souk' : 'bakht';
+        const d = decks[key];
+        const idx = d.limbo.indexOf(cardId);
+        if (idx >= 0) {
+          d.limbo.splice(idx, 1);
+          d.discardPile.push(cardId);
+        }
+        updateDeckBadges();
+      }
+
+      function serialize() {
+        return {
+          rngState,
+          bakht: { drawPile: [...decks.bakht.drawPile], discardPile: [...decks.bakht.discardPile], limbo: [...decks.bakht.limbo] },
+          souk: { drawPile: [...decks.souk.drawPile], discardPile: [...decks.souk.discardPile], limbo: [...decks.souk.limbo] }
+        };
+      }
+
+      function hydrate(snap) {
+        if (!snap || !snap.bakht || !snap.souk) return;
+        if (typeof snap.rngState === 'number') rngState = snap.rngState >>> 0;
+        ['bakht', 'souk'].forEach(key => {
+          const s = snap[key];
+          if (s && Array.isArray(s.drawPile) && Array.isArray(s.discardPile)) {
+            decks[key] = {
+              drawPile: [...s.drawPile],
+              discardPile: [...s.discardPile],
+              limbo: Array.isArray(s.limbo) ? [...s.limbo] : []
+            };
+          }
+        });
+        updateDeckBadges();
+      }
+
+      reset();
+      return { reset, draw, finishResolve, serialize, hydrate, updateDeckBadges };
+    })();
+
+    // --- Strategic Utility AI (Personalities, 2d6 Threat Perception & ROI Scoring) ---
+    const BotStrategy = (() => {
+      // Exact 2d6 roll probability weights (sum 2..12 out of 36)
+      const DICE_2D6_PROB = { 2: 1/36, 3: 2/36, 4: 3/36, 5: 4/36, 6: 5/36, 7: 6/36, 8: 5/36, 9: 4/36, 10: 3/36, 11: 2/36, 12: 1/36 };
+      const PROFILES = [
+        { id: 'tycoon', reserveMult: 0.78, auctionAggression: 1.14, buildAggression: 1.18, blockWeight: 1.24, stationBonus: 1.04 },
+        { id: 'strategist', reserveMult: 1.00, auctionAggression: 1.05, buildAggression: 1.05, blockWeight: 1.34, stationBonus: 1.10 },
+        { id: 'merchant', reserveMult: 1.22, auctionAggression: 0.94, buildAggression: 0.92, blockWeight: 1.18, stationBonus: 1.24 }
+      ];
+
+      function getProfile(bot) {
+        const idx = Math.abs(Number(bot?.id) || 0) % PROFILES.length;
+        return PROFILES[idx];
+      }
+
+      // Perception layer: evaluate upcoming opponent rent threat & board phase
+      function perceiveBoard(bot) {
+        let expectedUpcomingRent = 0;
+        let maxUpcomingRent = 0;
+        let unownedCount = 0;
+        for (let i = 0; i < BOARD_TILES.length; i++) {
+          const tile = BOARD_TILES[i];
+          if (isBuyableTile(tile) && !state.tileOwnership[tile.id]) unownedCount++;
+        }
+        for (let dist = 2; dist <= 12; dist++) {
+          const tId = (bot.position + dist) % BOARD_TILES.length;
+          const tile = BOARD_TILES[tId];
+          const prop = state.tileOwnership[tId];
+          if (tile && prop && prop.ownerId !== bot.id && !prop.mortgaged) {
+            const rent = computeTileRent(tile, prop, 7);
+            expectedUpcomingRent += rent * (DICE_2D6_PROB[dist] || 0);
+            if (rent > maxUpcomingRent) maxUpcomingRent = rent;
+          }
+        }
+        return { expectedUpcomingRent, maxUpcomingRent, unownedCount };
+      }
+
+      function computeSafeReserve(bot, perception = null) {
+        const p = perception || perceiveBoard(bot);
+        const profile = getProfile(bot);
+        const raw = (90 + p.expectedUpcomingRent * 1.45 + p.maxUpcomingRent * 0.12) * profile.reserveMult;
+        return Math.round(Math.max(85, Math.min(340, raw)) / 10) * 10;
+      }
+
+      // Early game: leave jail immediately to buy cities. Late game: stay in jail to dodge built monopolies!
+      function shouldLeaveJailEarly(bot) {
+        const p = perceiveBoard(bot);
+        if (p.unownedCount >= 7) return true; // Early/mid game expansion phase
+        return p.expectedUpcomingRent < 42; // Safe enough to walk the board
+      }
+
+      // Score a buildable property by ROI + incoming opponent 2d6 traffic + even-build synergy
+      function scoreUpgradeCandidate(bot, tile, info, groupMinLevel) {
+        const cost = computeUpgradeCost(tile, info);
+        if (cost === null || cost <= 0) return -1;
+        const currRent = computeTileRent(tile, info);
+        const nextRent = computeTileRent(tile, { ...info, level: info.level + 1 });
+        const roi = (nextRent - currRent) / cost;
+
+        // Traffic score: opponents currently 2-12 spaces behind this tile
+        let traffic = 0;
+        for (const op of state.players) {
+          if (op.bankrupt || op.id === bot.id) continue;
+          const dist = (tile.id - op.position + BOARD_TILES.length) % BOARD_TILES.length;
+          if (dist >= 2 && dist <= 12) traffic += (DICE_2D6_PROB[dist] || 0) * 3.2;
+        }
+
+        const evenBonus = info.level <= groupMinLevel ? 0.35 : 0;
+        const profile = getProfile(bot);
+        const luxuryTilt = profile.id === 'tycoon' ? (tile.price / 500) * 0.25 : 0;
+        return roi + traffic + evenBonus + luxuryTilt;
+      }
+
+      return { getProfile, perceiveBoard, computeSafeReserve, shouldLeaveJailEarly, scoreUpgradeCandidate };
+    })();
 
     // --- 8 Authentic Moroccan Playable Characters (Custom Crisp SVGs) ---
     const MOROCCAN_CHARACTERS = [
@@ -6652,9 +7593,12 @@
           if (nextPos === 0) {
             if (awardGo) player.cash += 200;
             SoundFX.buy();
-            if (awardGo) addLog(`💵 ${player.name} +200 ${t('currency')} (GO)!`, 'money');
+            if (awardGo) {
+              GameFeel.feedback('medium', { tileId: 0, popTile: true, text: `+200 ${t('currency')}`, tone: 'emerald', particles: 14, palette: ['#10b981', '#34d399', '#fbbf24'] });
+              addLog(`💵 ${player.name} +200 ${t('currency')} (GO)!`, 'money');
+            }
           } else {
-            SoundFX.step();
+            SoundFX.step(s);
           }
           player.position = nextPos;
           state.jumpingPlayerId = player.id;
@@ -6691,6 +7635,14 @@
     // Smooth 3D close-up zoom directly to the character's landed tile (ONLY if actual human player!)
     async function performHuman3DZoom(player, targetTileId) {
       if (!player || player.isBot) return;
+      if (GameFeel.getPrefs().reduceMotion) {
+        state.landingRippleTileId = targetTileId;
+        renderBoardHighlights();
+        await delay(220);
+        state.landingRippleTileId = null;
+        renderBoardHighlights();
+        return;
+      }
       state.spotlightPlayerId = player.id;
       state.landingRippleTileId = targetTileId;
       renderBoardHighlights();
@@ -6730,6 +7682,7 @@
         gameOver: state.gameOver,
         selectedTileId: state.selectedTileId,
         tileOwnership: state.tileOwnership,
+        cardDecks: CardDeckEngine.serialize(),
         centerPrompt: dom.centerPrompt.textContent || '',
         pendingTrade: state.online.pendingTrade,
         activeAuction: state.online.activeAuction,
@@ -7016,6 +7969,7 @@
       state.gameOver = Boolean(g.gameOver);
       state.selectedTileId = g.selectedTileId ?? 0;
       state.tileOwnership = g.tileOwnership || {};
+      if (g.cardDecks) CardDeckEngine.hydrate(g.cardDecks);
       if (Array.isArray(g.tradeHistory)) {
         state.tradeHistory = g.tradeHistory;
       }
@@ -8299,6 +9253,12 @@
         void dom.dieCube1.offsetWidth;
         dom.dieCube1.classList.add('landed');
         dom.dieCube2.classList.add('landed');
+        SoundFX.diceLand(d1 === d2);
+        GameFeel.feedback(d1 === d2 ? 'medium' : 'small', {
+          particles: d1 === d2 ? 14 : 0,
+          palette: ['#fbbf24', '#fef08a', '#34d399'],
+          flashColor: d1 === d2 ? 'rgba(245, 158, 11, 0.2)' : null
+        });
         await delay(170);
         return { d1, d2, total: d1 + d2 };
       }
@@ -8523,10 +9483,14 @@
       requestAnimationFrame(fitBoardToStage);
     }
 
+    // Cached tile DOM references (avoids 200 getElementById calls per renderBoardHighlights!)
+    const tileDomCache = new Array(BOARD_TILES.length);
+
     function buildBoardDOM() {
       Array.from(dom.boardGrid.children).forEach(child => {
         if (child.id !== 'boardCenter') child.remove();
       });
+      tileDomCache.fill(null);
 
       BOARD_TILES.forEach(tile => {
         const card = document.createElement('div');
@@ -8613,19 +9577,40 @@
         });
 
         dom.boardGrid.appendChild(card);
+        tileDomCache[tile.id] = {
+          card,
+          metaEl,
+          buildEl,
+          ownerDot,
+          tokensEl,
+          lastMetaKey: '',
+          lastBldgKey: '',
+          lastTokensKey: ''
+        };
       });
     }
 
     function renderBoardHighlights() {
       const current = getCurrentPlayer();
 
-      BOARD_TILES.forEach(tile => {
-        const card = document.getElementById(`tile-${tile.id}`);
-        const metaEl = document.getElementById(`tile-meta-${tile.id}`);
-        const buildEl = document.getElementById(`tile-buildings-${tile.id}`);
-        const ownerDot = document.getElementById(`tile-owner-dot-${tile.id}`);
-        const tokensEl = document.getElementById(`tile-tokens-${tile.id}`);
-        if (!card) return;
+      // Bucket alive players by tile position once (O(P) instead of O(40*P))
+      const playersByTile = new Map();
+      for (let i = 0; i < state.players.length; i++) {
+        const p = state.players[i];
+        if (p.bankrupt) continue;
+        let bucket = playersByTile.get(p.position);
+        if (!bucket) {
+          bucket = [];
+          playersByTile.set(p.position, bucket);
+        }
+        bucket.push(p);
+      }
+
+      for (let idx = 0; idx < BOARD_TILES.length; idx++) {
+        const tile = BOARD_TILES[idx];
+        const refs = tileDomCache[tile.id];
+        if (!refs) continue;
+        const { card, metaEl, buildEl, ownerDot, tokensEl } = refs;
 
         const isCurrentPos = current && !current.bankrupt && current.position === tile.id;
         const isSelected = state.selectedTileId === tile.id;
@@ -8635,6 +9620,7 @@
         const prop = state.tileOwnership[tile.id];
         card.classList.toggle('tile-mortgaged', Boolean(prop && prop.mortgaged));
 
+        let isMonopolyTile = false;
         if (isBuyableTile(tile)) {
           if (prop) {
             const owner = state.players.find(p => p.id === prop.ownerId);
@@ -8644,49 +9630,63 @@
                 : tile.type === 'utility'
                   ? countOwnedUtilities(owner.id, true) >= 2
                   : countOwnedStations(owner.id, true) >= 2;
+              isMonopolyTile = fullSet && !prop.mortgaged;
 
               card.style.borderColor = prop.mortgaged ? '#64748b' : owner.color;
               ownerDot.classList.remove('hidden');
               ownerDot.style.backgroundColor = owner.color;
               ownerDot.title = t('ownerTooltip').replace('{name}', owner.name) + (prop.mortgaged ? t('mortgagedParens') : '');
 
+              let nextMetaText = '';
+              let nextMetaClass = '';
               if (prop.mortgaged) {
-                metaEl.textContent = `🏦 ${t('mortgagedWord')}`;
-                metaEl.className = 'tile-meta text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-slate-400';
+                nextMetaText = `🏦 ${t('mortgagedWord')}`;
+                nextMetaClass = 'tile-meta text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-slate-400';
               } else if (tile.type === 'utility') {
                 const mult = countOwnedUtilities(owner.id, true) >= 2 ? UTILITY_MULTIPLIER_BOTH : UTILITY_MULTIPLIER_ONE;
-                metaEl.textContent = `🎲×${mult}`;
-                metaEl.className = mult >= 20
+                nextMetaText = `🎲×${mult}`;
+                nextMetaClass = mult >= 20
                   ? 'tile-meta text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-yellow-300'
                   : 'tile-meta text-[7px] sm:text-[9px] font-extrabold mt-0.5 leading-none text-sky-300';
               } else {
                 const rent = computeTileRent(tile, prop);
                 const discLeft = prop.discount50RoundsLeft || 0;
-                metaEl.textContent = discLeft > 0 ? `${rent}↓(${discLeft})` : `${rent}`;
-                metaEl.className = discLeft > 0
+                nextMetaText = discLeft > 0 ? `${rent}↓(${discLeft})` : `${rent}`;
+                nextMetaClass = discLeft > 0
                   ? 'tile-meta text-[7px] sm:text-[9px] font-black mt-0.5 leading-none text-cyan-300'
                   : fullSet
                     ? 'tile-meta text-[7px] sm:text-[9.5px] font-black mt-0.5 leading-none text-emerald-300'
                     : 'tile-meta text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-sky-300';
               }
+              const metaKey = `${nextMetaText}|${nextMetaClass}`;
+              if (refs.lastMetaKey !== metaKey) {
+                refs.lastMetaKey = metaKey;
+                metaEl.textContent = nextMetaText;
+                metaEl.className = nextMetaClass;
+              }
 
-              // Render 3D miniature houses/hotel on property bar
-              buildEl.innerHTML = '';
-              if (tile.type === 'property' && !prop.mortgaged) {
-                if (prop.level === 3) {
+              // Diff-render 3D miniature houses/hotel on property bar only when changed
+              const bldgKey = (tile.type === 'property' && !prop.mortgaged)
+                ? (prop.level >= 1 ? `L${prop.level}` : (fullSet ? 'STAR' : 'NONE'))
+                : 'NONE';
+              if (refs.lastBldgKey !== bldgKey) {
+                refs.lastBldgKey = bldgKey;
+                buildEl.innerHTML = '';
+                if (bldgKey === 'L3') {
                   const h = document.createElement('span');
                   h.className = 'hotel-3d';
                   h.textContent = 'H';
                   h.title = t('hotelWord');
                   buildEl.appendChild(h);
-                } else if (prop.level >= 1) {
-                  for (let k = 0; k < prop.level; k++) {
+                } else if (bldgKey === 'L1' || bldgKey === 'L2') {
+                  const lvl = prop.level;
+                  for (let k = 0; k < lvl; k++) {
                     const hs = document.createElement('span');
                     hs.className = 'house-3d';
                     hs.title = t('houseWord');
                     buildEl.appendChild(hs);
                   }
-                } else if (fullSet) {
+                } else if (bldgKey === 'STAR') {
                   const star = document.createElement('span');
                   star.className = 'text-[9px] font-black text-white drop-shadow leading-none';
                   star.textContent = '★';
@@ -8697,16 +9697,36 @@
           } else {
             card.style.borderColor = '';
             ownerDot.classList.add('hidden');
-            metaEl.textContent = `${tile.price}`;
-            metaEl.className = 'tile-meta text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-amber-300';
-            buildEl.innerHTML = '';
+            const freeMetaKey = `FREE|${tile.price}`;
+            if (refs.lastMetaKey !== freeMetaKey) {
+              refs.lastMetaKey = freeMetaKey;
+              metaEl.textContent = `${tile.price}`;
+              metaEl.className = 'tile-meta text-[7px] sm:text-[9.5px] font-extrabold mt-0.5 leading-none text-amber-300';
+            }
+            if (refs.lastBldgKey !== 'NONE') {
+              refs.lastBldgKey = 'NONE';
+              buildEl.innerHTML = '';
+            }
           }
         }
+        card.classList.toggle('tile-monopoly', isMonopolyTile);
 
-        // Render Shaped 3D Character Figurines on this tile (NO circle around them!)
-        tokensEl.innerHTML = '';
-        const playersHere = state.players.filter(p => !p.bankrupt && p.position === tile.id);
+        // Diff-render Shaped 3D Character Figurines only for tiles whose occupant/animation state changed!
+        const playersHere = playersByTile.get(tile.id) || [];
         const count = playersHere.length;
+        let tokensKey = '';
+        for (let j = 0; j < count; j++) {
+          const p = playersHere[j];
+          const isCur = current && p.id === current.id && !state.gameOver ? 1 : 0;
+          const isSpot = state.spotlightPlayerId === p.id ? 1 : 0;
+          const isStep = state.jumpingPlayerId === p.id ? 1 : 0;
+          tokensKey += `${p.id}:${p.charId || ''}:${p.color}:${p.shields > 0 ? 1 : 0}:${isCur}${isSpot}${isStep}|`;
+        }
+        if (refs.lastTokensKey === tokensKey) continue;
+        refs.lastTokensKey = tokensKey;
+
+        tokensEl.innerHTML = '';
+        if (count === 0) continue;
 
         let figSize = 'pawn-size-1';
         if (count === 2) figSize = 'pawn-size-2';
@@ -8740,7 +9760,7 @@
           pawn.appendChild(fig);
           tokensEl.appendChild(pawn);
         });
-      });
+      }
     }
 
     function renderInspector() {
@@ -9553,18 +10573,38 @@
         const prog = getGroupProgress(player.id, tile.groupId);
         const gName = COLOR_GROUPS[tile.groupId].name;
         if (prog.complete) {
+          SoundFX.monopoly();
+          GameFeel.feedback('large', {
+            tileId: tile.id,
+            popTile: true,
+            text: `★ ${getGroupName(tile.groupId)}`,
+            tone: 'gold',
+            particles: 30,
+            palette: [tile.color || '#fbbf24', '#fbbf24', '#fef08a', '#34d399'],
+            flashColor: 'rgba(245, 158, 11, 0.28)'
+          });
           addLog(`🌟 ${player.name} اشترى "${tile.name}" بـ ${cost} درهم وكمل مجموعة "${gName}"! البناء مفتوح والكراء تضاعف!`, 'money');
           dom.centerPrompt.textContent = t('buyCompletedPrompt').replace('{name}', player.name).replace('{group}', getGroupName(tile.groupId));
         } else {
+          GameFeel.feedback('medium', {
+            tileId: tile.id,
+            popTile: true,
+            text: `-${cost} ${t('currency')}`,
+            tone: 'gold',
+            particles: 10,
+            palette: [tile.color || '#fbbf24', '#fbbf24', '#ffffff']
+          });
           addLog(`🏙️ ${player.name} اشترى "${tile.name}" (${gName} ${prog.owned}/${prog.total}) بـ ${cost} درهم.`, 'money');
           dom.centerPrompt.textContent = t('buyOwnedPrompt').replace('{name}', player.name).replace('{city}', getTileName(tile));
         }
       } else if (tile.type === 'station') {
         const cnt = countOwnedStations(player.id, true);
+        GameFeel.feedback('medium', { tileId: tile.id, popTile: true, text: `🚆 -${cost}`, tone: 'sky', particles: 12, palette: ['#38bdf8', '#fbbf24'] });
         addLog(`🚆 ${player.name} اشترى "${tile.name}" بـ ${cost} درهم (يمتلك ${cnt}/4 محطات قطار).`, 'train');
         dom.centerPrompt.textContent = `🚆 ${t('buyOwnedPrompt').replace('{name}', player.name).replace('{city}', getTileName(tile))}`;
       } else if (tile.type === 'utility') {
         const cnt = countOwnedUtilities(player.id, true);
+        GameFeel.feedback(cnt >= 2 ? 'large' : 'medium', { tileId: tile.id, popTile: true, text: `${tile.icon} -${cost}`, tone: 'gold', particles: cnt >= 2 ? 22 : 10 });
         addLog(`${tile.icon} ${player.name} اشترى "${tile.name}" بـ ${cost} درهم (${cnt >= 2 ? 'الماء والكهرباء معاً: النرد×20!' : 'النرد×8'}).`, 'money');
         dom.centerPrompt.textContent = `${tile.icon} ${t('buyOwnedPrompt').replace('{name}', player.name).replace('{city}', getTileName(tile))}`;
       }
@@ -9587,7 +10627,16 @@
 
       player.cash -= cost;
       propInfo.level += 1;
-      SoundFX.buy();
+      SoundFX.build(propInfo.level);
+      GameFeel.feedback(propInfo.level >= 3 ? 'large' : 'medium', {
+        tileId: tile.id,
+        popTile: true,
+        text: propInfo.level >= 3 ? `🏨 ${t('hotelWord')}` : `🏠 Lv.${propInfo.level}`,
+        tone: 'emerald',
+        particles: propInfo.level >= 3 ? 24 : 10,
+        palette: propInfo.level >= 3 ? ['#fbbf24', '#ef4444', '#fef08a'] : ['#10b981', '#34d399', '#fbbf24'],
+        flashColor: propInfo.level >= 3 ? 'rgba(16, 185, 129, 0.24)' : null
+      });
       resetOnlineTurnDeadline();
 
       const label = propInfo.level === 3 ? t('histHotel') : propInfo.level === 2 ? t('histHouse2') : t('histHouse1');
@@ -10758,31 +11807,32 @@
     // PUBLIC AUCTION SYSTEM (🔨 المزاد العلني عند عدم الشراء أو نقص الرصيد)
     // =========================================================================
     function computeAIBidLimit(bot, tile) {
-      const safeReserve = 120;
+      const profile = BotStrategy.getProfile(bot);
+      const safeReserve = BotStrategy.computeSafeReserve(bot);
       const maxSpendable = Math.max(0, bot.cash - safeReserve);
       if (maxSpendable < 20) return 0;
 
       let valuation = tile.price * 0.95;
       if (tile.type === 'property') {
         const prog = getGroupProgress(bot.id, tile.groupId);
-        if (prog.owned === prog.total - 1) valuation = tile.price * 1.45; // Completes bot's set!
+        if (prog.owned === prog.total - 1) valuation = tile.price * 1.48; // Completes bot's set!
         else if (prog.owned >= 1) valuation = tile.price * 1.18;
 
         // Check if it blocks an opponent from completing a set!
         const blocksOpponent = state.players.some(op =>
           !op.bankrupt && op.id !== bot.id && getGroupProgress(op.id, tile.groupId).owned === prog.total - 1
         );
-        if (blocksOpponent) valuation = Math.max(valuation, tile.price * 1.25);
+        if (blocksOpponent) valuation = Math.max(valuation, tile.price * profile.blockWeight);
       } else if (tile.type === 'station') {
         const st = countOwnedStations(bot.id, false);
-        valuation = tile.price * (1 + st * 0.22);
+        valuation = tile.price * (1 + st * 0.22) * profile.stationBonus;
       } else if (tile.type === 'utility') {
         const ut = countOwnedUtilities(bot.id, false);
-        valuation = tile.price * (ut >= 1 ? 1.45 : 1.0);
+        valuation = tile.price * (ut >= 1 ? 1.45 : 1.0) * profile.stationBonus;
       }
 
-      // Slight personality variance per auction
-      valuation *= (0.92 + Math.random() * 0.16);
+      // Personality-weighted bidding variance
+      valuation *= profile.auctionAggression * (0.93 + Math.random() * 0.14);
       return Math.min(maxSpendable, Math.floor(valuation / 10) * 10);
     }
 
@@ -11323,6 +12373,7 @@
       } else if (tile.type === 'rest') {
         player.cash += 50;
         SoundFX.buy();
+        GameFeel.feedback('small', { tileId: tile.id, popTile: true, text: `+50 ${t('currency')}`, tone: 'emerald', particles: 8, palette: ['#14b8a6', '#34d399', '#fbbf24'] });
         dom.centerPrompt.textContent = `🍵 ${player.name} (+50 ${t('currency')})!`;
         addLog(`🍵 ${player.name} نزل فـ استراحة أتاي وربح +50 درهم.`, 'money');
       } else if (isBuyableTile(tile)) {
@@ -11390,6 +12441,7 @@
           if (useShieldNow && player.shields > 0 && rent > 0) {
             player.shields -= 1;
             SoundFX.shield();
+            GameFeel.feedback('medium', { tileId: tile.id, popTile: true, text: '🛡️ 0', tone: 'sky', particles: 14, palette: ['#38bdf8', '#bae6fd', '#ffffff'] });
             dom.centerPrompt.textContent = t('shieldUsedPrompt').replace('{name}', player.name).replace('{rent}', formatMAD(rent));
             showBoardToast(t('shieldUsedToast').replace('{name}', player.name).replace('{city}', getTileName(tile)).replace('{rent}', formatMAD(rent)));
             addLog(`🛡️ درع الحماية تفعل! ${player.name} ما خلّص والو فـ "${tile.name}" (وفّر ${rent} درهم).`, 'money');
@@ -11407,6 +12459,16 @@
             SoundFX.rent();
             player.cash -= rent;
             if (owner && !owner.bankrupt) owner.cash += rent;
+            if (rent > 0) {
+              GameFeel.feedback(rent >= 150 ? 'large' : 'medium', {
+                tileId: tile.id,
+                text: `-${rent} ${t('currency')}`,
+                tone: 'rose',
+                particles: rent >= 150 ? 18 : 6,
+                palette: ['#fb7185', '#f43f5e', '#fda4af'],
+                flashColor: rent >= 150 ? 'rgba(244, 63, 94, 0.24)' : null
+              });
+            }
 
             if (rent > 0) {
               recordGameHistoryEvent({
@@ -11437,6 +12499,7 @@
         const amount = tile.taxAmount || 150;
         SoundFX.rent();
         player.cash -= amount;
+        GameFeel.feedback('medium', { tileId: tile.id, text: `-${amount} ${t('currency')}`, tone: 'rose', particles: 8, palette: ['#fb7185', '#f59e0b'] });
         dom.centerPrompt.textContent = t('taxPaidPrompt').replace('{name}', player.name).replace('{cash}', formatMAD(amount)).replace('{city}', getTileName(tile));
         addLog(`💸 ${player.name} خلّص ${amount} درهم مقابل "${tile.name}".`, 'warn');
         renderPlayersAndControls();
@@ -11445,7 +12508,8 @@
         player.position = JAIL_TILE_ID;
         player.inJail = true;
         player.jailTurns = 0;
-        SoundFX.rent();
+        SoundFX.jail();
+        GameFeel.feedback('large', { tileId: JAIL_TILE_ID, popTile: true, text: '🚔', tone: 'rose', particles: 16, palette: ['#ef4444', '#f97316'], flashColor: 'rgba(239, 68, 68, 0.24)' });
         dom.centerPrompt.textContent = t('goToJailPrompt').replace('{name}', player.name);
         addLog(`🚔 ${player.name} توجه مباشرة لخانة التوقيف.`, 'danger');
         renderBoardHighlights();
@@ -11535,13 +12599,15 @@
     }
 
     async function resolveChanceCard(player, deckType = 'bakht') {
-      const deckCards = CHANCE_CARDS.filter(c => c.deck === deckType);
-      const pool = deckCards.length > 0 ? deckCards : CHANCE_CARDS;
-      const card = pool[Math.floor(Math.random() * pool.length)];
+      const { card, reshuffled } = CardDeckEngine.draw(deckType);
       const automated = isAutomated(player);
       const locCard = getCardLocalized(card);
+      if (reshuffled) {
+        addLog(`🔀 تم خلط رزمة (${deckType === 'souk' ? 'مفاجأة السوق' : 'البخت'}) من جديد!`, 'info');
+      }
       addLog(`🎴 ${player.name} سحب بطاقة (${deckType === 'souk' ? 'مفاجأة السوق' : 'البخت'}): "${card.title}"`, 'info');
 
+      try {
       // Animated 3D card draw from the board deck + read confirmation before applying effect!
       await showAnimatedCardDraw(deckType, card, player, automated);
 
@@ -11621,6 +12687,15 @@
 
           pickedSeries.items.forEach(({ info }) => { info.level = Math.max(0, info.level - 1); });
           SoundFX.tornado();
+          GameFeel.feedback('large', {
+            tileId: pickedSeries.items[0]?.tile?.id,
+            popTile: true,
+            text: '🌪️ -1🏠',
+            tone: 'rose',
+            particles: 26,
+            palette: ['#fb7185', '#94a3b8', '#f97316'],
+            flashColor: 'rgba(244, 63, 94, 0.25)'
+          });
           dom.centerPrompt.textContent = t('tornadoHitPrompt').replace('{group}', getGroupName(pickedSeries.groupId)).replace('{owner}', pickedSeries.owner.name);
         }
       } else if (card.kind === 'random_city') {
@@ -11705,8 +12780,12 @@
           { type: 'jail_free', label: `${t('vipTooltip')} 🎟️` },
           { type: 'cash', amount: 220, label: `+${formatMAD(220)} 💎` }
         ];
-        // Shuffle 3 boxes
-        const shuffled = prizes.sort(() => Math.random() - 0.5).slice(0, 3);
+        // Unbiased Fisher-Yates shuffle for 3 gift boxes
+        for (let i = prizes.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = prizes[i]; prizes[i] = prizes[j]; prizes[j] = tmp;
+        }
+        const shuffled = prizes.slice(0, 3);
         let chosenPrize = shuffled[0];
 
         if (!automated) {
@@ -11774,20 +12853,27 @@
         dom.centerPrompt.textContent = t('cardJailPrompt').replace('{name}', player.name);
         addLog(`🚧 ${player.name} دخل للتوقيف بسبب البطاقة.`, 'danger');
       }
+      } finally {
+        CardDeckEngine.finishResolve(deckType, card.id);
+      }
     }
 
     async function automatedTryBuyOrAuction(player, tile) {
       if (!isBuyableTile(tile) || state.tileOwnership[tile.id] || state.gameOver) return;
-      let reserve = 150;
+      const perception = BotStrategy.perceiveBoard(player);
+      let reserve = BotStrategy.computeSafeReserve(player, perception);
       if (tile.type === 'property') {
         const prog = getGroupProgress(player.id, tile.groupId);
-        if (prog.owned === prog.total - 1) reserve = 50;
+        if (prog.owned === prog.total - 1) reserve = Math.min(reserve, 50); // Always prioritize completing a monopoly
+        else if (state.players.some(op => !op.bankrupt && op.id !== player.id && getGroupProgress(op.id, tile.groupId).owned === prog.total - 1)) {
+          reserve = Math.min(reserve, 70); // Block opponent monopoly!
+        }
       } else if (tile.type === 'utility' && countOwnedUtilities(player.id, false) >= 1) {
-        reserve = 60;
+        reserve = Math.min(reserve, 60);
       }
 
       if (player.cash >= tile.price + reserve) {
-        await delay(600);
+        await delay(560);
         if (!isAutomated(player) || state.gameOver || player.bankrupt) return;
         handleBuyProperty(player, tile);
       } else {
@@ -11799,30 +12885,46 @@
 
     async function automatedTryUpgradeAndUnmortgage(player) {
       const owned = getOrderedPlayerProperties(player.id);
+      const profile = BotStrategy.getProfile(player);
+      const safeReserve = BotStrategy.computeSafeReserve(player);
 
-      // 1. Unmortgage if rich
+      // 1. Unmortgage high-value / monopoly properties first when cash buffer allows
       for (const { tile, info } of owned) {
         if (!isAutomated(player) || state.gameOver || player.bankrupt) return;
         if (info.mortgaged) {
           const cost = getUnmortgageCost(tile);
-          if (player.cash >= cost + 240) {
-            await delay(420);
+          const unmortBuffer = Math.round(safeReserve * 1.15);
+          if (player.cash >= cost + unmortBuffer) {
+            await delay(380);
             handleUnmortgageProperty(player, tile, info);
           }
         }
       }
 
-      // 2. Build houses/hotels on complete non-mortgaged color groups
-      for (const { tile, info } of owned) {
+      // 2. Utility-scored building: ROI + opponent 2d6 traffic + even-build synergy (up to 4 builds per turn)
+      for (let buildStep = 0; buildStep < 4; buildStep++) {
         if (!isAutomated(player) || state.gameOver || player.bankrupt) return;
-        if (tile.type !== 'property') continue;
-        const prog = getGroupProgress(player.id, tile.groupId);
-        if (!prog.complete || prog.anyMortgaged) continue;
-        const cost = computeUpgradeCost(tile, info);
-        if (cost !== null && player.cash >= cost + 200) {
-          await delay(200);
-          handleUpgradeProperty(player, tile, info);
+        const buildReserve = Math.round(safeReserve / profile.buildAggression);
+        const candidates = [];
+
+        for (const { tile, info } of owned) {
+          if (tile.type !== 'property') continue;
+          const prog = getGroupProgress(player.id, tile.groupId);
+          if (!prog.complete || prog.anyMortgaged) continue;
+          const cost = computeUpgradeCost(tile, info);
+          if (cost === null || player.cash < cost + buildReserve) continue;
+
+          const groupTiles = BOARD_TILES.filter(t => t.groupId === tile.groupId);
+          const minLvl = Math.min(...groupTiles.map(t => state.tileOwnership[t.id]?.level || 0));
+          const utility = BotStrategy.scoreUpgradeCandidate(player, tile, info, minLvl);
+          candidates.push({ tile, info, utility });
         }
+
+        if (candidates.length === 0) break;
+        candidates.sort((a, b) => b.utility - a.utility);
+        const best = candidates[0];
+        await delay(220);
+        handleUpgradeProperty(player, best.tile, best.info);
       }
     }
 
@@ -11860,8 +12962,8 @@
       try {
         const automated = isAutomated(player);
 
-        // Automated player smartly escapes jail with Jail-Free card or bail
-        if (player.inJail && automated) {
+        // Automated player smartly decides whether to escape jail early (expansion) or stay safe (late-game high rent)
+        if (player.inJail && automated && BotStrategy.shouldLeaveJailEarly(player)) {
           if (player.jailFreeCards > 0) {
             player.jailFreeCards -= 1;
             player.inJail = false;
@@ -11869,7 +12971,7 @@
             addLog(`🎟️ ${player.name} استعمل تصريح مرور VIP!`, 'money');
             renderPlayersAndControls();
             await delay(200);
-          } else if (player.cash >= 320) {
+          } else if (player.cash >= 220) {
             player.cash -= 80;
             player.inJail = false;
             player.jailTurns = 0;
@@ -11931,7 +13033,8 @@
             player.jailTurns = 0;
             state.doublesCount = 0;
             state.extraRollPending = false;
-            SoundFX.rent();
+            SoundFX.jail();
+            GameFeel.feedback('large', { tileId: JAIL_TILE_ID, popTile: true, text: '🚔 3×', tone: 'rose', particles: 16, palette: ['#ef4444', '#f97316'], flashColor: 'rgba(239, 68, 68, 0.24)' });
             dom.centerPrompt.textContent = t('tripleDoublesPrompt').replace('{name}', player.name);
             addLog(`🚔 مخالفة سرعة! ${player.name} جاب رقمين متشابهين 3 مرات متتالية ودخل مباشرة للتوقيف!`, 'danger');
             renderBoardHighlights();
@@ -12568,6 +13671,7 @@
       state.selectedTileId = 0;
       state.tileOwnership = {};
       state.tradeHistory = [];
+      CardDeckEngine.reset();
       state.spotlightPlayerId = null;
       state.inCityCardModal = false;
       hideDealSummaryBannerNow();
@@ -12664,6 +13768,13 @@
         const typing = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
 
         if (e.key === 'Escape') {
+          const settingsEl = document.getElementById('settingsModal');
+          if (settingsEl && !settingsEl.classList.contains('hidden')) {
+            SoundFX.click();
+            settingsEl.classList.add('hidden');
+            document.getElementById('btnSettings')?.focus();
+            return;
+          }
           if (dom.charPickerModal && !dom.charPickerModal.classList.contains('hidden')) {
             SoundFX.click(); dom.charPickerModal.classList.add('hidden'); return;
           }
@@ -12701,7 +13812,8 @@
         }
 
         // Gameplay accelerators when board is active and no modal is open
-        const modalOpen = [dom.setupModal, dom.tradeModal, dom.auctionModal, dom.debtModal, dom.choiceModal, dom.rulesModal, dom.eventModal, dom.charPickerModal, dom.cardDrawModal, dom.cityLandingOverlay, document.getElementById('firstPlayerRollModal')]
+        const settingsModalEl = document.getElementById('settingsModal');
+        const modalOpen = [dom.setupModal, dom.tradeModal, dom.auctionModal, dom.debtModal, dom.choiceModal, dom.rulesModal, settingsModalEl, dom.eventModal, dom.charPickerModal, dom.cardDrawModal, dom.cityLandingOverlay, document.getElementById('firstPlayerRollModal')]
           .some(m => m && !m.classList.contains('hidden'));
         if (modalOpen) return;
 
@@ -12717,6 +13829,10 @@
           if (dom.btnOpenTradeCenter && !dom.btnOpenTradeCenter.disabled) {
             e.preventDefault(); openTradeModal();
           }
+        } else if (e.key === 'v' || e.key === 'V') {
+          e.preventDefault(); dom.btnCamera3D?.click();
+        } else if (e.key === 's' || e.key === 'S') {
+          e.preventDefault(); document.getElementById('btnSettings')?.click();
         }
       });
 
@@ -13187,6 +14303,95 @@
         dom.soundIcon.textContent = isOn ? '🔊' : '🔇';
         dom.soundLabel.textContent = isOn ? t('btnSoundOn') : t('btnSoundOff');
       });
+      // Sync initial sound button icon with persisted audio prefs
+      if (dom.soundIcon) dom.soundIcon.textContent = SoundFX.isEnabled() ? '🔊' : '🔇';
+
+      // Audio, Feel & Accessibility Settings Modal (with Focus Trap & Focus Restore)
+      (() => {
+        const btnOpen = document.getElementById('btnSettings');
+        const modal = document.getElementById('settingsModal');
+        const btnClose = document.getElementById('btnCloseSettings');
+        const btnDone = document.getElementById('btnDoneSettings');
+        const slMaster = document.getElementById('sliderVolMaster');
+        const slSfx = document.getElementById('sliderVolSfx');
+        const slAmb = document.getElementById('sliderVolAmb');
+        const slShake = document.getElementById('sliderShakeStrength');
+        const chkFlash = document.getElementById('chkReduceFlash');
+        const chkMotion = document.getElementById('chkReduceMotion');
+        if (!btnOpen || !modal) return;
+
+        let lastFocused = null;
+        const syncUI = () => {
+          const ap = SoundFX.getPrefs();
+          const fp = GameFeel.getPrefs();
+          if (slMaster) { slMaster.value = String(Math.round(ap.master * 100)); document.getElementById('valVolMaster').textContent = `${slMaster.value}%`; }
+          if (slSfx) { slSfx.value = String(Math.round(ap.sfx * 100)); document.getElementById('valVolSfx').textContent = `${slSfx.value}%`; }
+          if (slAmb) { slAmb.value = String(Math.round(ap.ambience * 100)); document.getElementById('valVolAmb').textContent = `${slAmb.value}%`; }
+          if (slShake) { slShake.value = String(Math.round(fp.shakeStrength * 100)); document.getElementById('valShakeStrength').textContent = `${slShake.value}%`; }
+          if (chkFlash) chkFlash.checked = Boolean(fp.reduceFlash);
+          if (chkMotion) chkMotion.checked = Boolean(fp.reduceMotion);
+        };
+
+        const openSettings = () => {
+          SoundFX.click();
+          lastFocused = document.activeElement;
+          syncUI();
+          modal.classList.remove('hidden');
+          (slMaster || btnClose)?.focus();
+        };
+
+        const closeSettings = () => {
+          SoundFX.click();
+          modal.classList.add('hidden');
+          if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+          else btnOpen.focus();
+        };
+
+        // Focus trap inside Settings modal for keyboard/gamepad accessibility
+        modal.addEventListener('keydown', (e) => {
+          if (e.key !== 'Tab') return;
+          const focusables = modal.querySelectorAll('button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])');
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault(); last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault(); first.focus();
+          }
+        });
+
+        btnOpen.addEventListener('click', openSettings);
+        btnClose?.addEventListener('click', closeSettings);
+        btnDone?.addEventListener('click', closeSettings);
+        modal.addEventListener('click', (e) => { if (e.target === modal) closeSettings(); });
+
+        slMaster?.addEventListener('input', () => {
+          const pct = Number(slMaster.value) || 0;
+          document.getElementById('valVolMaster').textContent = `${pct}%`;
+          SoundFX.setVolume('master', pct / 100);
+        });
+        slSfx?.addEventListener('input', () => {
+          const pct = Number(slSfx.value) || 0;
+          document.getElementById('valVolSfx').textContent = `${pct}%`;
+          SoundFX.setVolume('sfx', pct / 100);
+        });
+        slSfx?.addEventListener('change', () => SoundFX.click());
+        slAmb?.addEventListener('input', () => {
+          const pct = Number(slAmb.value) || 0;
+          document.getElementById('valVolAmb').textContent = `${pct}%`;
+          SoundFX.setVolume('ambience', pct / 100);
+        });
+        slShake?.addEventListener('input', () => {
+          const pct = Number(slShake.value) || 0;
+          document.getElementById('valShakeStrength').textContent = `${pct}%`;
+          GameFeel.setShakeStrength(pct / 100);
+        });
+        slShake?.addEventListener('change', () => GameFeel.addTrauma(0.32));
+        chkFlash?.addEventListener('change', () => { SoundFX.click(); GameFeel.setReduceFlash(chkFlash.checked); });
+        chkMotion?.addEventListener('change', () => { SoundFX.click(); GameFeel.setReduceMotion(chkMotion.checked); });
+        syncUI();
+      })();
 
       // Language Switcher (AR / FR / EN)
       if (dom.btnLangSwitch) {
