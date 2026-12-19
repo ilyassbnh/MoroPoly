@@ -17,10 +17,28 @@ import {
 function sanitizeRoomForClient(room, requesterClientId) {
   if (!room) return null;
   const mySeat = room.seats.find(s => s.clientId === requesterClientId);
+  const replacedRecord = Array.isArray(room.botReplacedSeats) && requesterClientId
+    ? room.botReplacedSeats.find(r => r.clientId === requesterClientId)
+    : null;
   const replacedByBot = Boolean(
-    Array.isArray(room.botReplacedClients) &&
-    requesterClientId &&
-    room.botReplacedClients.includes(requesterClientId)
+    replacedRecord ||
+    (Array.isArray(room.botReplacedClients) &&
+      requesterClientId &&
+      room.botReplacedClients.includes(requesterClientId))
+  );
+  const reclaimPlayer =
+    replacedRecord &&
+    room.status === 'playing' &&
+    room.game &&
+    Array.isArray(room.game.players)
+      ? room.game.players.find(pl => pl.id === replacedRecord.slot)
+      : null;
+  const canReclaimSeat = Boolean(
+    !mySeat &&
+    room.status === 'playing' &&
+    replacedRecord &&
+    reclaimPlayer &&
+    !reclaimPlayer.bankrupt
   );
   return {
     code: room.code,
@@ -35,6 +53,8 @@ function sanitizeRoomForClient(room, requesterClientId) {
     mySlot: mySeat ? mySeat.slot : -1,
     isHost: Boolean(mySeat && mySeat.slot === room.hostSlot),
     replacedByBot,
+    canReclaimSeat,
+    reclaimSlot: canReclaimSeat ? replacedRecord.slot : -1,
     seats: room.seats.map(s => ({
       slot: s.slot,
       name: s.name,
@@ -55,18 +75,33 @@ function replaceSeatWithBot(room, slot, reasonText, now) {
   const seatIdx = room.seats.findIndex(s => s.slot === slot);
   let oldName = 'لاعب';
   let removedClientId = '';
+  let removedCharId = getCharacterById('', slot).id;
   if (seatIdx >= 0) {
     oldName = room.seats[seatIdx].name || oldName;
     removedClientId = room.seats[seatIdx].clientId || '';
+    removedCharId = room.seats[seatIdx].charId || removedCharId;
     room.seats.splice(seatIdx, 1);
     changed = true;
   }
+
+  const cleanOriginalName = String(oldName).replace(/\s*\((Bot|روبوت)\)\s*$/i, '').trim() || 'لاعب';
 
   if (removedClientId) {
     if (!Array.isArray(room.botReplacedClients)) room.botReplacedClients = [];
     if (!room.botReplacedClients.includes(removedClientId)) {
       room.botReplacedClients.push(removedClientId);
     }
+    if (!Array.isArray(room.botReplacedSeats)) room.botReplacedSeats = [];
+    room.botReplacedSeats = room.botReplacedSeats.filter(
+      r => r.clientId !== removedClientId && r.slot !== slot
+    );
+    room.botReplacedSeats.push({
+      clientId: removedClientId,
+      slot,
+      name: cleanOriginalName,
+      charId: removedCharId,
+      replacedAt: now
+    });
   }
 
   // Promote next connected human to Host if Host departed
@@ -382,18 +417,19 @@ export class GameRoomDO extends DurableObject {
   async handleJoin(room, clientId, rawName, rawCharId, ws) {
     const now = Date.now();
     // If this player went offline during an active game and was replaced by a bot,
-    // they can NEVER reclaim their seat — they may only watch as a spectator.
-    if (
-      room.status === 'playing' &&
-      Array.isArray(room.botReplacedClients) &&
-      room.botReplacedClients.includes(clientId)
-    ) {
+    // let them join as a spectator with the option to exit bot mode and reclaim their seat.
+    const hasReplacedRecord =
+      (Array.isArray(room.botReplacedSeats) && room.botReplacedSeats.some(r => r.clientId === clientId)) ||
+      (Array.isArray(room.botReplacedClients) && room.botReplacedClients.includes(clientId));
+    if (room.status === 'playing' && hasReplacedRecord) {
+      const sanitized = sanitizeRoomForClient(room, clientId);
       this.sendJson(ws, {
         type: 'room_state',
         version: room.version,
         spectator: true,
         replacedByBot: true,
-        room: sanitizeRoomForClient(room, clientId)
+        canReclaimSeat: sanitized.canReclaimSeat,
+        room: sanitized
       });
       return;
     }
@@ -491,6 +527,98 @@ export class GameRoomDO extends DurableObject {
     this.broadcastRoom(room);
   }
 
+  async handleReclaimSeat(room, clientId, ackReqId, ws) {
+    const now = Date.now();
+    const alreadySeated = room.seats.find(s => s.clientId === clientId);
+    if (alreadySeated) {
+      this.sendJson(ws, {
+        type: 'room_state',
+        version: room.version,
+        reclaimed: true,
+        ackReqId,
+        room: sanitizeRoomForClient(room, clientId)
+      });
+      return;
+    }
+
+    if (room.status !== 'playing' || !room.game || !Array.isArray(room.game.players)) {
+      this.sendJson(ws, { type: 'error', ackReqId, error: 'لا يمكن استرجاع المقعد الآن.' });
+      return;
+    }
+
+    const rec = Array.isArray(room.botReplacedSeats)
+      ? room.botReplacedSeats.find(r => r.clientId === clientId)
+      : null;
+
+    if (!rec) {
+      this.sendJson(ws, { type: 'error', ackReqId, error: 'لا يوجد مقعد محفوظ لهذا اللاعب.' });
+      return;
+    }
+
+    if (room.seats.some(s => s.slot === rec.slot)) {
+      this.sendJson(ws, { type: 'error', ackReqId, error: 'المقعد مشغول حالياً.' });
+      return;
+    }
+
+    const player = room.game.players.find(pl => pl.id === rec.slot);
+    if (!player || player.bankrupt) {
+      this.sendJson(ws, { type: 'error', ackReqId, error: 'لا يمكنك استرجاع مقعد مفلس أو غير موجود.' });
+      return;
+    }
+
+    room.seats.push({
+      slot: rec.slot,
+      name: rec.name || player.name || `لاعب ${rec.slot + 1}`,
+      charId: rec.charId || player.charId || getCharacterById('', rec.slot).id,
+      clientId,
+      joinedAt: now,
+      lastSeen: now,
+      hasConnectedOnce: true,
+      disconnectedAt: null
+    });
+    room.seats.sort((a, b) => a.slot - b.slot);
+
+    if (Array.isArray(room.botReplacedSeats)) {
+      room.botReplacedSeats = room.botReplacedSeats.filter(r => r.clientId !== clientId && r.slot !== rec.slot);
+    }
+    if (Array.isArray(room.botReplacedClients)) {
+      room.botReplacedClients = room.botReplacedClients.filter(id => id !== clientId);
+    }
+
+    player.isBot = false;
+    player.autoPlay = false;
+    player.replacedOffline = false;
+    player.name = rec.name || String(player.name || '').replace(/\s*\((Bot|روبوت)\)\s*$/i, '').trim() || `لاعب ${rec.slot + 1}`;
+
+    if (!room.seats.some(s => s.slot === room.hostSlot) || room.seats.length === 1) {
+      room.hostSlot = rec.slot;
+    }
+
+    const toastMsg = `👤 ${player.name} عاد للعب وخرج من وضع الروبوت!`;
+    room.game.toastEvent = {
+      id: `reclaim_${now}_${rec.slot}`,
+      text: toastMsg
+    };
+    if (room.game.players[room.game.currentPlayerIndex]?.id === rec.slot) {
+      room.game.centerPrompt = toastMsg;
+    }
+
+    room.version += 1;
+    room.updatedAt = now;
+    await this.saveRoom(room);
+    await this.scheduleNextAlarm(room);
+
+    this.sendJson(ws, {
+      type: 'room_state',
+      version: room.version,
+      reclaimed: true,
+      ackReqId,
+      room: sanitizeRoomForClient(room, clientId)
+    });
+    this.broadcastRoom(room, ws);
+    console.log(JSON.stringify({ event: 'seat_reclaimed', code: room.code, slot: rec.slot }));
+  }
+
   // --- Hibernation WebSocket Handlers ---
 
   async webSocketMessage(ws, rawMessage) {
@@ -541,6 +669,11 @@ export class GameRoomDO extends DurableObject {
 
     if (action === 'join') {
       await this.handleJoin(room, clientId, msg.name || att.name || '', sanitizeCharId(msg.charId || att.charId || ''), ws);
+      return;
+    }
+
+    if (action === 'reclaim_seat') {
+      await this.handleReclaimSeat(room, clientId, msg.ackReqId || null, ws);
       return;
     }
 

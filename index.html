@@ -2364,6 +2364,12 @@
             <span>👀</span>
             <span id="reopenLiveTradeLabel">صفقة جارية الآن — اضغط للمشاهدة</span>
           </button>
+          <!-- Clickable Pill to Exit Bot Mode & Reclaim Online Seat -->
+          <button id="btnExitBotMode" type="button"
+            class="hidden btn-game absolute bottom-2 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 border border-emerald-200/80 text-xs sm:text-sm font-black text-slate-950 shadow-2xl flex items-center gap-1.5 whitespace-nowrap">
+            <span>🤖➡️👤</span>
+            <span id="exitBotModeLabel">الخروج من وضع الروبوت</span>
+          </button>
           <!-- Visual Completed / Rejected Deal Summary Banner (Visible to ALL players!) -->
           <div id="dealSummaryBanner" role="status" aria-live="polite"
             class="hidden absolute top-2 left-1/2 -translate-x-1/2 z-30 w-[94%] max-w-md bg-slate-900/95 border-2 border-emerald-400/70 rounded-2xl p-2.5 shadow-2xl text-right space-y-1.5">
@@ -3476,6 +3482,14 @@
         class="text-xs font-bold text-emerald-300 bg-slate-950/75 border border-slate-800 rounded-xl py-2 px-3 hidden">
       </div>
       <div class="flex flex-col gap-2">
+        <div id="eventBotReclaimRow" dir="ltr" class="hidden grid grid-cols-2 gap-2">
+          <button id="btnStaySpectator" type="button"
+            class="btn-game py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold text-xs sm:text-sm">👀
+            المشاهدة فقط</button>
+          <button id="btnReclaimSeatModal" type="button"
+            class="btn-game py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm">🤖➡️👤
+            الخروج من الروبوت</button>
+        </div>
         <button id="btnCloseEvent" type="button"
           class="btn-game w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm">تمام</button>
         <button id="btnOnlineRematch" type="button"
@@ -3949,10 +3963,14 @@
         tradeAcceptedShort: 'تمت الصفقة',
         tradeRejectedShort: 'تم رفض الصفقة',
         nothingWord: 'لا شيء',
-        offlineBotTitle: '🤖 تم تعويضك بروبوت!',
-        offlineBotMsg: 'انقطع اتصالك بالإنترنت أثناء المباراة فتم تحويل مقعدك تلقائياً وبشكل نهائي إلى روبوت. لا يمكنك متابعة اللعب الآن، يمكنك فقط المشاهدة.',
-        offlineBotExtra: 'وضع المشاهدة فقط (روبوت يكمل مكانك)',
-        spectatorToast: '👀 أنت الآن متفرج فقط — الروبوت يكمل مكانك.',
+        offlineBotTitle: '🤖 الروبوت يلعب مكانك مؤقتاً!',
+        offlineBotMsg: 'انقطع اتصالك مؤقتاً أثناء المباراة فقام الروبوت بإكمال دورك. يمكنك الخروج من وضع الروبوت والعودة للعب في أي لحظة أو البقاء كمتفرج.',
+        offlineBotExtra: 'اضغط "الخروج من وضع الروبوت" للعودة فوراً إلى مقعدك',
+        spectatorToast: '👀 أنت في وضع المشاهدة — يمكنك الخروج من وضع الروبوت في أي وقت.',
+        exitBotModeBtn: 'الخروج من وضع الروبوت',
+        staySpectatorBtn: '👀 المشاهدة فقط',
+        reclaimingSeatToast: '⏳ جاري استرجاع مقعدك...',
+        reclaimedSeatToast: '👤 تم الخروج من وضع الروبوت! مرحباً بعودتك للعب.',
         tradeModalTitle: 'صفقة وتفاوض',
         tradeSendBtn: '🤝 إرسال العرض',
         tradeCancelBtn: '❌ إلغاء',
@@ -4408,10 +4426,14 @@
         tradeAcceptedShort: 'Échange conclu',
         tradeRejectedShort: 'Échange refusé',
         nothingWord: 'Rien',
-        offlineBotTitle: '🤖 Remplacé par un Bot !',
-        offlineBotMsg: 'Vous avez été déconnecté pendant la partie. Un Bot a définitivement pris votre place — vous ne pouvez plus jouer, seulement observer.',
-        offlineBotExtra: 'Mode spectateur uniquement (un Bot joue à votre place)',
-        spectatorToast: '👀 Mode spectateur — un Bot vous a remplacé définitivement.',
+        offlineBotTitle: '🤖 Un Bot joue pour vous !',
+        offlineBotMsg: 'Vous avez été déconnecté pendant la partie et un Bot a pris le relais. Vous pouvez quitter le mode Bot à tout moment pour reprendre votre place ou rester spectateur.',
+        offlineBotExtra: 'Appuyez sur « Quitter le mode Bot » pour reprendre la partie',
+        spectatorToast: '👀 Mode spectateur — vous pouvez quitter le mode Bot à tout moment.',
+        exitBotModeBtn: 'Quitter le mode Bot',
+        staySpectatorBtn: '👀 Rester spectateur',
+        reclaimingSeatToast: '⏳ Reprise de votre place...',
+        reclaimedSeatToast: '👤 Mode Bot quitté ! Bon retour dans la partie.',
         tradeModalTitle: 'Échange & Négociation',
         tradeSendBtn: '🤝 Envoyer l’offre',
         tradeCancelBtn: '❌ Annuler',
@@ -4867,10 +4889,14 @@
         tradeAcceptedShort: 'Deal Done',
         tradeRejectedShort: 'Deal Declined',
         nothingWord: 'Nothing',
-        offlineBotTitle: '🤖 Replaced by a Bot!',
-        offlineBotMsg: 'You went offline during an active match, so a Bot permanently took over your seat. You can spectate the rest of the game, but you can no longer continue playing.',
-        offlineBotExtra: 'Spectator mode only (Bot plays your seat)',
-        spectatorToast: '👀 Spectator mode — a Bot permanently took over your seat.',
+        offlineBotTitle: '🤖 Bot is playing your seat!',
+        offlineBotMsg: 'You went offline during the match and a Bot took over temporarily. You can exit Bot mode at any time to resume playing, or stay as a spectator.',
+        offlineBotExtra: 'Tap "Exit Bot Mode" to take back your seat immediately',
+        spectatorToast: '👀 Spectator mode — you can exit Bot mode anytime.',
+        exitBotModeBtn: 'Exit Bot Mode',
+        staySpectatorBtn: '👀 Stay Spectator',
+        reclaimingSeatToast: '⏳ Reclaiming your seat...',
+        reclaimedSeatToast: '👤 Exited Bot mode! Welcome back to the match.',
         tradeModalTitle: 'Trade & Negotiation',
         tradeSendBtn: '🤝 Send Offer',
         tradeCancelBtn: '❌ Cancel',
@@ -7104,6 +7130,11 @@
       boardToast: document.getElementById('boardToast'),
       btnReopenLiveTrade: document.getElementById('btnReopenLiveTrade'),
       reopenLiveTradeLabel: document.getElementById('reopenLiveTradeLabel'),
+      btnExitBotMode: document.getElementById('btnExitBotMode'),
+      exitBotModeLabel: document.getElementById('exitBotModeLabel'),
+      eventBotReclaimRow: document.getElementById('eventBotReclaimRow'),
+      btnStaySpectator: document.getElementById('btnStaySpectator'),
+      btnReclaimSeatModal: document.getElementById('btnReclaimSeatModal'),
       dealSummaryBanner: document.getElementById('dealSummaryBanner'),
       dealSummaryTitle: document.getElementById('dealSummaryTitle'),
       dealSummaryBody: document.getElementById('dealSummaryBody'),
@@ -7982,10 +8013,60 @@
         dom.btnToggleChat.classList.toggle('hidden', !isOnline);
         dom.btnToggleChat.classList.toggle('flex', isOnline);
       }
+      if (dom.btnExitBotMode) {
+        const canReclaim = Boolean(isOnline && state.online.status === 'playing' && state.online.room && state.online.room.canReclaimSeat);
+        dom.btnExitBotMode.classList.toggle('hidden', !canReclaim);
+        dom.btnExitBotMode.classList.toggle('flex', canReclaim);
+        if (dom.exitBotModeLabel) {
+          dom.exitBotModeLabel.textContent = t('exitBotModeBtn');
+        }
+      }
       if (!isOnline && state.online.chatOpen) {
         setOnlineChatOpen(false);
       }
       updateChatUnreadBadge();
+    }
+
+    async function reclaimOnlineSeat() {
+      if (!state.online.active || !state.online.code) return;
+      if (!state.online.ws || state.online.ws.readyState !== WebSocket.OPEN) {
+        showBoardToast(t('lobbyReconnectingErr'), 2200);
+        try {
+          await connectRoomSocket({ isReconnect: true, silent: true });
+        } catch (_) {
+          return;
+        }
+      }
+      if (!state.online.ws || state.online.ws.readyState !== WebSocket.OPEN) return;
+
+      SoundFX.click();
+      showBoardToast(t('reclaimingSeatToast'), 2200);
+      if (dom.btnExitBotMode) dom.btnExitBotMode.disabled = true;
+      if (dom.btnReclaimSeatModal) dom.btnReclaimSeatModal.disabled = true;
+
+      const ackReqId = `reclaim_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await new Promise((resolve) => {
+          const timer = setTimeout(() => {
+            state.online.pendingAcks.delete(ackReqId);
+            resolve(false);
+          }, 5000);
+          state.online.pendingAcks.set(ackReqId, (ok) => {
+            clearTimeout(timer);
+            resolve(Boolean(ok));
+          });
+          state.online.ws.send(JSON.stringify({
+            type: 'reclaim_seat',
+            clientId: state.online.clientId,
+            ackReqId
+          }));
+        });
+      } catch (err) {
+        console.warn('reclaimOnlineSeat failed:', err);
+      } finally {
+        if (dom.btnExitBotMode) dom.btnExitBotMode.disabled = false;
+        if (dom.btnReclaimSeatModal) dom.btnReclaimSeatModal.disabled = false;
+      }
     }
 
     // --- Real-Time Online Game Chat ---
@@ -8685,6 +8766,13 @@
       state.online.status = room.status;
       if (room.status === 'playing' && room.mySlot >= 0) {
         state.online.hadSeatWhilePlaying = true;
+        state.online.lostSeatOffline = false;
+        state.online.notifiedReplacedByBot = false;
+        if (dom.eventBotReclaimRow && !dom.eventBotReclaimRow.classList.contains('hidden')) {
+          dom.eventBotReclaimRow.classList.add('hidden');
+          dom.btnCloseEvent.classList.remove('hidden');
+          dom.eventModal.classList.add('hidden');
+        }
       }
       if (
         room.status === 'playing' &&
@@ -8694,12 +8782,7 @@
         state.online.lostSeatOffline = true;
         state.online.notifiedReplacedByBot = true;
         showBoardToast(t('spectatorToast'), 3500);
-        showEventModal({
-          icon: '🤖',
-          title: t('offlineBotTitle'),
-          message: t('offlineBotMsg'),
-          extra: t('offlineBotExtra')
-        });
+        showBotReplacedModal(Boolean(room.canReclaimSeat));
       }
       if (Array.isArray(room.chat) && state.online.chatMessages.length === 0 && room.chat.length > 0) {
         state.online.chatMessages = room.chat.slice(-50);
@@ -8885,16 +8968,14 @@
               return;
             }
 
-            applyRemoteRoom(msg.room, { force: Boolean(msg.reconnected || isReconnect) });
-            if (msg.replacedByBot && !state.online.notifiedReplacedByBot) {
+            applyRemoteRoom(msg.room, { force: Boolean(msg.reconnected || msg.reclaimed || isReconnect) });
+            if (msg.reclaimed) {
+              SoundFX.buy();
+              showBoardToast(t('reclaimedSeatToast'), 3500);
+            } else if (msg.replacedByBot && !state.online.notifiedReplacedByBot) {
               state.online.lostSeatOffline = true;
               state.online.notifiedReplacedByBot = true;
-              showEventModal({
-                icon: '🤖',
-                title: t('offlineBotTitle'),
-                message: t('offlineBotMsg'),
-                extra: t('offlineBotExtra')
-              });
+              showBotReplacedModal(Boolean(msg.canReclaimSeat || msg.room?.canReclaimSeat));
             } else if (msg.spectator && !settled) {
               showBoardToast(t('spectatorToast'), 3500);
             } else if (!silent && !isReconnect && !settled) {
@@ -9712,6 +9793,8 @@
     // --- Modals ---
     function showEventModal({ icon = '🎴', title = t('defaultNoticeTitle'), message = '', extra = '' }) {
       setPlayersDrawer(false);
+      if (dom.eventBotReclaimRow) dom.eventBotReclaimRow.classList.add('hidden');
+      if (dom.btnCloseEvent) dom.btnCloseEvent.classList.remove('hidden');
       dom.eventIcon.textContent = icon;
       dom.eventTitle.textContent = title;
       dom.eventMessage.textContent = message;
@@ -9732,6 +9815,28 @@
         };
         dom.btnCloseEvent.addEventListener('click', handler);
       });
+    }
+
+    function showBotReplacedModal(canReclaim = false) {
+      if (!canReclaim || !dom.eventBotReclaimRow) {
+        return showEventModal({
+          icon: '🤖',
+          title: t('offlineBotTitle'),
+          message: t('offlineBotMsg'),
+          extra: t('offlineBotExtra')
+        });
+      }
+      setPlayersDrawer(false);
+      dom.eventIcon.textContent = '🤖';
+      dom.eventTitle.textContent = t('offlineBotTitle');
+      dom.eventMessage.textContent = t('offlineBotMsg');
+      dom.eventExtra.textContent = t('offlineBotExtra');
+      dom.eventExtra.classList.remove('hidden');
+      if (dom.btnStaySpectator) dom.btnStaySpectator.textContent = t('staySpectatorBtn');
+      if (dom.btnReclaimSeatModal) dom.btnReclaimSeatModal.textContent = `🤖➡️👤 ${t('exitBotModeBtn')}`;
+      dom.btnCloseEvent.classList.add('hidden');
+      dom.eventBotReclaimRow.classList.remove('hidden');
+      dom.eventModal.classList.remove('hidden');
     }
 
     function showChoiceModal({ icon = '🚆', title = t('defaultChoiceTitle'), message = '', options = [], allowCancel = true, cancelText = t('defaultCloseStay') }) {
@@ -14929,6 +15034,24 @@
           SoundFX.click();
           state.online.dismissedObserverTradeId = '';
           syncOnlinePendingTradeUI();
+        });
+      }
+      if (dom.btnExitBotMode) {
+        dom.btnExitBotMode.addEventListener('click', () => {
+          reclaimOnlineSeat();
+        });
+      }
+      if (dom.btnReclaimSeatModal) {
+        dom.btnReclaimSeatModal.addEventListener('click', () => {
+          reclaimOnlineSeat();
+        });
+      }
+      if (dom.btnStaySpectator) {
+        dom.btnStaySpectator.addEventListener('click', () => {
+          SoundFX.click();
+          if (dom.eventBotReclaimRow) dom.eventBotReclaimRow.classList.add('hidden');
+          if (dom.btnCloseEvent) dom.btnCloseEvent.classList.remove('hidden');
+          dom.eventModal.classList.add('hidden');
         });
       }
       if (dom.btnCloseDealSummary) {
