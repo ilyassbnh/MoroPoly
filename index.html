@@ -9943,16 +9943,21 @@
           return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
         }
 
+        float sdRoundRect2D(vec2 p, vec2 b, float r) {
+          vec2 q = abs(p) - b;
+          return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
+        }
+
         // Returns vec2(minDistToPipSphere, isRedPip) for all 6 standard faces (opposite faces sum to 7)
         vec2 pipSDF(vec3 p) {
-          float pr = 0.125;
+          float pr = 0.115;
           float f = 0.725;
-          float o = 0.30;
+          float o = 0.275;
           float d = 10.0;
           float isRed = 0.0;
 
-          // +Z: Face 1 (single crimson center pip)
-          float d1 = length(p - vec3(0.0, 0.0, f)) - (pr * 1.15);
+          // +Z: Face 1 (single #dc2626 crimson center pip)
+          float d1 = length(p - vec3(0.0, 0.0, f)) - (pr * 1.18);
           if (d1 < d) { d = d1; isRed = 1.0; }
 
           // -Z: Face 6
@@ -10053,16 +10058,27 @@
           vec2 pip = pipSDF(p);
           float pipMask = smoothstep(0.012, -0.008, pip.x);
 
-          // Warm pearl-ivory die body vs crimson red (1) / obsidian ink (2-6) carved pips
-          vec3 ivory = vec3(0.985, 0.988, 0.995);
-          vec3 pipCol = mix(vec3(0.07, 0.11, 0.19), vec3(0.86, 0.15, 0.18), pip.y);
-          vec3 baseCol = mix(ivory, pipCol, pipMask);
+          // Project hit point onto dominant face to match 2D .cube-3d (#f8fafc face + #f59e0b amber border)
+          vec3 ap = abs(p);
+          vec2 face2D = (ap.x >= ap.y && ap.x >= ap.z) ? p.yz
+                      : (ap.y >= ap.x && ap.y >= ap.z) ? p.xz
+                      : p.xy;
+          float dFace = sdRoundRect2D(face2D, vec2(0.39), 0.12);
+          float borderMask = smoothstep(-0.014, 0.012, dFace);
 
-          // Soft ambient occlusion inside carved pip dimples
-          float ao = mix(1.0, 0.76, pipMask);
-          vec3 col = baseCol * (0.44 + 0.62 * diff) * ao;
-          col += vec3(1.0, 0.99, 0.97) * spec * mix(0.45, 0.18, pipMask);
-          col += vec3(0.98, 0.74, 0.22) * rimWarm * (1.0 - pipMask * 0.7);
+          // Exact 2D palette: #f8fafc face, #f59e0b amber border, #0f172a slate pips, #dc2626 red 1-pip
+          vec3 faceWhite = vec3(0.973, 0.980, 0.988);
+          vec3 amberBorder = vec3(0.961, 0.620, 0.043);
+          vec3 surfaceCol = mix(faceWhite, amberBorder, borderMask);
+          vec3 pipCol = mix(vec3(0.059, 0.090, 0.165), vec3(0.863, 0.149, 0.149), pip.y);
+          vec3 baseCol = mix(surfaceCol, pipCol, pipMask);
+
+          // Clean bright lighting so white faces stay crisp #f8fafc with soft #94a3b8 depth
+          float ao = mix(1.0, 0.78, pipMask);
+          vec3 shadeTint = mix(vec3(0.62, 0.67, 0.75), vec3(1.0), 0.38 + 0.62 * diff);
+          vec3 col = baseCol * shadeTint * ao;
+          col += vec3(1.0, 0.99, 0.97) * spec * mix(0.32, 0.12, pipMask);
+          col += vec3(0.98, 0.74, 0.22) * rimWarm * (0.28 + 0.52 * borderMask) * (1.0 - pipMask);
 
           gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
         }
