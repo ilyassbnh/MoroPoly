@@ -2737,23 +2737,24 @@
 
       <!-- ONLINE MULTIPLAYER SETUP & LOBBY VIEW -->
       <div id="onlineSetupView" class="hidden flex-1 min-h-0 flex-col gap-2.5 overflow-hidden">
+        <!-- Live Server Player Count & Queue Availability Bar (Pinned at top of Online view) -->
+        <div id="onlineServerPresenceBar"
+          class="shrink-0 flex items-center justify-between gap-2 rounded-xl bg-emerald-950/45 border border-emerald-500/40 px-3 py-1.5 text-[11px]">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="onlinePresenceDot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+            <span id="onlineServerCountText" class="font-black text-emerald-200 truncate">جاري فحص السيرفر...</span>
+          </div>
+          <span id="onlineServerQueuePill"
+            class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 shrink-0 tabular-nums"></span>
+        </div>
+
         <!-- Inline Online Error Banner -->
         <div id="onlineErrorMsg" role="alert" aria-live="assertive"
           class="hidden shrink-0 rounded-xl bg-rose-950/75 border border-rose-500/50 px-3 py-2 text-xs font-bold text-rose-200">
         </div>
 
         <!-- Step A: Quick Match OR Private Room Create/Join -->
-        <div id="onlineEntryView" class="flex-1 min-h-0 flex flex-col justify-center gap-2.5 overflow-y-auto py-1">
-          <!-- Live Server Player Count & Queue Availability Bar -->
-          <div id="onlineServerPresenceBar"
-            class="flex items-center justify-between gap-2 rounded-xl bg-emerald-950/45 border border-emerald-500/40 px-3 py-1.5 text-[11px]">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span id="onlinePresenceDot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-              <span id="onlineServerCountText" class="font-black text-emerald-200 truncate">جاري فحص السيرفر...</span>
-            </div>
-            <span id="onlineServerQueuePill"
-              class="hidden text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40 shrink-0 tabular-nums"></span>
-          </div>
+        <div id="onlineEntryView" class="flex-1 min-h-0 flex flex-col justify-start gap-2.5 overflow-y-auto py-1">
 
           <div class="space-y-1">
             <label for="onlineNameInput" class="block text-xs font-bold text-slate-300">اسمك فـ اللعب أونلاين:</label>
