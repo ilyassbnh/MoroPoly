@@ -7757,6 +7757,11 @@
         }
       } catch (_) { }
 
+      // Native Capacitor Android/iOS runs on https://localhost — always use the live Cloudflare Worker!
+      if (typeof NativeMonetization !== 'undefined' && NativeMonetization.isNative()) {
+        return DEFAULT_PROD_WORKER_URL;
+      }
+
       const host = window.location.hostname || '';
       if (host === 'localhost' || host === '127.0.0.1' || window.location.protocol === 'file:') {
         return 'http://localhost:8787';
@@ -7846,7 +7851,7 @@
       if (!txtEl) return;
       try {
         const cid = typeof getOrCreateClientId === 'function' ? getOrCreateClientId() : '';
-        const base = getOnlineServerBase();
+        const base = getRealtimeHttpBase();
         const res = await fetch(`${base}/api/online-stats?clientId=${encodeURIComponent(cid)}`, { cache: 'no-store' });
         if (!res.ok) throw new Error('status_' + res.status);
         const data = await res.json();
