@@ -3224,7 +3224,7 @@
       <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
         <h2 id="settingsModalHeading" class="text-sm sm:text-base font-black text-amber-300 flex items-center gap-2">
           <span>⚙️</span>
-          <span id="settingsTitleText">الإعدادات والصوت وسهولة الوصول</span>
+          <span id="settingsTitleText" data-i18n="settingsTitle">الإعدادات والصوت وسهولة الوصول</span>
         </h2>
         <button id="btnCloseSettings" type="button" aria-label="Close settings"
           class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-black flex items-center justify-center">✕</button>
@@ -3234,11 +3234,11 @@
       <div class="space-y-2.5 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
         <div class="text-xs font-black text-emerald-300 flex items-center gap-1.5">
           <span>🎛️</span>
-          <span id="settingsAudioSection">مزج الصوت (Audio Mixer)</span>
+          <span id="settingsAudioSection" data-i18n="settingsAudioSection">مزج الصوت</span>
         </div>
         <label class="block space-y-1">
           <div class="flex justify-between text-[11px] font-bold text-slate-200">
-            <span id="lblVolMaster">الصوت الرئيسي (Master)</span>
+            <span id="lblVolMaster" data-i18n="settingsVolMaster">الصوت الرئيسي</span>
             <span id="valVolMaster" class="tabular-nums text-amber-300">85%</span>
           </div>
           <input id="sliderVolMaster" type="range" min="0" max="100" value="85"
@@ -3246,7 +3246,7 @@
         </label>
         <label class="block space-y-1">
           <div class="flex justify-between text-[11px] font-bold text-slate-200">
-            <span id="lblVolSfx">المؤثرات الصوتية (SFX)</span>
+            <span id="lblVolSfx" data-i18n="settingsVolSfx">المؤثرات الصوتية</span>
             <span id="valVolSfx" class="tabular-nums text-emerald-300">90%</span>
           </div>
           <input id="sliderVolSfx" type="range" min="0" max="100" value="90"
@@ -3254,7 +3254,7 @@
         </label>
         <label class="block space-y-1">
           <div class="flex justify-between text-[11px] font-bold text-slate-200">
-            <span id="lblVolAmb">أجواء مغربية هادئة (Ambience)</span>
+            <span id="lblVolAmb" data-i18n="settingsVolAmb">أجواء مغربية هادئة</span>
             <span id="valVolAmb" class="tabular-nums text-sky-300">25%</span>
           </div>
           <input id="sliderVolAmb" type="range" min="0" max="100" value="25"
@@ -3266,22 +3266,22 @@
       <div class="space-y-2.5 bg-slate-950/60 border border-slate-800 rounded-xl p-3">
         <div class="text-xs font-black text-amber-300 flex items-center gap-1.5">
           <span>✨</span>
-          <span id="settingsFeelSection">الحركة وسهولة الوصول (Accessibility)</span>
+          <span id="settingsFeelSection" data-i18n="settingsFeelSection">الحركة وسهولة الوصول</span>
         </div>
         <label class="block space-y-1">
           <div class="flex justify-between text-[11px] font-bold text-slate-200">
-            <span id="lblShakeStrength">قوة اهتزاز الكاميرا (Shake)</span>
+            <span id="lblShakeStrength" data-i18n="settingsShakeStrength">قوة اهتزاز الكاميرا</span>
             <span id="valShakeStrength" class="tabular-nums text-amber-300">70%</span>
           </div>
           <input id="sliderShakeStrength" type="range" min="0" max="100" value="70"
             class="w-full accent-amber-400 cursor-pointer" />
         </label>
         <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-200 cursor-pointer py-1">
-          <span id="lblReduceFlash">تقليل الوميض (Reduce Flashing)</span>
+          <span id="lblReduceFlash" data-i18n="settingsReduceFlash">تقليل الوميض</span>
           <input id="chkReduceFlash" type="checkbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
         </label>
         <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-slate-200 cursor-pointer py-1">
-          <span id="lblReduceMotion">تقليل حركة الكاميرا والزووم (Reduce Motion)</span>
+          <span id="lblReduceMotion" data-i18n="settingsReduceMotion">تقليل حركة الكاميرا والزووم</span>
           <input id="chkReduceMotion" type="checkbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
         </label>
       </div>
@@ -3290,21 +3290,21 @@
       <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-3 space-y-1.5">
         <div class="text-xs font-black text-sky-300 flex items-center gap-1.5">
           <span>⌨️</span>
-          <span id="settingsKeysSection">اختصارات لوحة المفاتيح</span>
+          <span id="settingsKeysSection" data-i18n="settingsKeysSection">اختصارات لوحة المفاتيح</span>
         </div>
         <div class="grid grid-cols-2 gap-1.5 text-[10.5px] font-bold text-slate-300">
-          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">R</kbd> 🎲</div>
-          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">E</kbd> ⏭️ End Turn</div>
-          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">T</kbd> 🤝 Trade</div>
-          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">V</kbd> 🎥 2D/3D</div>
-          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">S</kbd> ⚙️ Settings</div>
-          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">Esc</kbd> ✕ Close</div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">Space</kbd> / <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">R</kbd> 🎲 <span data-i18n="settingsKeyRoll">رمي النرد</span></div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">E</kbd> ⏭️ <span data-i18n="settingsKeyEnd">إنهاء الدور</span></div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">T</kbd> 🤝 <span data-i18n="settingsKeyTrade">صفقة</span></div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">V</kbd> 🎥 <span data-i18n="settingsKeyView">2D/3D</span></div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">S</kbd> ⚙️ <span data-i18n="settingsKeySettings">الإعدادات</span></div>
+          <div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300">Esc</kbd> ✕ <span data-i18n="settingsKeyClose">إغلاق</span></div>
         </div>
       </div>
 
-      <button id="btnDoneSettings" type="button"
+      <button id="btnDoneSettings" type="button" data-i18n="settingsDoneBtn"
         class="btn-game w-full py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg">
-        ✓ تم (Done)
+        ✓ تم
       </button>
     </div>
   </div>
@@ -4009,7 +4009,25 @@
         qmErrConnect: 'تعذر الاتصال بخادم اللعب السريع.',
         qmErrClosed: 'انقطع الاتصال بخادم البحث السريع. حاول مجدداً.',
         lobbyMinPlayersErr: 'خاص على الأقل لاعبين اثنين (أصدقاء أو روبوتات) باش تبدا اللعبة.',
-        lobbyReconnectingErr: 'جاري إعادة الاتصال بالغرفة...'
+        lobbyReconnectingErr: 'جاري إعادة الاتصال بالغرفة...',
+        settingsBtnTitle: 'الإعدادات والصوت (S)',
+        settingsTitle: 'الإعدادات والصوت وسهولة الوصول',
+        settingsAudioSection: 'مزج الصوت',
+        settingsVolMaster: 'الصوت الرئيسي',
+        settingsVolSfx: 'المؤثرات الصوتية',
+        settingsVolAmb: 'أجواء مغربية هادئة',
+        settingsFeelSection: 'الحركة وسهولة الوصول',
+        settingsShakeStrength: 'قوة اهتزاز الكاميرا',
+        settingsReduceFlash: 'تقليل الوميض',
+        settingsReduceMotion: 'تقليل حركة الكاميرا والزووم',
+        settingsKeysSection: 'اختصارات لوحة المفاتيح',
+        settingsKeyRoll: 'رمي النرد',
+        settingsKeyEnd: 'إنهاء الدور',
+        settingsKeyTrade: 'صفقة',
+        settingsKeyView: 'تغيير المنظور 2D/3D',
+        settingsKeySettings: 'الإعدادات',
+        settingsKeyClose: 'إغلاق',
+        settingsDoneBtn: '✓ تم'
       },
       fr: {
         dir: 'ltr',
@@ -4431,7 +4449,25 @@
         qmErrConnect: 'Impossible de joindre le serveur de partie rapide.',
         qmErrClosed: 'Connexion perdue avec la recherche rapide. Réessayez.',
         lobbyMinPlayersErr: 'Il faut au moins 2 joueurs (amis ou bots) pour commencer.',
-        lobbyReconnectingErr: 'Reconnexion à la salle en cours...'
+        lobbyReconnectingErr: 'Reconnexion à la salle en cours...',
+        settingsBtnTitle: 'Paramètres et audio (S)',
+        settingsTitle: 'Paramètres, Audio & Accessibilité',
+        settingsAudioSection: 'Mixeur Audio',
+        settingsVolMaster: 'Volume principal',
+        settingsVolSfx: 'Effets sonores (SFX)',
+        settingsVolAmb: 'Ambiance marocaine douce',
+        settingsFeelSection: 'Mouvement & Accessibilité',
+        settingsShakeStrength: 'Intensité des secousses',
+        settingsReduceFlash: 'Réduire les flashs',
+        settingsReduceMotion: 'Réduire les mouvements et zooms',
+        settingsKeysSection: 'Raccourcis clavier',
+        settingsKeyRoll: 'Lancer les dés',
+        settingsKeyEnd: 'Fin du tour',
+        settingsKeyTrade: 'Échange',
+        settingsKeyView: 'Vue 2D/3D',
+        settingsKeySettings: 'Paramètres',
+        settingsKeyClose: 'Fermer',
+        settingsDoneBtn: '✓ Terminé'
       },
       en: {
         dir: 'ltr',
@@ -4853,7 +4889,25 @@
         qmErrConnect: 'Could not connect to the quick match server.',
         qmErrClosed: 'Disconnected from quick match server. Please try again.',
         lobbyMinPlayersErr: 'At least 2 players (friends or bots) are required to start.',
-        lobbyReconnectingErr: 'Reconnecting to the room...'
+        lobbyReconnectingErr: 'Reconnecting to the room...',
+        settingsBtnTitle: 'Audio & Accessibility Settings (S)',
+        settingsTitle: 'Settings, Audio & Accessibility',
+        settingsAudioSection: 'Audio Mixer',
+        settingsVolMaster: 'Master Volume',
+        settingsVolSfx: 'Sound Effects (SFX)',
+        settingsVolAmb: 'Moroccan Lounge Ambience',
+        settingsFeelSection: 'Motion & Accessibility',
+        settingsShakeStrength: 'Camera Shake Strength',
+        settingsReduceFlash: 'Reduce Flashing',
+        settingsReduceMotion: 'Reduce Camera Motion & Zoom',
+        settingsKeysSection: 'Keyboard Shortcuts',
+        settingsKeyRoll: 'Roll Dice',
+        settingsKeyEnd: 'End Turn',
+        settingsKeyTrade: 'Trade',
+        settingsKeyView: '2D/3D View',
+        settingsKeySettings: 'Settings',
+        settingsKeyClose: 'Close',
+        settingsDoneBtn: '✓ Done'
       }
     };
 
@@ -5174,6 +5228,12 @@
         const key = el.getAttribute('data-i18n');
         if (key) el.textContent = t(key);
       });
+      const btnSettingsEl = document.getElementById('btnSettings');
+      if (btnSettingsEl) {
+        const sTitle = t('settingsBtnTitle');
+        btnSettingsEl.title = sTitle;
+        btnSettingsEl.setAttribute('aria-label', sTitle);
+      }
 
       // Translate key static modals & labels
       const setText = (sel, val) => { const e = document.querySelector(sel); if (e) e.textContent = val; };
