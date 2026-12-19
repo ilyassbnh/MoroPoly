@@ -985,47 +985,39 @@
       display: none;
     }
 
-    /* Watertight solid inner core + 6 beveled backing faces (eliminates ALL corner/edge gaps!) */
+    /* Seamless solid inner seal (prevents subpixel edge hairlines without poking out of corners!) */
     .die-3d-core {
       position: absolute;
-      inset: 1.5px;
-      background: #cbd5e1;
-      border-radius: 4px;
+      inset: 2px;
+      background: #e2e8f0;
+      border-radius: 2px;
       pointer-events: none;
     }
 
-    .die-3d-core.cx {
-      transform: rotateX(90deg);
-    }
+    .die-3d-core.cx { transform: rotateX(90deg); }
+    .die-3d-core.cy { transform: rotateY(90deg); }
+    .die-3d-core.cz { transform: translateZ(0px); }
 
-    .die-3d-core.cy {
-      transform: rotateY(90deg);
-    }
-
-    .die-3d-core.cz {
-      transform: translateZ(0px);
-    }
-
-    /* 6 watertight square-chamfered inner backing faces right behind the rounded outer faces */
     .die-3d-back {
       position: absolute;
       top: 1px;
       left: 1px;
       width: calc(var(--die-size) - 2px);
       height: calc(var(--die-size) - 2px);
-      border-radius: 3px;
-      background: linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%);
+      border-radius: 2px;
+      background: #dce3ec;
       pointer-events: none;
       backface-visibility: visible;
     }
 
-    .die-3d-back.f1 { transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2 - 1.5px)); }
-    .die-3d-back.f2 { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2 - 1.5px)); }
-    .die-3d-back.f3 { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2 - 1.5px)); }
-    .die-3d-back.f4 { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2 - 1.5px)); }
-    .die-3d-back.f5 { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2 - 1.5px)); }
-    .die-3d-back.f6 { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2 - 1.5px)); }
+    .die-3d-back.f1 { transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2 - 1px)); }
+    .die-3d-back.f2 { transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2 - 1px)); }
+    .die-3d-back.f3 { transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2 - 1px)); }
+    .die-3d-back.f4 { transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2 - 1px)); }
+    .die-3d-back.f5 { transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2 - 1px)); }
+    .die-3d-back.f6 { transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2 - 1px)); }
 
+    /* Airtight edge-to-edge solid cube faces + smooth rounded inner bevel dish (luxury casino die look) */
     .die-3d-face {
       position: absolute;
       top: 0;
@@ -1033,47 +1025,66 @@
       width: var(--die-size);
       height: var(--die-size);
       box-sizing: border-box;
-      border-radius: 6px;
-      background: linear-gradient(145deg, #ffffff 0%, #f8fafc 60%, #e2e8f0 100%);
-      border: 1px solid rgba(148, 163, 184, 0.48);
+      border-radius: 2px;
+      background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
+      border: 0.5px solid rgba(148, 163, 184, 0.35);
       box-shadow:
-        inset 0 2px 4px rgba(255, 255, 255, 0.98),
-        inset 0 -2px 5px rgba(15, 23, 42, 0.16);
+        inset 0 0 0 2px rgba(255, 255, 255, 0.85),
+        inset 0 0 7px rgba(15, 23, 42, 0.14);
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(3, 1fr);
-      padding: 6px;
+      padding: 6.5px;
       gap: 2.5px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
     }
 
+    /* Sculpted recessed circular-rounded dish on each face so edges feel softly chamfered */
+    .die-3d-face::before {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 10px;
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f8fafc 62%, #e8eef5 100%);
+      box-shadow:
+        inset 0 1.5px 3px rgba(15, 23, 42, 0.10),
+        0 1px 1.5px rgba(255, 255, 255, 0.9);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .die-3d-face > * {
+      position: relative;
+      z-index: 1;
+    }
+
     .die-3d-face.f1 {
-      transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2 - 0.5px));
+      transform: rotateY(0deg) translateZ(calc(var(--die-size) / 2));
     }
 
     .die-3d-face.f2 {
-      background: linear-gradient(145deg, #f8fafc 0%, #e2e8f0 100%);
-      transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2 - 0.5px));
+      background: linear-gradient(145deg, #eef2f7 0%, #dbe2ec 100%);
+      transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2));
     }
 
     .die-3d-face.f3 {
-      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
-      transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2 - 0.5px));
+      background: linear-gradient(145deg, #ffffff 0%, #eef2f7 100%);
+      transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2));
     }
 
     .die-3d-face.f4 {
-      background: linear-gradient(145deg, #e2e8f0 0%, #cbd5e1 100%);
-      transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2 - 0.5px));
+      background: linear-gradient(145deg, #dbe2ec 0%, #cbd5e1 100%);
+      transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2));
     }
 
     .die-3d-face.f5 {
-      background: linear-gradient(145deg, #f1f5f9 0%, #e2e8f0 100%);
-      transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2 - 0.5px));
+      background: linear-gradient(145deg, #e8eef5 0%, #dbe2ec 100%);
+      transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2));
     }
 
     .die-3d-face.f6 {
-      transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2 - 0.5px));
+      transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2));
     }
 
     .die-float-shadow {
