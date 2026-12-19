@@ -2435,20 +2435,16 @@
                       </span>
                     </div>
 
-                    <!-- Primary Action Slot (Relocated cleanly to Command Dock on phones) -->
+                    <!-- Primary Action Slot (Relocated cleanly to Command Dock on phones — Right-Hand Ergonomic in ALL languages!) -->
                     <div id="centerControlsSlot" class="w-full flex justify-center empty:hidden">
-                      <div id="primaryActionsRow"
+                      <div id="primaryActionsRow" dir="ltr"
                         class="flex items-center justify-center gap-1.5 sm:gap-2 w-full flex-wrap">
-                        <button id="btnRollDice" type="button"
-                          class="btn-game px-3.5 sm:px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/25 border border-emerald-400/40 flex items-center justify-center gap-1.5">
-                          <span id="rollDiceIcon">🎲</span>
-                          <span id="rollDiceLabel" class="truncate">ارمي النرد</span>
-                        </button>
-
-                        <button id="btnOpenTradeCenter" type="button"
-                          class="btn-game px-2.5 sm:px-3.5 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm border border-indigo-300/35 shadow-md flex items-center justify-center gap-1">
-                          <span>🤝</span>
-                          <span data-i18n="btnTrade" class="whitespace-nowrap">صفقة</span>
+                        <!-- Phone-Portrait Portfolio Drawer Toggle Button (Far Left) -->
+                        <button id="btnOpenPlayersDrawer" type="button"
+                          class="hidden btn-game relative px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-emerald-300 font-extrabold text-xs border border-emerald-400/40 items-center justify-center gap-1 shrink-0">
+                          <span>💼</span>
+                          <span id="drawerPropsBadge"
+                            class="text-[10px] font-black bg-emerald-500/20 text-emerald-200 px-1.5 py-0.5 rounded-md border border-emerald-400/30">0</span>
                         </button>
 
                         <button id="btnEndTurn" type="button" disabled
@@ -2457,19 +2453,24 @@
                           <span data-i18n="btnEndTurn" class="whitespace-nowrap">سالي</span>
                         </button>
 
-                        <!-- Phone-Portrait Portfolio Drawer Toggle Button -->
-                        <button id="btnOpenPlayersDrawer" type="button"
-                          class="hidden btn-game relative px-2.5 py-2 rounded-xl bg-slate-800/95 hover:bg-slate-700 text-emerald-300 font-extrabold text-xs border border-emerald-400/40 items-center justify-center gap-1 shrink-0">
-                          <span>💼</span>
-                          <span id="drawerPropsBadge"
-                            class="text-[10px] font-black bg-emerald-500/20 text-emerald-200 px-1.5 py-0.5 rounded-md border border-emerald-400/30">0</span>
+                        <button id="btnOpenTradeCenter" type="button"
+                          class="btn-game px-2.5 sm:px-3.5 py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm border border-indigo-300/35 shadow-md flex items-center justify-center gap-1">
+                          <span>🤝</span>
+                          <span data-i18n="btnTrade" class="whitespace-nowrap">صفقة</span>
+                        </button>
+
+                        <!-- Primary Roll Dice Action (Always on Physical Right for Right-Hand Thumb!) -->
+                        <button id="btnRollDice" type="button"
+                          class="btn-game px-3.5 sm:px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/25 border border-emerald-400/40 flex items-center justify-center gap-1.5">
+                          <span id="rollDiceIcon">🎲</span>
+                          <span id="rollDiceLabel" class="truncate">ارمي النرد</span>
                         </button>
                       </div>
                     </div>
 
-                    <!-- Contextual Quick Action Slot (Buy / Auction / Train / Jail) -->
+                    <!-- Contextual Quick Action Slot (Buy / Auction / Train / Jail — Physical LTR: Decline Left, Buy Right) -->
                     <div id="centerActionsSlot" class="w-full flex justify-center empty:hidden">
-                      <div id="actionButtonsArea"
+                      <div id="actionButtonsArea" dir="ltr"
                         class="flex flex-wrap items-center justify-center gap-1.5 empty:hidden">
                         <!-- Populated dynamically -->
                       </div>
@@ -2999,14 +3000,14 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2 shrink-0">
-          <button id="btnSubmitTrade" type="button"
-            class="btn-game py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
-            🤝 إرسال العرض
-          </button>
+        <div dir="ltr" class="grid grid-cols-2 gap-2 shrink-0">
           <button id="btnCancelTrade" type="button"
             class="btn-game py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">
             ❌ إلغاء
+          </button>
+          <button id="btnSubmitTrade" type="button"
+            class="btn-game py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
+            🤝 إرسال العرض
           </button>
         </div>
       </div>
@@ -3081,14 +3082,14 @@
             </button>
           </div>
         </div>
-        <!-- Action Footer: Receiver Accept/Reject -->
-        <div id="tradeReviewActions" class="grid grid-cols-2 gap-2 shrink-0">
-          <button id="btnAcceptTrade" type="button"
-            class="btn-game py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">✅
-            قبول</button>
+        <!-- Action Footer: Receiver Reject (Left) / Accept (Right) in ALL languages -->
+        <div id="tradeReviewActions" dir="ltr" class="grid grid-cols-2 gap-2 shrink-0">
           <button id="btnRejectTrade" type="button"
             class="btn-game py-2.5 rounded-xl bg-rose-600/90 hover:bg-rose-500 text-white font-black text-sm">❌
             رفض</button>
+          <button id="btnAcceptTrade" type="button"
+            class="btn-game py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">✅
+            قبول</button>
         </div>
         <!-- Sender Waiting Footer (Sender sees the exact deal + Cancel button) -->
         <div id="tradeSenderWaitBar"
@@ -3178,14 +3179,14 @@
             <button id="btnAucQuick100" type="button"
               class="btn-game px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700">+100</button>
           </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="btnAuctionBid" type="button"
-              class="btn-game py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">
-              🔨 زايد بهذا المبلغ
-            </button>
+          <div dir="ltr" class="grid grid-cols-2 gap-2 pt-1">
             <button id="btnAuctionFold" type="button"
               class="btn-game py-2.5 rounded-xl bg-rose-600/85 hover:bg-rose-500 text-white font-black text-sm">
               ✋ انسحاب من المزاد
+            </button>
+            <button id="btnAuctionBid" type="button"
+              class="btn-game py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">
+              🔨 زايد بهذا المبلغ
             </button>
           </div>
         </div>
@@ -3235,14 +3236,14 @@
         <span id="debtWatchAdLabel" data-i18n="adDebtRescueBtn">شاهد إعلان قصير: +150 د.م إنقاذ</span>
       </button>
 
-      <div class="flex items-center gap-2 pt-1">
-        <button id="btnDebtSurvived" type="button"
-          class="hidden btn-game flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
-          ✅ نجوتي من الإفلاس! كمل اللعب
-        </button>
+      <div dir="ltr" class="flex items-center gap-2 pt-1">
         <button id="btnDeclareBankrupt" type="button"
           class="btn-game flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-sm">
           💥 إعلان الإفلاس والخروج
+        </button>
+        <button id="btnDebtSurvived" type="button"
+          class="hidden btn-game flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm">
+          ✅ نجوتي من الإفلاس! كمل اللعب
         </button>
       </div>
     </div>
@@ -3556,17 +3557,17 @@
             <span id="cityDeedPlayerCash" class="font-black text-emerald-400">1,500 MAD</span>
           </div>
 
-          <!-- Two Action Buttons Directly on the Floating Card: BUY or AUCTION -->
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button id="btnCityCardBuy" type="button"
-              class="btn-game py-2.5 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-1.5">
-              <span>🛒</span>
-              <span id="btnCityCardBuyText">Buy</span>
-            </button>
+          <!-- Two Action Buttons Directly on the Floating Card: AUCTION (Left) / BUY (Right) in ALL languages -->
+          <div dir="ltr" class="grid grid-cols-2 gap-2 pt-1">
             <button id="btnCityCardAuction" type="button"
               class="btn-game py-2.5 px-3 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-purple-600/25 border border-purple-300/40 flex items-center justify-center gap-1.5">
               <span>🔨</span>
               <span id="btnCityCardAuctionText">Auction</span>
+            </button>
+            <button id="btnCityCardBuy" type="button"
+              class="btn-game py-2.5 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-1.5">
+              <span>🛒</span>
+              <span id="btnCityCardBuyText">Buy</span>
             </button>
           </div>
         </div>
@@ -11148,10 +11149,17 @@
         }
       }
 
-      // 2. Buy OR Auction current unowned land after rolling
+      // 2. Auction (Left) OR Buy (Right) current unowned land after rolling — Right-Hand Ergonomic in ALL languages!
       const tile = BOARD_TILES[current.position];
       const prop = state.tileOwnership[tile.id];
       if (isBuyableTile(tile) && !prop && state.hasRolled && state.auctionedTileThisTurn !== tile.id) {
+        const btnAuc = document.createElement('button');
+        btnAuc.type = 'button';
+        btnAuc.className = 'btn-game px-3 py-1.5 rounded-xl bg-purple-600/80 hover:bg-purple-500 border border-purple-300/40 text-white text-xs font-black';
+        btnAuc.textContent = `🔨 ${t('auctionCity')}`;
+        btnAuc.addEventListener('click', () => runAuction(tile, current.id));
+        dom.actionButtonsArea.appendChild(btnAuc);
+
         const btnBuy = document.createElement('button');
         btnBuy.type = 'button';
         btnBuy.disabled = current.cash < tile.price;
@@ -11159,13 +11167,6 @@
         btnBuy.textContent = `🛒 ${t('buyCity')} ${getTileName(tile)} (${tile.price} ${t('currency')})`;
         btnBuy.addEventListener('click', () => handleBuyProperty(current, tile));
         dom.actionButtonsArea.appendChild(btnBuy);
-
-        const btnAuc = document.createElement('button');
-        btnAuc.type = 'button';
-        btnAuc.className = 'btn-game px-3 py-1.5 rounded-xl bg-purple-600/80 hover:bg-purple-500 border border-purple-300/40 text-white text-xs font-black';
-        btnAuc.textContent = `🔨 ${t('auctionCity')}`;
-        btnAuc.addEventListener('click', () => runAuction(tile, current.id));
-        dom.actionButtonsArea.appendChild(btnAuc);
       }
 
       // 3. Train Station Fast Transport (ONLY when owning this station + at least 1 other unmortgaged station!)
