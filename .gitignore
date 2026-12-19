@@ -12,3 +12,7 @@ mobile/android/.gradle/
 mobile/android/build/
 mobile/android/app/build/
 mobile/android/local.properties
+mobile/android/keystore.properties
+*.jks
+*.keystore
+*.aab
