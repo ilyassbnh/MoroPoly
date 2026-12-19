@@ -2588,7 +2588,7 @@
   <div id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupModalHeading"
     class="fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div
-      class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3.5 sm:p-5 shadow-2xl space-y-2.5 sm:space-y-4 max-h-[94dvh] flex flex-col overflow-hidden">
+      class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3.5 sm:p-5 shadow-2xl space-y-2.5 sm:space-y-4 max-h-[92dvh] overflow-y-auto">
       <div class="shrink-0 flex items-start justify-between gap-2">
         <div>
           <span data-i18n="brandSubtitle"
@@ -2623,7 +2623,7 @@
       </div>
 
       <!-- LOCAL MODE SETUP VIEW -->
-      <div id="localSetupView" class="flex-1 min-h-0 flex flex-col gap-2.5 sm:gap-3.5 overflow-hidden">
+      <div id="localSetupView" class="flex flex-col gap-2.5 sm:gap-3.5">
         <div class="shrink-0">
           <label data-i18n="setupPlayerCount" class="block text-xs font-bold text-slate-300 mb-1">عدد اللاعبين:</label>
           <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5" id="playerCountGroup">
@@ -2644,7 +2644,7 @@
           </div>
         </div>
 
-        <div id="setupPlayersInputs" class="space-y-1.5 overflow-y-auto flex-1 min-h-0 pr-0.5"></div>
+        <div id="setupPlayersInputs" class="space-y-1.5 min-h-[140px] max-h-[36dvh] overflow-y-auto pr-0.5"></div>
 
         <div
           class="shrink-0 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 bg-slate-950/75 border border-slate-800 rounded-2xl px-3 py-2 text-xs">
@@ -2678,7 +2678,7 @@
         <div id="onlineEntryView" class="flex-1 min-h-0 flex flex-col justify-center gap-2.5 overflow-y-auto py-1">
           <div class="space-y-1">
             <label for="onlineNameInput" class="block text-xs font-bold text-slate-300">اسمك فـ اللعب أونلاين:</label>
-            <input id="onlineNameInput" type="text" maxlength="20" placeholder="مثلاً: أمين"
+            <input id="onlineNameInput" type="text" maxlength="20" dir="auto" autocomplete="off" spellcheck="false" placeholder="مثلاً: أمين"
               class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-xl px-3.5 py-2 text-sm font-bold text-white outline-none" />
           </div>
 
@@ -6246,16 +6246,22 @@
         const admob = getAdMobPlugin();
         if (!admob) return;
         try {
-          await admob.initialize({ initializeForTesting: Boolean(getConfig().testingMode) });
+          const cfg = getConfig();
+          await admob.initialize({
+            initializeForTesting: Boolean(cfg.testingMode),
+            testingDevices: Array.isArray(cfg.testingDevices) ? cfg.testingDevices : []
+          });
+          // Show lobby banner immediately (don't block on interstitial/rewarded preload)
+          showLobbyBanner();
           // GDPR / UMP consent flow (required for EEA/UK Play Store compliance)
           if (typeof admob.requestConsentInfo === 'function') {
-            const consentInfo = await admob.requestConsentInfo();
-            if (consentInfo?.isConsentFormAvailable && consentInfo?.status === 'REQUIRED') {
-              await admob.showConsentForm();
-            }
+            admob.requestConsentInfo().then((consentInfo) => {
+              if (consentInfo?.isConsentFormAvailable && consentInfo?.status === 'REQUIRED') {
+                admob.showConsentForm().catch(() => { });
+              }
+            }).catch(() => { });
           }
-          await Promise.all([prepareInterstitial(), prepareRewarded()]);
-          showLobbyBanner();
+          Promise.all([prepareInterstitial(), prepareRewarded()]).catch(() => { });
         } catch (_) { }
       }
 
@@ -13841,11 +13847,18 @@
         const input = document.createElement('input');
         input.type = 'text';
         input.maxLength = 20;
+        input.dir = 'auto';
+        input.setAttribute('autocomplete', 'off');
+        input.setAttribute('autocorrect', 'off');
+        input.spellcheck = false;
         input.value = cfg.name;
         input.placeholder = `P${i + 1}`;
         input.setAttribute('aria-label', localizePlayerName(`لاعب ${i + 1}`, cfg.isBot));
         input.className = 'flex-1 min-w-0 bg-slate-900 border border-slate-700/80 focus:border-amber-400 rounded-xl px-3 py-1.5 text-xs font-bold text-white outline-none';
         input.addEventListener('input', e => { state.setupConfigs[i].name = e.target.value; });
+        input.addEventListener('focus', () => {
+          setTimeout(() => input.scrollIntoView({ block: 'center', behavior: 'smooth' }), 220);
+        });
 
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';

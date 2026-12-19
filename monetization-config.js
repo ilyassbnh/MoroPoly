@@ -12,6 +12,7 @@
 //    - Flip `testingMode: false`.
 window.DARELMAL_MONETIZATION_CONFIG = {
   testingMode: true,
+  testingDevices: ['B4BA681E3C6D4A1BAF87A533B72FADB6'],
   admob: {
     android: {
       // Official Google AdMob Android Test IDs (replace with your real IDs for Production)

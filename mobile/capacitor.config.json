@@ -11,7 +11,7 @@
   },
   "plugins": {
     "AdMob": {
-      "testingDevices": [],
+      "testingDevices": ["B4BA681E3C6D4A1BAF87A533B72FADB6"],
       "initializeForTesting": true
     }
   }
