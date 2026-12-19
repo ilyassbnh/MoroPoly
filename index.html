@@ -976,13 +976,31 @@
       }
     }
 
-    /* True Solid 6-Faced 3D Floating Cube (mathematically locked to --die-size!) */
+    /* True Solid 6-Faced 3D Floating Cube (WebGL SDF Rounded Die + CSS Fallback) */
     .die-3d-shell {
       width: var(--die-size);
       height: var(--die-size);
       position: relative;
       transform-style: preserve-3d;
       display: none;
+    }
+
+    .die-3d-shell.die-webgl-host {
+      animation: none !important;
+      transform: none !important;
+      transform-style: flat;
+      overflow: visible;
+    }
+
+    .die-webgl-canvas {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: calc(var(--die-size) * 1.48);
+      height: calc(var(--die-size) * 1.48);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      display: block;
     }
 
     /* Smooth rounded-corner 3D casino dice: 3-layer curved bevel + rounded inner core (ZERO gaps, ZERO pointy corners!) */
@@ -9679,10 +9697,291 @@
       }
     }
 
-    function build3DDieShellDOM(shellEl) {
+    // --- True Smooth Rounded-Corner 3D Dice Renderer (WebGL SDF Raymarched Solid Ivory Dice) ---
+    const WebGLDice3D = (() => {
+      const VS_SRC = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      const FS_SRC = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform vec3 uRot;
+        uniform float uBob;
+        uniform float uScale;
+
+        mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0,0.0,0.0, 0.0,c,-s, 0.0,s,c); }
+        mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c,0.0,s, 0.0,1.0,0.0, -s,0.0,c); }
+        mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c,-s,0.0, s,c,0.0, 0.0,0.0,1.0); }
+
+        float sdRoundBox(vec3 p, vec3 b, float r) {
+          vec3 q = abs(p) - b;
+          return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
+        }
+
+        // Returns vec2(minDistToPipSphere, isRedPip) for all 6 standard faces (opposite faces sum to 7)
+        vec2 pipSDF(vec3 p) {
+          float pr = 0.125;
+          float f = 0.725;
+          float o = 0.30;
+          float d = 10.0;
+          float isRed = 0.0;
+
+          // +Z: Face 1 (single crimson center pip)
+          float d1 = length(p - vec3(0.0, 0.0, f)) - (pr * 1.15);
+          if (d1 < d) { d = d1; isRed = 1.0; }
+
+          // -Z: Face 6
+          d = min(d, length(p - vec3(-o, -o, -f)) - pr);
+          d = min(d, length(p - vec3( o, -o, -f)) - pr);
+          d = min(d, length(p - vec3(-o, 0.0, -f)) - pr);
+          d = min(d, length(p - vec3( o, 0.0, -f)) - pr);
+          d = min(d, length(p - vec3(-o,  o, -f)) - pr);
+          d = min(d, length(p - vec3( o,  o, -f)) - pr);
+
+          // +X: Face 2
+          d = min(d, length(p - vec3(f, -o, -o)) - pr);
+          d = min(d, length(p - vec3(f,  o,  o)) - pr);
+
+          // -X: Face 5
+          d = min(d, length(p - vec3(-f, 0.0, 0.0)) - pr);
+          d = min(d, length(p - vec3(-f, -o, -o)) - pr);
+          d = min(d, length(p - vec3(-f,  o, -o)) - pr);
+          d = min(d, length(p - vec3(-f, -o,  o)) - pr);
+          d = min(d, length(p - vec3(-f,  o,  o)) - pr);
+
+          // +Y: Face 3
+          d = min(d, length(p - vec3(0.0, f, 0.0)) - pr);
+          d = min(d, length(p - vec3(-o, f, -o)) - pr);
+          d = min(d, length(p - vec3( o, f,  o)) - pr);
+
+          // -Y: Face 4
+          d = min(d, length(p - vec3(-o, -f, -o)) - pr);
+          d = min(d, length(p - vec3( o, -f, -o)) - pr);
+          d = min(d, length(p - vec3(-o, -f,  o)) - pr);
+          d = min(d, length(p - vec3( o, -f,  o)) - pr);
+
+          if (d < d1) isRed = 0.0;
+          return vec2(d, isRed);
+        }
+
+        float mapDie(vec3 p) {
+          float box = sdRoundBox(p, vec3(0.49), 0.19);
+          vec2 pip = pipSDF(p);
+          return max(box, -pip.x);
+        }
+
+        vec3 calcNormal(vec3 p) {
+          vec2 e = vec2(0.0025, 0.0);
+          return normalize(vec3(
+            mapDie(p + e.xyy) - mapDie(p - e.xyy),
+            mapDie(p + e.yxy) - mapDie(p - e.yxy),
+            mapDie(p + e.yyx) - mapDie(p - e.yyx)
+          ));
+        }
+
+        void main() {
+          vec2 uv = vUv;
+          uv.y -= uBob;
+          uv /= max(0.5, uScale);
+
+          mat3 rot = rotZ(uRot.z) * rotY(uRot.y) * rotX(uRot.x);
+          vec3 ro = vec3(0.0, 0.0, 3.1);
+          vec3 rd = normalize(vec3(uv * 0.92, -2.15));
+
+          // Transform ray into die local space
+          vec3 lro = rot * ro;
+          vec3 lrd = rot * rd;
+
+          float t = 0.0;
+          bool hit = false;
+          for (int i = 0; i < 42; i++) {
+            vec3 p = lro + lrd * t;
+            float d = mapDie(p);
+            if (d < 0.0025) { hit = true; break; }
+            if (t > 5.0) break;
+            t += d;
+          }
+
+          if (!hit) {
+            gl_FragColor = vec4(0.0);
+            return;
+          }
+
+          vec3 p = lro + lrd * t;
+          vec3 ln = calcNormal(p);
+          // Transform normal back to view space for crisp studio lighting
+          vec3 n = normalize(vec3(
+            dot(rot[0], ln),
+            dot(rot[1], ln),
+            dot(rot[2], ln)
+          ));
+
+          vec3 lightKey = normalize(vec3(-0.48, 0.72, 0.85));
+          vec3 lightRim = normalize(vec3(0.7, -0.35, -0.3));
+          vec3 viewDir = normalize(-rd);
+
+          float diff = max(dot(n, lightKey), 0.0);
+          float spec = pow(max(dot(n, normalize(lightKey + viewDir)), 0.0), 36.0);
+          float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.8);
+          float rimWarm = max(dot(n, lightRim), 0.0) * 0.35 + rim * 0.24;
+
+          vec2 pip = pipSDF(p);
+          float pipMask = smoothstep(0.012, -0.008, pip.x);
+
+          // Warm pearl-ivory die body vs crimson red (1) / obsidian ink (2-6) carved pips
+          vec3 ivory = vec3(0.985, 0.988, 0.995);
+          vec3 pipCol = mix(vec3(0.07, 0.11, 0.19), vec3(0.86, 0.15, 0.18), pip.y);
+          vec3 baseCol = mix(ivory, pipCol, pipMask);
+
+          // Soft ambient occlusion inside carved pip dimples
+          float ao = mix(1.0, 0.76, pipMask);
+          vec3 col = baseCol * (0.44 + 0.62 * diff) * ao;
+          col += vec3(1.0, 0.99, 0.97) * spec * mix(0.45, 0.18, pipMask);
+          col += vec3(0.98, 0.74, 0.22) * rimWarm * (1.0 - pipMask * 0.7);
+
+          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
+        }
+      `;
+
+      const instances = [];
+      let rafId = null;
+      let active = false;
+      let dropping = false;
+      let dropStartMs = 0;
+
+      function compileShader(gl, type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          gl.deleteShader(sh);
+          return null;
+        }
+        return sh;
+      }
+
+      function mount(shellEl, phase) {
+        if (!shellEl) return false;
+        const canvas = document.createElement('canvas');
+        canvas.className = 'die-webgl-canvas';
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const px = Math.round(78 * dpr);
+        canvas.width = px;
+        canvas.height = px;
+
+        const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+        if (!gl) return false;
+
+        const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
+        const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
+        if (!vs || !fs) return false;
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+        const aPos = gl.getAttribLocation(prog, 'aPos');
+        const uRot = gl.getUniformLocation(prog, 'uRot');
+        const uBob = gl.getUniformLocation(prog, 'uBob');
+        const uScale = gl.getUniformLocation(prog, 'uScale');
+
+        shellEl.innerHTML = '';
+        shellEl.classList.add('die-webgl-host');
+        shellEl.appendChild(canvas);
+
+        const existingIdx = instances.findIndex(x => x.shellEl === shellEl);
+        const inst = { shellEl, canvas, gl, prog, buf, aPos, uRot, uBob, uScale, phase };
+        if (existingIdx >= 0) instances[existingIdx] = inst;
+        else instances.push(inst);
+        renderOne(inst, performance.now());
+        return true;
+      }
+
+      function renderOne(inst, nowMs) {
+        const { gl, prog, buf, aPos, uRot, uBob, uScale, phase } = inst;
+        const t = nowMs * 0.001;
+        let rx, ry, rz, bob, scale;
+
+        if (dropping) {
+          const dt = Math.min(0.45, Math.max(0, (nowMs - dropStartMs) * 0.001));
+          const p = dt / 0.45;
+          rx = phase * 1.4 + p * 10.5;
+          ry = -phase * 1.2 + p * 12.2;
+          rz = Math.sin(p * Math.PI * 3) * 0.6;
+          bob = Math.sin(p * Math.PI) * 0.18 - p * 0.08;
+          scale = 1.08 - p * 0.14;
+        } else {
+          const dir = phase === 0 ? 1 : -1;
+          rx = Math.sin(t * 0.85 + phase) * 0.52 + 0.35 * dir;
+          ry = t * 1.15 * dir + phase * 1.1;
+          rz = Math.sin(t * 0.7 + phase) * 0.12;
+          bob = Math.sin(t * 2.1 + phase * 1.7) * 0.055;
+          scale = 1.0;
+        }
+
+        gl.viewport(0, 0, inst.canvas.width, inst.canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(prog);
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform3f(uRot, rx, ry, rz);
+        gl.uniform1f(uBob, bob);
+        gl.uniform1f(uScale, scale);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      function loop(nowMs) {
+        if ((!active && !dropping) || document.hidden) {
+          rafId = null;
+          return;
+        }
+        for (let i = 0; i < instances.length; i++) {
+          renderOne(instances[i], nowMs);
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function setActive(isActive, isDropping = false) {
+        active = Boolean(isActive);
+        dropping = Boolean(isDropping);
+        if (dropping) dropStartMs = performance.now();
+        if ((active || dropping) && rafId === null && instances.length > 0) {
+          rafId = requestAnimationFrame(loop);
+        }
+      }
+
+      if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden && (active || dropping) && rafId === null && instances.length > 0) {
+            rafId = requestAnimationFrame(loop);
+          }
+        });
+      }
+
+      return { mount, setActive };
+    })();
+
+    function build3DDieShellDOM(shellEl, phase = 0) {
       if (!shellEl) return;
+      // Use true GPU-raymarched rounded-box 3D dice when WebGL is supported (zero gaps, zero pointy edges!)
+      if (WebGLDice3D.mount(shellEl, phase)) return;
+
+      // Fallback CSS 3D cube if WebGL is unavailable
       shellEl.innerHTML = '';
-      // Rounded inner core planes + 2 curved bevel backing layers + 6 rounded outer faces (solid, soft corners!)
       ['cx', 'cy', 'cz', 'cd1', 'cd2'].forEach(axis => {
         const core = document.createElement('div');
         core.className = `die-3d-core ${axis}`;
@@ -9704,8 +10003,8 @@
 
     function buildDiceCubeDOM(cubeEl) {
       setDiceCubeFace(cubeEl, 6);
-      build3DDieShellDOM(dom.die3dShell1);
-      build3DDieShellDOM(dom.die3dShell2);
+      build3DDieShellDOM(dom.die3dShell1, 0);
+      build3DDieShellDOM(dom.die3dShell2, 1.7);
     }
 
     function setDiceCubeFace(cubeEl, val) {
@@ -9718,6 +10017,7 @@
       dom.diceTapArea.classList.remove('dice-dropping');
       dom.diceTapArea.classList.toggle('dice-mode-3d', Boolean(floating3D));
       dom.diceTapArea.classList.toggle('dice-mode-2d', !floating3D);
+      WebGLDice3D.setActive(Boolean(floating3D), false);
       if (dom.diceFloatHint) {
         dom.diceFloatHint.classList.toggle('hidden', !floating3D);
       }
@@ -9732,6 +10032,7 @@
         if (dom.diceFloatHint) dom.diceFloatHint.classList.add('hidden');
         dom.diceTapArea.classList.remove('dice-mode-3d', 'dice-mode-2d');
         dom.diceTapArea.classList.add('dice-dropping');
+        WebGLDice3D.setActive(false, true);
         SoundFX.diceTick();
         await delay(140);
         SoundFX.diceTick();
@@ -9740,6 +10041,7 @@
         await delay(150);
 
         // Snap from 3D drop into clean 2D landed dice showing the rolled faces!
+        WebGLDice3D.setActive(false, false);
         dom.diceTapArea.classList.remove('dice-dropping');
         dom.diceTapArea.classList.add('dice-mode-2d');
         dom.dieCube1.classList.remove('rolling', 'landed');
