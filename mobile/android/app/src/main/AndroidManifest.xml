@@ -34,10 +34,10 @@
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
     
-        <!-- Google AdMob App ID (replace test ID with your real AdMob App ID for production) -->
+        <!-- Google AdMob App ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-9815596341873032~8958639832" />
     </application>
 
     <!-- Permissions -->

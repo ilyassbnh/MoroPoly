@@ -15,11 +15,11 @@ window.DARELMAL_MONETIZATION_CONFIG = {
   testingDevices: ['B4BA681E3C6D4A1BAF87A533B72FADB6'],
   admob: {
     android: {
-      // Official Google AdMob Android Test IDs (replace with your real IDs for Production)
-      appId: 'ca-app-pub-3940256099942544~3347511713',
-      bannerId: 'ca-app-pub-3940256099942544/6300978111',
-      interstitialId: 'ca-app-pub-3940256099942544/1033173712',
-      rewardedId: 'ca-app-pub-3940256099942544/5224354917'
+      // Real Dar El Mal AdMob Android IDs (testingMode stays true during Closed Testing)
+      appId: 'ca-app-pub-9815596341873032~8958639832',
+      bannerId: 'ca-app-pub-9815596341873032/9582134980',
+      interstitialId: 'ca-app-pub-9815596341873032/4587636637',
+      rewardedId: 'ca-app-pub-9815596341873032/6085064488'
     },
     ios: {
       // Official Google AdMob iOS Test IDs
