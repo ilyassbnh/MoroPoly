@@ -9487,13 +9487,18 @@
         dom.tradeObserverBar.classList.add('hidden');
 
         if (pt.isBotOffer && !alreadyShowingSame) {
-          const maxPossible = Math.max((pt.offerCash || 0) + 100, Math.floor(Math.max(0, fromPlayer.cash - 80) / 10) * 10);
-          dom.incomingCounterSlider.min = String(pt.offerCash || 0);
-          dom.incomingCounterSlider.max = String(Math.max(pt.offerCash || 0, maxPossible));
-          dom.incomingCounterSlider.value = String(pt.offerCash || 0);
-          updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
-          dom.incomingBotReply.classList.add('hidden');
-          dom.incomingNegPanel.classList.remove('hidden');
+          if ((pt.requestCash || 0) > 0) {
+            dom.incomingBotReply.classList.add('hidden');
+            dom.incomingNegPanel.classList.add('hidden');
+          } else {
+            const maxPossible = Math.max((pt.offerCash || 0) + 100, Math.floor(Math.max(0, fromPlayer.cash - 80) / 10) * 10);
+            dom.incomingCounterSlider.min = String(pt.offerCash || 0);
+            dom.incomingCounterSlider.max = String(Math.max(pt.offerCash || 0, maxPossible));
+            dom.incomingCounterSlider.value = String(pt.offerCash || 0);
+            updateVolumeSliderVisual(dom.incomingCounterSlider, dom.incomingCounterCashLabel, null, '#6366f1');
+            dom.incomingBotReply.classList.add('hidden');
+            dom.incomingNegPanel.classList.remove('hidden');
+          }
         } else if (!pt.isBotOffer) {
           dom.incomingNegPanel.classList.add('hidden');
         }
@@ -12681,7 +12686,7 @@
         };
 
         dom.incomingBotReply.classList.add('hidden');
-        dom.incomingNegPanel.classList.remove('hidden');
+        dom.incomingNegPanel.classList.toggle('hidden', (offer.requestCash || 0) > 0);
         if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = t('incomingTradeTitle');
         dom.tradeReviewActions.classList.remove('hidden');
         dom.tradeSenderWaitBar.classList.add('hidden');
@@ -15186,7 +15191,7 @@
 
       dom.btnSendPriceCounter.addEventListener('click', () => {
         const offer = state.trade.pendingOffer;
-        if (!offer || !state.inBotOffer) return;
+        if (!offer || !state.inBotOffer || (offer.requestCash || 0) > 0) return;
         SoundFX.click();
 
         const askedCash = Math.max(0, Number(dom.incomingCounterSlider.value) || 0);
