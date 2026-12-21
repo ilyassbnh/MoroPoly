@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=optional"
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap"
     rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript>
     <link
@@ -289,33 +289,27 @@
       width: 100%;
       max-width: 920px;
       aspect-ratio: 1 / 1;
-      transform-style: flat;
-      transform: translate3d(var(--cam-tx), var(--cam-ty), 0) scale(calc(var(--board-scale) * var(--cam-zoom)));
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      transform: translate3d(var(--cam-tx), var(--cam-ty), 0) rotateX(var(--board-tilt)) rotateZ(var(--board-rot-z)) scale(calc(var(--board-scale) * var(--cam-zoom)));
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
       border-radius: 20px;
       padding: 7px;
       background-color: #111b30;
       border: 2px solid rgba(245, 158, 11, 0.45);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
-      flex-shrink: 0;
-    }
-
-    html[data-view="3d"] .board-3d-slab {
-      transform-style: preserve-3d;
-      transform: translate3d(var(--cam-tx), var(--cam-ty), 0) rotateX(var(--board-tilt)) rotateZ(var(--board-rot-z)) scale(calc(var(--board-scale) * var(--cam-zoom)));
-      will-change: transform;
       box-shadow:
         0 20px 42px rgba(0, 0, 0, 0.78),
         0 8px 16px rgba(0, 0, 0, 0.65),
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
     }
 
     .board-3d-slab.cam-following {
       transition: transform 0.23s cubic-bezier(0.25, 0.88, 0.35, 1);
     }
 
-    /* 3D Extruded Table Front Lip (Real depth edge — 3D view only) */
-    html[data-view="3d"] .board-3d-slab::before {
+    /* 3D Extruded Table Front Lip (Real depth edge) */
+    .board-3d-slab::before {
       content: '';
       position: absolute;
       left: 6px;
@@ -332,13 +326,14 @@
       pointer-events: none;
     }
 
-    /* Soft ambient table shadow under board (3D view only) */
-    html[data-view="3d"] .board-3d-slab::after {
+    /* Soft ambient table shadow under board */
+    .board-3d-slab::after {
       content: '';
       position: absolute;
-      inset: 14px;
+      inset: 12px;
       transform: translateZ(-22px);
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0) 72%);
+      background-color: rgba(0, 0, 0, 0.65);
+      filter: blur(22px);
       border-radius: 28px;
       pointer-events: none;
       z-index: -1;
@@ -353,10 +348,6 @@
       gap: 2.5px;
       width: 100%;
       height: 100%;
-      transform-style: flat;
-    }
-
-    html[data-view="3d"] .board-grid {
       transform-style: preserve-3d;
     }
 
@@ -372,11 +363,6 @@
       grid-row: 2 / 11;
       border-radius: 14px;
       border: 1.5px solid rgba(245, 158, 11, 0.3);
-      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
-      transform-style: flat;
-    }
-
-    html[data-view="3d"] .board-center {
       box-shadow:
         inset 0 0 36px rgba(0, 0, 0, 0.65),
         0 8px 20px rgba(0, 0, 0, 0.45);
@@ -510,19 +496,14 @@
         0 4px 8px rgba(0, 0, 0, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
       overflow: visible;
-      transform-style: flat;
-      transform: none;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+      transform-style: preserve-3d;
+      transform: translateZ(4px);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
       min-height: 0;
       min-width: 0;
-    }
-
-    html[data-view="3d"] .tile-card {
-      transform-style: preserve-3d;
-      transform: translateZ(4px);
     }
 
     .tile-card:hover {
@@ -563,11 +544,8 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 3px;
-      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
-    }
-
-    html[data-view="3d"] .tile-color-bar {
       transform-style: preserve-3d;
+      box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
     }
 
     @media (min-width: 768px) {
@@ -641,25 +619,17 @@
       gap: 2px;
       padding: 2px 2px 3px;
       pointer-events: none;
-      transform-style: flat;
-      z-index: 25;
-    }
-
-    html[data-view="3d"] .tokens-3d-layer {
       transform-style: preserve-3d;
+      z-index: 25;
     }
 
     .pawn-3d {
       position: relative;
-      transform-style: flat;
+      transform-style: preserve-3d;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    html[data-view="3d"] .pawn-3d {
-      transform-style: preserve-3d;
     }
 
     /* Subtle ground contact shadow beneath shaped figurine */
@@ -669,11 +639,9 @@
       width: 68%;
       height: 24%;
       border-radius: 9999px;
-      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 75%);
-    }
-
-    html[data-view="3d"] .pawn-3d-shadow {
+      background-color: rgba(0, 0, 0, 0.58);
       transform: translateZ(1px);
+      filter: blur(2px);
     }
 
     /* Shaped 3D Character Figurine — NO circular base, NO circle border around it */
@@ -687,18 +655,15 @@
       border-radius: 0 !important;
       box-shadow: none !important;
       transform-origin: bottom center;
-      transform: translateY(-3px);
-      line-height: 1;
-      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.72));
-    }
-
-    html[data-view="3d"] .pawn-3d-figure {
       transform: translateZ(7px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-3px);
+      line-height: 1;
+      filter:
+        drop-shadow(0 0 1.4px #ffffff) drop-shadow(0 0 2.5px var(--pawn-color, #f59e0b)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.78));
     }
 
-    /* Keep --board-tilt static on .pawn-3d-figure; animate ONLY pure GPU transform on .char-svg-icon */
     .pawn-3d.pawn-active .pawn-3d-figure {
-      filter: drop-shadow(0 0 2px #fef08a) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.78));
+      filter:
+        drop-shadow(0 0 1.8px #fef08a) drop-shadow(0 0 6px var(--pawn-color, #fbbf24)) drop-shadow(0 7px 10px rgba(0, 0, 0, 0.78));
     }
 
     .pawn-3d.pawn-active .char-svg-icon {
@@ -712,10 +677,9 @@
         drop-shadow(0 0 2px #fef08a) drop-shadow(0 0 7px var(--pawn-color, #fbbf24)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85));
     }
 
-    /* Smooth snappy hop arc for character movement (100% GPU composited) */
+    /* Smooth snappy hop arc for character movement (GPU composited, exact same look) */
     .pawn-3d.pawn-step .char-svg-icon {
       animation: pawnStepArcPure 0.16s cubic-bezier(0.25, 0.85, 0.38, 1) forwards;
-      will-change: transform;
     }
 
     .pawn-3d.pawn-step .pawn-3d-shadow {
@@ -732,7 +696,7 @@
       }
 
       100% {
-        transform: translate3d(0, -1px, 0) scale(1.06, 1.06);
+        transform: translate3d(0, -1px, 0) scale(1.08, 1.08);
       }
     }
 
@@ -740,12 +704,12 @@
 
       0%,
       100% {
-        transform: scale(1);
+        transform: translateZ(1px) scale(1);
         opacity: 0.65;
       }
 
       45% {
-        transform: scale(0.5);
+        transform: translateZ(1px) scale(0.5);
         opacity: 0.25;
       }
     }
@@ -754,11 +718,11 @@
 
       0%,
       100% {
-        transform: translate3d(0, -1px, 0) scale(1.05);
+        transform: translate3d(0, -1px, 0) scale(1.06);
       }
 
       50% {
-        transform: translate3d(0, -6px, 0) scale(1.13);
+        transform: translate3d(0, -6px, 0) scale(1.14);
       }
     }
 
@@ -1278,22 +1242,6 @@
 
       100% {
         transform: translateY(0px) rotateX(720deg) rotateY(720deg) scale(0.96);
-      }
-    }
-
-    /* Mobile battery & low-end GPU saver: pause continuous idle infinite animations while keeping active roll/hop animations 60fps */
-    @media (max-width: 767px) {
-      #diceTapArea.dice-mode-3d .die-float-shadow,
-      #diceTapArea.dice-mode-3d #die3dShell1,
-      #diceTapArea.dice-mode-3d #die3dShell2,
-      #diceFloatHint {
-        animation: none !important;
-      }
-
-      .pawn-3d.pawn-active .char-svg-icon {
-        animation: none;
-        transform: translate3d(0, -4px, 0) scale(1.12);
-        will-change: auto;
       }
     }
 
@@ -2358,7 +2306,7 @@
   <div id="app" class="flex flex-col max-w-[1680px] mx-auto gap-1.5 sm:gap-2">
 
     <!-- Compact Single-Row Top Header (Mobile-First Clean Fit) -->
-    <header id="appHeader" class="shrink-0 flex items-center justify-between gap-1.5 sm:gap-2 bg-slate-900/95 sm:bg-slate-900/88 sm:backdrop-blur-md border border-slate-700/65 rounded-xl sm:rounded-2xl px-2 sm:px-3.5 py-1.5 sm:py-2 shadow-lg overflow-hidden">
+    <header id="appHeader" class="shrink-0 flex items-center justify-between gap-1.5 sm:gap-2 bg-slate-900/88 backdrop-blur-md border border-slate-700/65 rounded-xl sm:rounded-2xl px-2 sm:px-3.5 py-1.5 sm:py-2 shadow-lg overflow-hidden">
       <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
         <div class="hidden sm:flex w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/50 items-center justify-center shrink-0">
           <svg class="w-6 h-6 text-amber-400" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -2622,7 +2570,7 @@
 
         <!-- Phone Portrait Organized Bottom Command Dock (Zero-Scroll Ergonomic Thumb Zone) -->
         <div id="mobileCommandDock"
-          class="hidden shrink-0 bg-slate-900/96 sm:bg-slate-900/92 sm:backdrop-blur-md border border-slate-700/75 rounded-2xl p-2 shadow-xl flex-col gap-1.5">
+          class="hidden shrink-0 bg-slate-900/92 backdrop-blur-md border border-slate-700/75 rounded-2xl p-2 shadow-xl flex-col gap-1.5">
           <div id="mobileDockInspectorSlot" class="w-full"></div>
           <div id="mobileDockActionsSlot" class="w-full empty:hidden"></div>
           <div id="mobileDockPrimarySlot" class="w-full"></div>
@@ -2631,7 +2579,7 @@
 
       <!-- Phone Landscape Tabbed Side Dock (Hidden except in phone-landscape mode) -->
       <aside id="landscapeSideDock"
-        class="hidden min-h-0 min-w-0 flex-col bg-slate-900/88 sm:backdrop-blur-md border border-slate-700/70 rounded-2xl p-2 shadow-xl gap-1.5 overflow-hidden">
+        class="hidden min-h-0 min-w-0 flex-col bg-slate-900/88 backdrop-blur-md border border-slate-700/70 rounded-2xl p-2 shadow-xl gap-1.5 overflow-hidden">
         <!-- Compact 2-Tab Switcher -->
         <div class="grid grid-cols-2 gap-1 bg-slate-950/80 p-1 rounded-xl border border-slate-800 shrink-0">
           <button id="btnTabPlay" type="button"
@@ -2683,7 +2631,7 @@
 
         <!-- Unified Player Capital & Ordered Belongings Hub (Relocated cleanly across modes!) -->
         <div id="playersHubCard"
-          class="flex-1 min-h-0 bg-slate-900/88 sm:backdrop-blur-md border border-slate-700/65 rounded-2xl p-2.5 sm:p-3 shadow-xl flex flex-col overflow-hidden">
+          class="flex-1 min-h-0 bg-slate-900/88 backdrop-blur-md border border-slate-700/65 rounded-2xl p-2.5 sm:p-3 shadow-xl flex flex-col overflow-hidden">
           <div class="flex items-center justify-between mb-1.5 gap-2 shrink-0">
             <div class="flex items-center gap-1.5 min-w-0">
               <span>💼</span>
@@ -2716,7 +2664,7 @@
 
       <!-- Right-Side Trade History Panel (Automatically shown on Wide/Rectangular Screens!) -->
       <aside id="tradeHistoryAside"
-        class="hidden flex-col min-h-0 min-w-0 bg-slate-900/88 sm:backdrop-blur-md border border-slate-700/65 rounded-2xl p-2.5 sm:p-3 shadow-xl overflow-hidden">
+        class="hidden flex-col min-h-0 min-w-0 bg-slate-900/88 backdrop-blur-md border border-slate-700/65 rounded-2xl p-2.5 sm:p-3 shadow-xl overflow-hidden">
         <div class="flex items-center justify-between gap-2 mb-2 shrink-0">
           <div class="flex items-center gap-1.5 min-w-0">
             <span>📜</span>
@@ -2739,7 +2687,7 @@
        PHONE PORTRAIT SLIDE-UP DRAWER FOR PLAYERS & PROPERTIES
        ======================================================================= -->
   <div id="playersDrawerOverlay" role="dialog" aria-modal="true" aria-labelledby="playersHubHeading" class="fixed inset-0 z-40 hidden flex-col justify-end">
-    <div id="playersDrawerBackdrop" class="absolute inset-0 bg-slate-950/75 sm:backdrop-blur-sm"></div>
+    <div id="playersDrawerBackdrop" class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm"></div>
     <div class="drawer-sheet-anim relative z-10 w-full max-w-lg mx-auto h-[80dvh] flex flex-col px-2 pb-2">
       <div class="flex justify-center py-1.5 shrink-0">
         <span class="w-11 h-1.5 rounded-full bg-slate-500/80"></span>
@@ -2752,7 +2700,7 @@
        MODAL 1: SETUP / NEW GAME (2 to 8 Players)
        ======================================================================= -->
   <div id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupModalHeading"
-    class="fixed inset-0 z-50 bg-slate-950/88 sm:backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    class="fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div
       class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3.5 sm:p-5 shadow-2xl space-y-2.5 sm:space-y-4 max-h-[92dvh] overflow-y-auto">
       <div class="shrink-0 flex items-start justify-between gap-2">
@@ -3028,7 +2976,7 @@
        MODAL 2: CLEAN FOCUSED TRADE & NEGOTIATION MODAL
        ======================================================================= -->
   <div id="tradeModal" role="dialog" aria-modal="true" aria-labelledby="tradeModalTitleText"
-    class="fixed inset-0 z-50 hidden bg-slate-950/88 sm:backdrop-blur-sm flex items-center justify-center p-2 sm:p-3">
+    class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2 sm:p-3">
     <div
       class="modal-anim bg-slate-900 border border-indigo-400/45 rounded-2xl sm:rounded-3xl max-w-xl w-full p-3 sm:p-4 shadow-2xl space-y-2.5 sm:space-y-3 max-h-[94dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between gap-2">
@@ -3250,7 +3198,7 @@
        MODAL 3: PUBLIC AUCTION MODAL (When player can't afford or passes on a land)
        ======================================================================= -->
   <div id="auctionModal" role="dialog" aria-modal="true" aria-labelledby="auctionModalHeading"
-    class="fixed inset-0 z-50 hidden bg-slate-950/90 sm:backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
+    class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
     <div
       class="modal-anim bg-slate-900 border border-amber-400/50 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[94dvh] flex flex-col overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
@@ -3339,7 +3287,7 @@
        MODAL 4: DEBT RESCUE MODAL (Sell Houses or Mortgage to Survive!)
        ======================================================================= -->
   <div id="debtModal" role="dialog" aria-modal="true" aria-labelledby="debtModalHeading"
-    class="fixed inset-0 z-50 hidden bg-slate-950/90 sm:backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
+    class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
     <div
       class="modal-anim bg-slate-900 border border-rose-500/60 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[94dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between gap-2">
@@ -3384,7 +3332,7 @@
        MODAL 5: INTERACTIVE CHOICE MODAL (Train Transport / Tornado Target / Mystery Gift)
        ======================================================================= -->
   <div id="choiceModal" role="dialog" aria-modal="true" aria-labelledby="choiceTitle"
-    class="fixed inset-0 z-50 hidden bg-slate-950/88 sm:backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
+    class="fixed inset-0 z-50 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-3">
     <div
       class="modal-anim bg-slate-900 border border-sky-400/45 rounded-2xl sm:rounded-3xl max-w-md w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[92dvh] flex flex-col overflow-hidden">
       <div class="text-center space-y-1.5">
@@ -3407,7 +3355,7 @@
        ======================================================================= -->
   <!-- Audio, Feel & Accessibility Settings Modal -->
   <div id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalHeading"
-    class="hidden fixed inset-0 z-[65] bg-slate-950/80 sm:backdrop-blur-sm flex items-center justify-center p-3">
+    class="hidden fixed inset-0 z-[65] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="w-full max-w-md bg-slate-900 border border-amber-400/40 rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
         <h2 id="settingsModalHeading" class="text-sm sm:text-base font-black text-amber-300 flex items-center gap-2">
@@ -3529,7 +3477,7 @@
   </div>
 
   <div id="rulesModal" role="dialog" aria-modal="true" aria-labelledby="rulesModalHeading"
-    class="fixed inset-0 z-[55] hidden bg-slate-950/85 sm:backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    class="fixed inset-0 z-[55] hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div
       class="modal-anim bg-slate-900 border border-slate-700/80 rounded-2xl sm:rounded-3xl max-w-lg w-full p-3.5 sm:p-5 shadow-2xl space-y-3 max-h-[92dvh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between">
@@ -3567,7 +3515,7 @@
        MODAL 7: EVENT / WINNER MODAL
        ======================================================================= -->
   <div id="eventModal" role="dialog" aria-modal="true" aria-labelledby="eventTitle"
-    class="fixed inset-0 z-[54] hidden bg-slate-950/82 sm:backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    class="fixed inset-0 z-[54] hidden bg-slate-950/82 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
     <div
       class="modal-anim bg-slate-900 border border-amber-400/45 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl text-center space-y-3 max-h-[90dvh] overflow-y-auto">
       <div id="eventIcon"
@@ -3602,7 +3550,7 @@
        MODAL 8: MOROCCAN CHARACTER PICKER MODAL (Local Setup & Online Lobby)
        ======================================================================= -->
   <div id="charPickerModal" role="dialog" aria-modal="true" aria-labelledby="charPickerTitle"
-    class="fixed inset-0 z-[56] hidden bg-slate-950/85 sm:backdrop-blur-sm flex items-center justify-center p-3">
+    class="fixed inset-0 z-[56] hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3">
     <div
       class="modal-anim bg-slate-900 border border-amber-400/50 rounded-2xl sm:rounded-3xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90dvh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
@@ -3618,7 +3566,7 @@
        MODAL 9: 3D ANIMATED CARD DRAW & READ-CONFIRMATION MODAL
        ======================================================================= -->
   <div id="cardDrawModal" role="dialog" aria-modal="true" aria-labelledby="cardFrontTitle"
-    class="fixed inset-0 z-[52] hidden bg-slate-950/86 sm:backdrop-blur-sm flex items-center justify-center p-3">
+    class="fixed inset-0 z-[52] hidden bg-slate-950/86 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="card-flip-scene">
       <div id="cardFlipInner" class="card-flip-inner">
         <!-- Back of Card (Moroccan Deck Motif) -->
@@ -3666,7 +3614,7 @@
        MODAL 10: FLOATING ANIMATED CITY DEED CARD (BUY OR AUCTION)
        ======================================================================= -->
   <div id="cityLandingOverlay" role="dialog" aria-modal="true" aria-labelledby="cityDeedName"
-    class="fixed inset-0 z-[52] hidden bg-slate-950/70 sm:backdrop-blur-sm flex items-center justify-center p-3">
+    class="fixed inset-0 z-[52] hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="city-deed-stage w-full max-w-xs sm:max-w-sm">
       <div id="cityDeedCard"
         class="city-deed-floating-card rounded-3xl bg-slate-900 border-2 border-amber-400/75 overflow-hidden">
@@ -3718,7 +3666,7 @@
        MODAL 12: OPENING ROLL-OFF MODAL (DECIDE WHO PLAYS FIRST!)
        ======================================================================= -->
   <div id="firstPlayerRollModal" role="dialog" aria-modal="true" aria-labelledby="rollOffTitle"
-    class="fixed inset-0 z-[65] hidden bg-slate-950/90 sm:backdrop-blur-sm flex items-center justify-center p-3">
+    class="fixed inset-0 z-[65] hidden bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-3">
     <div
       class="modal-anim bg-slate-900 border-2 border-amber-400/65 rounded-3xl max-w-md w-full p-4 sm:p-5 shadow-2xl space-y-3.5 text-center max-h-[92dvh] flex flex-col overflow-hidden">
       <div class="shrink-0 space-y-1">
@@ -3761,7 +3709,7 @@
        FLOATING ONLINE GAME CHAT PANEL (Visible only in Online Mode)
        ======================================================================= -->
   <div id="onlineChatPanel" role="dialog" aria-label="Chat"
-    class="hidden fixed bottom-3 start-3 z-[45] w-[calc(100vw-24px)] sm:w-80 max-w-sm h-[58dvh] max-h-[430px] bg-slate-900/95 sm:backdrop-blur-md border border-sky-400/55 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    class="hidden fixed bottom-3 start-3 z-[45] w-[calc(100vw-24px)] sm:w-80 max-w-sm h-[58dvh] max-h-[430px] bg-slate-900/95 backdrop-blur-md border border-sky-400/55 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
     <div class="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/90 border-b border-slate-800">
       <div class="flex items-center gap-1.5">
         <span>💬</span>
@@ -10194,7 +10142,6 @@
       let active = false;
       let dropping = false;
       let dropStartMs = 0;
-      let lastIdleDrawMs = 0;
 
       function compileShader(gl, type, src) {
         const sh = gl.createShader(type);
@@ -10211,7 +10158,7 @@
         if (!shellEl) return false;
         const canvas = document.createElement('canvas');
         canvas.className = 'die-webgl-canvas';
-        const dpr = Math.min(window.innerWidth < 768 ? 1.5 : 2, window.devicePixelRatio || 1);
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
         const px = Math.round(78 * dpr);
         canvas.width = px;
         canvas.height = px;
@@ -10298,20 +10245,6 @@
           rafId = null;
           return;
         }
-        const isMobileLite = Boolean(window.Capacitor) || window.innerWidth < 768;
-        // On mobile/APK, render one crisp static 3D frame while waiting to roll, and animate full 60fps when dropping!
-        if (!dropping && isMobileLite) {
-          for (let i = 0; i < instances.length; i++) {
-            renderOne(instances[i], 1400);
-          }
-          rafId = null;
-          return;
-        }
-        if (!dropping && nowMs - lastIdleDrawMs < 32) {
-          rafId = requestAnimationFrame(loop);
-          return;
-        }
-        lastIdleDrawMs = nowMs;
         for (let i = 0; i < instances.length; i++) {
           renderOne(instances[i], nowMs);
         }
