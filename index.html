@@ -12,20 +12,27 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>دار المال — إمبراطورية المدن المغربية</title>
   <script src="./monetization-config.js"></script>
-  <!-- Google AdSense (Web browsers only; deferred until after load so Core Web Vitals stay fast) -->
+  <!-- Google AdSense (Web browsers only; loads on first interaction or idle so PageSpeed stays fast) -->
   <script>
     if (!window.Capacitor && location.protocol !== 'file:' && location.hostname !== 'localhost') {
-      window.addEventListener('load', function () {
-        var loadAds = function () {
+      (function () {
+        var loaded = false;
+        function loadAds() {
+          if (loaded) return;
+          loaded = true;
           var s = document.createElement('script');
           s.async = true;
           s.crossOrigin = 'anonymous';
           s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9815596341873032';
           document.head.appendChild(s);
-        };
-        if ('requestIdleCallback' in window) requestIdleCallback(loadAds, { timeout: 2500 });
-        else setTimeout(loadAds, 1500);
-      }, { once: true });
+        }
+        ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+          window.addEventListener(ev, loadAds, { once: true, passive: true });
+        });
+        window.addEventListener('load', function () {
+          setTimeout(loadAds, 7000);
+        }, { once: true });
+      })();
     }
   </script>
   <link rel="stylesheet" href="./tailwind.css" />
@@ -10156,38 +10163,46 @@
         const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
         if (!gl) return false;
 
-        const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
-        const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
-        if (!vs || !fs) return false;
-
-        const prog = gl.createProgram();
-        gl.attachShader(prog, vs);
-        gl.attachShader(prog, fs);
-        gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
-
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-        const aPos = gl.getAttribLocation(prog, 'aPos');
-        const uRot = gl.getUniformLocation(prog, 'uRot');
-        const uBob = gl.getUniformLocation(prog, 'uBob');
-        const uScale = gl.getUniformLocation(prog, 'uScale');
-
         shellEl.innerHTML = '';
         shellEl.classList.add('die-webgl-host');
         shellEl.appendChild(canvas);
 
         const existingIdx = instances.findIndex(x => x.shellEl === shellEl);
-        const inst = { shellEl, canvas, gl, prog, buf, aPos, uRot, uBob, uScale, phase };
+        const inst = { shellEl, canvas, gl, prog: null, buf: null, aPos: -1, uRot: null, uBob: null, uScale: null, phase, failed: false };
         if (existingIdx >= 0) instances[existingIdx] = inst;
         else instances.push(inst);
-        renderOne(inst, performance.now());
+        return true;
+      }
+
+      function ensureCompiled(inst) {
+        if (inst.prog) return true;
+        if (inst.failed) return false;
+        const { gl } = inst;
+        const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
+        const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
+        if (!vs || !fs) { inst.failed = true; return false; }
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { inst.failed = true; return false; }
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+        inst.prog = prog;
+        inst.buf = buf;
+        inst.aPos = gl.getAttribLocation(prog, 'aPos');
+        inst.uRot = gl.getUniformLocation(prog, 'uRot');
+        inst.uBob = gl.getUniformLocation(prog, 'uBob');
+        inst.uScale = gl.getUniformLocation(prog, 'uScale');
         return true;
       }
 
       function renderOne(inst, nowMs) {
+        if (!ensureCompiled(inst)) return;
         const { gl, prog, buf, aPos, uRot, uBob, uScale, phase } = inst;
         const t = nowMs * 0.001;
         let rx, ry, rz, bob, scale;
@@ -15697,17 +15712,9 @@
 
     function init() {
       applyTheme(currentTheme, false);
-      buildDiceCubeDOM(dom.dieCube1);
-      buildDiceCubeDOM(dom.dieCube2);
-      setDiceCubeFace(dom.dieCube1, 6);
-      setDiceCubeFace(dom.dieCube2, 5);
-      buildBoardDOM();
       renderSetupPlayerInputs();
       bindEvents();
       applyLanguage(currentLang, false);
-      syncResponsiveLayout(true);
-      renderInspector();
-      renderTradeHistory();
 
       // Initialize online player identity, chosen Moroccan character & check ?room=XXXXXX invite link!
       getOrCreateClientId();
@@ -15721,19 +15728,36 @@
       } catch (_) { }
       renderOnlineCharPicker();
 
+      let urlRoom = '';
       try {
         const params = new URLSearchParams(window.location.search);
-        const urlRoom = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-        if (urlRoom && urlRoom.length >= 4) {
-          setSetupMode('online');
-          if (dom.onlineJoinCodeInput) dom.onlineJoinCodeInput.value = urlRoom;
-          // Auto-reconnect silently if we already hold a seat in this room!
-          const lastRoom = getStorageWithMigration('darelmal_last_room', 'moropoly_last_room');
-          if (lastRoom === urlRoom) {
-            joinOnlineRoom(urlRoom, true);
-          }
-        }
+        urlRoom = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       } catch (_) { }
+
+      const mountBoardAndUI = () => {
+        buildDiceCubeDOM(dom.dieCube1);
+        buildDiceCubeDOM(dom.dieCube2);
+        setDiceCubeFace(dom.dieCube1, 6);
+        setDiceCubeFace(dom.dieCube2, 5);
+        buildBoardDOM();
+        applyLanguage(currentLang, false);
+        syncResponsiveLayout(true);
+        renderInspector();
+        renderTradeHistory();
+      };
+
+      if (urlRoom && urlRoom.length >= 4) {
+        mountBoardAndUI();
+        setSetupMode('online');
+        if (dom.onlineJoinCodeInput) dom.onlineJoinCodeInput.value = urlRoom;
+        const lastRoom = getStorageWithMigration('darelmal_last_room', 'moropoly_last_room');
+        if (lastRoom === urlRoom) {
+          joinOnlineRoom(urlRoom, true);
+        }
+      } else {
+        // Yield a frame so the setup modal paints immediately before building the 40-tile board DOM
+        requestAnimationFrame(() => setTimeout(mountBoardAndUI, 0));
+      }
       // Initialize AdMob + Google Play Billing bridge (native Android/iOS) & register PWA Service Worker
       NativeMonetization.init();
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
