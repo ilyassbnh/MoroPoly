@@ -733,6 +733,21 @@
         0 0 24px rgba(245, 158, 11, 0.65) !important;
     }
 
+    /* Tighten mobile top header in Online Mode so room code & buttons fit cleanly without "Da..." truncation */
+    @media (max-width: 639px) {
+      #appHeader.online-compact #headerBrandTitle {
+        display: none;
+      }
+      #appHeader.online-compact {
+        padding-left: 6px;
+        padding-right: 6px;
+        gap: 4px;
+      }
+      #appHeader.online-compact .btn-game {
+        height: 26px;
+      }
+    }
+
     /* Optional Performance Mode (Settings -> Performance Mode) for older phones & battery saving */
     html[data-perf="lite"] *,
     html[data-perf="lite"] *::before,
@@ -3199,6 +3214,11 @@
               💬 اقترح هذا الثمن
             </button>
           </div>
+          <!-- Full Counter-Offer Button (Negotiate BOTH Cities & Price when Bot Offers) -->
+          <button id="btnOpenFullCounter" type="button" data-i18n="botFullCounterBtn"
+            class="hidden btn-game w-full py-2 rounded-xl bg-indigo-600/90 hover:bg-indigo-500 border border-indigo-400/55 text-white font-black text-xs flex items-center justify-center gap-1.5">
+            ✏️ تفاوض (تعديل المدن والثمن)
+          </button>
         </div>
         <!-- Action Footer: Receiver Reject (Left) / Accept (Right) in ALL languages -->
         <div id="tradeReviewActions" dir="ltr" class="grid grid-cols-2 gap-2 shrink-0">
@@ -4159,6 +4179,7 @@
         yourPropsHeading: '🏙️ ممتلكاتك الحالية:',
         negotiatePrice: '💰 تفاوض على الثمن:',
         proposePriceBtn: '💬 اقترح هذا الثمن',
+        botFullCounterBtn: '✏️ تفاوض (تعديل المدن والثمن)',
         noCards: 'لا توجد بطاقات',
         stationsGroup: 'محطات القطار 🚆',
         utilitiesGroup: 'الماء والكهرباء ⚡💧',
@@ -4623,6 +4644,7 @@
         yourPropsHeading: '🏙️ Vos propriétés :',
         negotiatePrice: '💰 Négocier le prix :',
         proposePriceBtn: '💬 Proposer ce prix',
+        botFullCounterBtn: '✏️ Contre-offre (villes & prix)',
         noCards: 'Aucune propriété',
         stationsGroup: 'Gares ferroviaires 🚆',
         utilitiesGroup: 'Eau & Électricité ⚡💧',
@@ -5087,6 +5109,7 @@
         yourPropsHeading: '🏙️ Your properties:',
         negotiatePrice: '💰 Negotiate Price:',
         proposePriceBtn: '💬 Propose This Price',
+        botFullCounterBtn: '✏️ Counter-Offer (Cities & Price)',
         noCards: 'No properties',
         stationsGroup: 'Train Stations 🚆',
         utilitiesGroup: 'Water & Electric ⚡💧',
@@ -8101,6 +8124,8 @@
     function updateOnlineHeaderBadge() {
       if (!dom.onlineRoomBadge) return;
       const isOnline = Boolean(state.online.active && state.online.code);
+      const appHeaderEl = document.getElementById('appHeader');
+      if (appHeaderEl) appHeaderEl.classList.toggle('online-compact', isOnline);
       if (isOnline) {
         dom.onlineRoomBadgeCode.textContent = state.online.code;
         dom.onlineRoomBadge.classList.remove('hidden');
@@ -8488,6 +8513,8 @@
         lastDiceTotal: state.lastDiceTotal,
         lastDie1: state.lastDie1,
         lastDie2: state.lastDie2,
+        lastMoveAnim: state.lastMoveAnim || (state.online.room?.game?.moveAnim || null),
+        rollOff: state.online.rollOff || null,
         moveAnim: state.lastMoveAnim || (state.online.room?.game?.moveAnim || null),
         lastTradeResult: state.lastTradeResult || (state.online.room?.game?.lastTradeResult || null),
         tradeHistory: Array.isArray(state.tradeHistory) ? state.tradeHistory.slice(0, 60) : [],
@@ -8712,8 +8739,12 @@
         const mover = moverIdx >= 0 ? animPlayers[moverIdx] : null;
 
         if (mover) {
+          // Ensure mover visually starts at fromPos BEFORE dice roll so they never teleport to toPos first!
+          if (typeof anim.fromPos === 'number') mover.position = anim.fromPos;
           state.players = animPlayers;
           state.currentPlayerIndex = moverIdx;
+          ensureBoardMounted();
+          renderBoardHighlights();
 
           // 1. Dice roll -> crisp 2D result
           if (anim.kind === 'roll' || anim.kind === 'jail_roll') {
@@ -8788,6 +8819,7 @@
       }
       state.online.pendingTrade = g.pendingTrade || null;
       state.online.activeAuction = g.activeAuction || null;
+      state.online.rollOff = g.rollOff || null;
 
       setDiceCubeFace(dom.dieCube1, state.lastDie1);
       setDiceCubeFace(dom.dieCube2, state.lastDie2);
@@ -8826,6 +8858,16 @@
       renderPlayersAndControls();
       renderInspector();
       renderTradeHistory();
+      if (state.online.rollOff && state.online.rollOff.active) {
+        syncOnlineRollOffUI();
+        return;
+      } else {
+        clearTimeout(state.online.rollOffTimer);
+        const rollModal = document.getElementById('firstPlayerRollModal');
+        if (rollModal && !rollModal.classList.contains('hidden')) {
+          rollModal.classList.add('hidden');
+        }
+      }
       syncOnlinePendingTradeUI();
       syncOnlineAuctionUI();
 
@@ -9463,35 +9505,37 @@
         }
 
         dom.setupModal.classList.add('hidden');
-        const rollOffResult = await runFirstPlayerRollOff(players, { onlineHostSlot: state.online.mySlot });
-        const orderedIndices = rollOffResult?.orderedIndices || players.map((_, i) => i);
-        const orderedPlayers = orderedIndices.map(i => players[i]);
-        const openingRollOrder = orderedIndices.map(origIdx => {
-          const pl = players[origIdx];
-          const sc = rollOffResult?.allRolls?.[origIdx] || { d1: 4, d2: 3, total: 7 };
-          return { id: pl.id, name: pl.name, d1: sc.d1, d2: sc.d2, total: sc.total };
-        });
-        const first = orderedPlayers[0] || players[0];
+        const initialRollOff = {
+          active: true,
+          round: 1,
+          contenders: players.map((_, i) => i),
+          currentPos: 0,
+          scores: {},
+          history: players.map(() => []),
+          lastRoll: null,
+          winnerIndex: null,
+          orderedIndices: null
+        };
         const initialGame = {
-          players: orderedPlayers,
+          players,
           currentPlayerIndex: 0,
-          openingRollOrder,
+          rollOff: initialRollOff,
           round: 1,
           hasRolled: false,
           doublesCount: 0,
           extraRollPending: false,
           hasUsedTrainThisTurn: false,
           auctionedTileThisTurn: null,
-          lastDiceTotal: rollOffResult?.winnerTotal || 7,
-          lastDie1: rollOffResult?.winnerD1 || 6,
-          lastDie2: rollOffResult?.winnerD2 || 5,
+          lastDiceTotal: 7,
+          lastDie1: 6,
+          lastDie2: 5,
           gameOver: false,
           selectedTileId: 0,
           tileOwnership: {},
-          centerPrompt: `🎲 ${first.token} ${first.name} (${rollOffResult?.winnerTotal || ''}) — ${t('rollOffWinner')}`,
+          centerPrompt: `🎲 ${t('rollOffTitle')}`,
           pendingTrade: null,
           activeAuction: null,
-          toastEvent: { id: `start_${Date.now()}`, text: `🏆 ${first.name} (${rollOffResult?.winnerTotal || ''}) — ${t('rollOffWinner')}` }
+          toastEvent: { id: `start_${Date.now()}`, text: `🎲 ${t('rollOffTitle')}` }
         };
 
         if (!sendRoomWsMessage({ type: 'start', game: initialGame })) {
@@ -9502,6 +9546,240 @@
         setOnlineError(err.message);
       } finally {
         dom.btnStartOnlineGame.disabled = false;
+      }
+    }
+
+    function syncOnlineRollOffUI() {
+      const ro = state.online.rollOff;
+      const modal = document.getElementById('firstPlayerRollModal');
+      if (!ro || !ro.active || !modal) return;
+
+      const roundPill = document.getElementById('rollOffRoundPill');
+      const titleEl = document.getElementById('rollOffTitle');
+      const subEl = document.getElementById('rollOffSubtitle');
+      const currentBanner = document.getElementById('rollOffCurrentBanner');
+      const die1El = document.getElementById('rollOffDie1');
+      const die2El = document.getElementById('rollOffDie2');
+      const diceTap = document.getElementById('rollOffDiceTap');
+      const btnRoll = document.getElementById('btnRollOffAction');
+      const rosterEl = document.getElementById('rollOffRoster');
+      const btnStart = document.getElementById('btnRollOffStartMatch');
+
+      clearTimeout(state.online.rollOffTimer);
+      titleEl.textContent = t('rollOffTitle');
+      subEl.textContent = t('rollOffSub');
+      btnStart.textContent = t('rollOffStartBtn');
+      roundPill.textContent = ro.round > 1
+        ? `${t('rollOffTieRound')} ${ro.round}`
+        : t('rollOffFirstPlayer');
+
+      if (ro.lastRoll) {
+        setDiceCubeFace(die1El, ro.lastRoll.d1 || 6);
+        setDiceCubeFace(die2El, ro.lastRoll.d2 || 5);
+      } else {
+        setDiceCubeFace(die1El, 6);
+        setDiceCubeFace(die2El, 6);
+      }
+
+      const players = state.players || [];
+      const contenders = Array.isArray(ro.contenders) ? ro.contenders : players.map((_, i) => i);
+      const isFinished = typeof ro.winnerIndex === 'number' && Array.isArray(ro.orderedIndices);
+      const activeIdx = !isFinished ? contenders[ro.currentPos ?? 0] : -1;
+      const activePlayer = activeIdx >= 0 ? players[activeIdx] : null;
+      const scores = ro.scores || {};
+
+      const displayOrder = isFinished ? ro.orderedIndices : players.map((_, i) => i);
+      rosterEl.innerHTML = displayOrder.map((idx, rankPos) => {
+        const p = players[idx];
+        if (!p) return '';
+        const inRound = contenders.includes(idx);
+        const sc = scores[idx];
+        const isActive = idx === activeIdx;
+        const isWinner = isFinished && rankPos === 0;
+        const rankPrefix = isFinished
+          ? `<span class="w-5 h-5 rounded-md ${isWinner ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-slate-300'} text-[10px] font-black flex items-center justify-center shrink-0">#${rankPos + 1}</span>`
+          : '';
+        const borderCls = isWinner
+          ? 'border-amber-400 bg-amber-500/20 shadow-lg'
+          : isActive
+            ? 'border-emerald-400 bg-emerald-500/15'
+            : (inRound || isFinished)
+              ? 'border-slate-700 bg-slate-950/75'
+              : 'border-slate-800/60 bg-slate-950/40 opacity-50';
+        const badgeHtml = isWinner
+          ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black">🏆 ${sc ? `${sc.d1}+${sc.d2}=${sc.total}` : ''}</span>`
+          : sc
+            ? `<span class="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-600 text-amber-300 text-[11px] font-black">🎲 ${sc.d1} + ${sc.d2} = ${sc.total}</span>`
+            : isActive
+              ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black">${t('rollOffRolling')}</span>`
+              : `<span class="text-[10px] font-bold text-slate-400">${inRound ? t('rollOffWaiting') : '—'}</span>`;
+
+        return `
+          <div class="rounded-xl border px-2.5 py-1.5 flex items-center justify-between gap-2 ${borderCls}">
+            <div class="flex items-center gap-2 min-w-0">
+              ${rankPrefix}
+              <span class="char-shaped-avatar w-7 h-7 flex items-center justify-center shrink-0">${getPlayerCharSVG(p)}</span>
+              <span class="text-xs font-black text-white truncate">${escapeHtml(p.name)}</span>
+            </div>
+            <div class="shrink-0">${badgeHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
+
+      const finishOnlineRollOff = async () => {
+        if (!state.online.isHost || !state.online.rollOff || !state.online.rollOff.active) return;
+        clearTimeout(state.online.rollOffTimer);
+        const curRo = state.online.rollOff;
+        const ord = Array.isArray(curRo.orderedIndices) ? curRo.orderedIndices : state.players.map((_, i) => i);
+        const orderedPlayers = ord.map(i => state.players[i]).filter(Boolean);
+        const winSc = (curRo.scores || {})[ord[0]] || { d1: 6, d2: 5, total: 11 };
+        const first = orderedPlayers[0] || state.players[0];
+
+        state.players = orderedPlayers;
+        state.currentPlayerIndex = 0;
+        state.lastDie1 = winSc.d1;
+        state.lastDie2 = winSc.d2;
+        state.lastDiceTotal = winSc.total;
+        state.online.rollOff = null;
+        modal.classList.add('hidden');
+        dom.centerPrompt.textContent = `🎲 ${first.token} ${first.name} (${winSc.total}) — ${t('rollOffWinner')}`;
+        await pushOnlineState(`🏆 ${first.name} (${winSc.total}) — ${t('rollOffWinner')}`);
+      };
+
+      const performOnlineRollStep = async () => {
+        const curRo = state.online.rollOff;
+        if (!curRo || !curRo.active || typeof curRo.winnerIndex === 'number') return;
+        const cList = curRo.contenders || [];
+        const pIdx = cList[curRo.currentPos ?? 0];
+        const roller = state.players[pIdx];
+        if (!roller) return;
+
+        btnRoll.disabled = true;
+        die1El.classList.remove('landed');
+        die2El.classList.remove('landed');
+        die1El.classList.add('rolling');
+        die2El.classList.add('rolling');
+        for (const ms of [45, 55, 70, 90]) {
+          SoundFX.diceTick();
+          setDiceCubeFace(die1El, 1 + Math.floor(Math.random() * 6));
+          setDiceCubeFace(die2El, 1 + Math.floor(Math.random() * 6));
+          await delay(ms);
+        }
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        const total = d1 + d2;
+        die1El.classList.remove('rolling');
+        die2El.classList.remove('rolling');
+        setDiceCubeFace(die1El, d1);
+        setDiceCubeFace(die2El, d2);
+        die1El.classList.add('landed');
+        die2El.classList.add('landed');
+        SoundFX.diceLand();
+
+        const nextScores = { ...(curRo.scores || {}), [pIdx]: { d1, d2, total } };
+        const nextHistory = (curRo.history || state.players.map(() => [])).map(arr => [...arr]);
+        if (!nextHistory[pIdx]) nextHistory[pIdx] = [];
+        nextHistory[pIdx].push(total);
+
+        const nextPos = (curRo.currentPos ?? 0) + 1;
+        let nextRo = {
+          ...curRo,
+          scores: nextScores,
+          history: nextHistory,
+          lastRoll: { playerId: roller.id, d1, d2, total }
+        };
+
+        if (nextPos < cList.length) {
+          nextRo.currentPos = nextPos;
+          state.currentPlayerIndex = cList[nextPos];
+        } else {
+          // Round complete — find highest roller(s)
+          let maxTotal = -1;
+          cList.forEach(idx => {
+            const sc = nextScores[idx];
+            if (sc && sc.total > maxTotal) maxTotal = sc.total;
+          });
+          const tied = cList.filter(idx => nextScores[idx] && nextScores[idx].total === maxTotal);
+          if (tied.length > 1 && curRo.round < 4) {
+            // Tie-breaker round!
+            const clearedScores = { ...nextScores };
+            tied.forEach(idx => delete clearedScores[idx]);
+            nextRo.round = (curRo.round || 1) + 1;
+            nextRo.contenders = tied;
+            nextRo.currentPos = 0;
+            nextRo.scores = clearedScores;
+            state.currentPlayerIndex = tied[0];
+          } else {
+            // Winner determined — compute full ranked turn order
+            const winIdx = tied[0] ?? cList[0] ?? 0;
+            const ordered = state.players.map((_, i) => i).sort((a, b) => {
+              if (a === winIdx) return -1;
+              if (b === winIdx) return 1;
+              const ha = nextHistory[a] || [];
+              const hb = nextHistory[b] || [];
+              const maxLen = Math.max(ha.length, hb.length);
+              for (let r = 0; r < maxLen; r++) {
+                const va = ha[r] ?? -1;
+                const vb = hb[r] ?? -1;
+                if (vb !== va) return vb - va;
+              }
+              return a - b;
+            });
+            nextRo.winnerIndex = winIdx;
+            nextRo.orderedIndices = ordered;
+            state.currentPlayerIndex = state.online.room?.hostSlot ?? 0;
+          }
+        }
+
+        state.online.rollOff = nextRo;
+        await pushOnlineState();
+      };
+
+      // Reset click handlers cleanly before binding current turn
+      btnRoll.onclick = null;
+      diceTap.onclick = null;
+      btnStart.onclick = null;
+
+      if (isFinished) {
+        const winPlayer = players[ro.winnerIndex] || players[0];
+        const winSc = scores[ro.winnerIndex];
+        currentBanner.innerHTML = `<span class="text-amber-300">🏆 ${escapeHtml(winPlayer?.name || '')} (${winSc ? `${winSc.d1} + ${winSc.d2} = ${winSc.total}` : ''}) — ${t('rollOffWinner')}</span>`;
+        btnRoll.classList.add('hidden');
+        if (state.online.isHost) {
+          btnStart.classList.remove('hidden');
+          btnStart.onclick = finishOnlineRollOff;
+          state.online.rollOffTimer = setTimeout(finishOnlineRollOff, 2600);
+        } else {
+          btnStart.classList.add('hidden');
+        }
+        return;
+      }
+
+      btnStart.classList.add('hidden');
+      btnRoll.classList.remove('hidden');
+
+      if (!activePlayer) return;
+      currentBanner.innerHTML = `
+        <span class="char-shaped-avatar w-6 h-6 inline-flex items-center justify-center">${getPlayerCharSVG(activePlayer)}</span>
+        <span>${escapeHtml(activePlayer.name)}</span>
+      `;
+
+      const isMyRoll = activePlayer.id === state.online.mySlot && !activePlayer.isBot && !activePlayer.autoPlay;
+      const isBotRoll = Boolean(activePlayer.isBot || activePlayer.autoPlay);
+
+      if (isMyRoll) {
+        btnRoll.disabled = false;
+        btnRoll.textContent = `🎲 ${t('rollOffBtnRoll')} — ${activePlayer.name}`;
+        btnRoll.onclick = performOnlineRollStep;
+        diceTap.onclick = performOnlineRollStep;
+      } else {
+        btnRoll.disabled = true;
+        btnRoll.textContent = `⏳ ${t('rollOffWaiting')} (${activePlayer.name})...`;
+        if (isBotRoll && state.online.isHost) {
+          state.online.rollOffTimer = setTimeout(performOnlineRollStep, 650);
+        }
       }
     }
 
@@ -12037,18 +12315,30 @@
       dom.tradeObserverBar.classList.add('hidden');
       dom.tradeBuilderView.classList.remove('hidden');
       dom.tradeReviewView.classList.add('hidden');
+      document.getElementById('btnOpenFullCounter')?.classList.add('hidden');
+      state.trade.proposerId = null;
       dom.tradeModal.classList.remove('hidden');
 
       renderTradeBuilder();
     }
 
+    function getTradeProposer() {
+      if (state.trade.proposerId != null) {
+        const found = state.players.find(p => p.id === state.trade.proposerId && !p.bankrupt);
+        if (found) return found;
+      }
+      return getCurrentPlayer();
+    }
+
     function closeTradeModal(resolvedResult = false) {
       state.trade.open = false;
+      state.trade.proposerId = null;
       state.trade.pendingOffer = null;
       state.trade.lastAICounter = null;
       state.inBotOffer = false;
       dom.incomingNegPanel.classList.add('hidden');
       dom.incomingBotReply.classList.add('hidden');
+      document.getElementById('btnOpenFullCounter')?.classList.add('hidden');
       dom.tradeSenderWaitBar.classList.add('hidden');
       dom.tradeObserverBar.classList.add('hidden');
       dom.tradeReviewActions.classList.remove('hidden');
@@ -12061,7 +12351,7 @@
     }
 
     function renderTradeBuilder() {
-      const current = getCurrentPlayer();
+      const current = getTradeProposer();
       if (!current) return;
       const others = state.players.filter(p => !p.bankrupt && p.id !== current.id);
       if (others.length === 0) { closeTradeModal(); return; }
@@ -12262,7 +12552,7 @@
     }
 
     function updateTradeSummary() {
-      const current = getCurrentPlayer();
+      const current = getTradeProposer();
       const target = state.players.find(p => p.id === state.trade.targetId);
       if (!current || !target) return;
 
@@ -12788,6 +13078,7 @@
 
         dom.incomingBotReply.classList.add('hidden');
         dom.incomingNegPanel.classList.toggle('hidden', (offer.requestCash || 0) > 0);
+        document.getElementById('btnOpenFullCounter')?.classList.remove('hidden');
         if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = t('incomingTradeTitle');
         dom.tradeReviewActions.classList.remove('hidden');
         dom.tradeSenderWaitBar.classList.add('hidden');
@@ -12878,7 +13169,7 @@
     }
 
     async function handleSubmitTrade() {
-      const fromPlayer = getCurrentPlayer();
+      const fromPlayer = getTradeProposer();
       const toPlayer = state.players.find(p => p.id === state.trade.targetId);
       if (!fromPlayer || !toPlayer) return;
 
@@ -14311,6 +14602,11 @@
         };
         state.online.lastMoveAnimId = mvAnimId;
 
+        // Broadcast dice + hop animation immediately so online friends watch the pawn hop live in real time!
+        if (state.online.active) {
+          pushOnlineState();
+        }
+
         const landedTile = BOARD_TILES[player.position];
         await resolveLandingTile(player, landedTile);
 
@@ -15290,6 +15586,36 @@
       document.getElementById('btnIncomingMinus10')?.addEventListener('click', () => stepIncomingCash(-10));
       document.getElementById('btnIncomingPlus10')?.addEventListener('click', () => stepIncomingCash(10));
       document.getElementById('btnIncomingPlus50')?.addEventListener('click', () => stepIncomingCash(50));
+
+      document.getElementById('btnOpenFullCounter')?.addEventListener('click', () => {
+        const offer = state.trade.pendingOffer;
+        if (!offer || !state.inBotOffer) return;
+        SoundFX.click();
+        const bot = offer.fromPlayer;
+        const human = offer.toPlayer;
+        state.trade.proposerId = human.id;
+        state.trade.targetId = bot.id;
+        state.trade.offerCities = new Set(offer.requestCities || []);
+        state.trade.requestCities = new Set(offer.offerCities || []);
+        if ((offer.requestCash || 0) > 0) {
+          state.trade.cashMode = 'offer';
+          state.trade.offerCash = offer.requestCash;
+          state.trade.requestCash = 0;
+        } else {
+          state.trade.cashMode = 'request';
+          state.trade.requestCash = offer.offerCash || 0;
+          state.trade.offerCash = 0;
+        }
+        state.trade.lastAICounter = null;
+        dom.aiNegotiationBox.classList.add('hidden');
+        dom.incomingNegPanel.classList.add('hidden');
+        dom.incomingBotReply.classList.add('hidden');
+        document.getElementById('btnOpenFullCounter')?.classList.add('hidden');
+        dom.tradeReviewView.classList.add('hidden');
+        dom.tradeBuilderView.classList.remove('hidden');
+        if (dom.tradeModalTitleText) dom.tradeModalTitleText.textContent = t('tradeModalTitle');
+        renderTradeBuilder();
+      });
 
       dom.btnSendPriceCounter.addEventListener('click', () => {
         const offer = state.trade.pendingOffer;
