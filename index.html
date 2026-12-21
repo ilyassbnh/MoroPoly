@@ -2526,7 +2526,7 @@
 
                         <!-- Primary Roll Dice Action (Always on Physical Right for Right-Hand Thumb!) -->
                         <button id="btnRollDice" type="button"
-                          class="btn-game px-3.5 sm:px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/25 border border-emerald-400/40 flex items-center justify-center gap-1.5">
+                          class="btn-game px-3.5 sm:px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm shadow-lg shadow-emerald-600/25 border border-emerald-400/40 flex items-center justify-center gap-1.5">
                           <span id="rollDiceIcon">🎲</span>
                           <span id="rollDiceLabel" class="truncate">ارمي النرد</span>
                         </button>
@@ -5537,7 +5537,7 @@
       };
       setAria('#btnThemeToggle', t('ariaThemeToggle'));
       setAria('#btnSetupThemeToggle', t('ariaThemeToggle'));
-      setAria('#btnLangSwitch', t('ariaLangSwitch'));
+      if (dom.btnLangSwitch) dom.btnLangSwitch.setAttribute('title', t('ariaLangSwitch'));
       setAria('#btnCamera3D', t('ariaViewToggle'));
       setAria('#btnRules', t('btnRules'));
       setAria('#btnSound', SoundFX.enabled ? t('btnSoundOn') : t('btnSoundOff'));
@@ -8714,6 +8714,7 @@
     }
 
     function finalizeRemoteGameApply(room, g, enteredPlaying, prevGameOver) {
+      ensureBoardMounted();
       state.players = (g.players || []).map(p => ({
         ...p,
         name: localizePlayerName(p.name, Boolean(p.isBot))
@@ -10588,7 +10589,6 @@
         card.id = `tile-${tile.id}`;
         card.setAttribute('role', 'button');
         card.tabIndex = 0;
-        card.setAttribute('aria-label', `${getTileName(tile)}${isBuyableTile(tile) ? ' ' + formatMAD(tile.price) : ''}`);
         const hasTileIcon = tile.type !== 'property' && Boolean(tile.icon);
         card.className = hasTileIcon ? 'tile-card tile-has-icon' : 'tile-card';
         card.style.gridRow = String(tile.row);
@@ -14792,6 +14792,7 @@
     }
 
     async function startNewGame() {
+      ensureBoardMounted();
       if (state.online.active) {
         leaveOnlineRoom();
       }
@@ -15710,6 +15711,20 @@
       });
     }
 
+    let boardMounted = false;
+    function ensureBoardMounted() {
+      if (boardMounted) return;
+      boardMounted = true;
+      buildDiceCubeDOM(dom.dieCube1);
+      buildDiceCubeDOM(dom.dieCube2);
+      setDiceCubeFace(dom.dieCube1, 6);
+      setDiceCubeFace(dom.dieCube2, 5);
+      buildBoardDOM();
+      syncResponsiveLayout(true);
+      renderInspector();
+      renderTradeHistory();
+    }
+
     function init() {
       applyTheme(currentTheme, false);
       renderSetupPlayerInputs();
@@ -15734,20 +15749,8 @@
         urlRoom = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
       } catch (_) { }
 
-      const mountBoardAndUI = () => {
-        buildDiceCubeDOM(dom.dieCube1);
-        buildDiceCubeDOM(dom.dieCube2);
-        setDiceCubeFace(dom.dieCube1, 6);
-        setDiceCubeFace(dom.dieCube2, 5);
-        buildBoardDOM();
-        applyLanguage(currentLang, false);
-        syncResponsiveLayout(true);
-        renderInspector();
-        renderTradeHistory();
-      };
-
       if (urlRoom && urlRoom.length >= 4) {
-        mountBoardAndUI();
+        ensureBoardMounted();
         setSetupMode('online');
         if (dom.onlineJoinCodeInput) dom.onlineJoinCodeInput.value = urlRoom;
         const lastRoom = getStorageWithMigration('darelmal_last_room', 'moropoly_last_room');
@@ -15755,8 +15758,11 @@
           joinOnlineRoom(urlRoom, true);
         }
       } else {
-        // Yield a frame so the setup modal paints immediately before building the 40-tile board DOM
-        requestAnimationFrame(() => setTimeout(mountBoardAndUI, 0));
+        // Defer 40-tile board DOM construction until first user interaction or post-load idle
+        const triggerMount = () => ensureBoardMounted();
+        window.addEventListener('pointerdown', triggerMount, { once: true, passive: true });
+        window.addEventListener('keydown', triggerMount, { once: true, passive: true });
+        setTimeout(triggerMount, 6500);
       }
       // Initialize AdMob + Google Play Billing bridge (native Android/iOS) & register PWA Service Worker
       NativeMonetization.init();
