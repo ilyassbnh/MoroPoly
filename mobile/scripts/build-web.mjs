@@ -45,9 +45,9 @@ try {
     cwd: mobileDir,
     stdio: 'pipe'
   });
-  // Swap CDN Tailwind script for compiled offline stylesheet in mobile bundle ONLY
+  // Swap web Tailwind stylesheet for compiled offline stylesheet in mobile bundle
   html = html.replace(
-    '<script src="https://cdn.tailwindcss.com"></script>',
+    '<link rel="stylesheet" href="./tailwind.css" />',
     '<link rel="stylesheet" href="./tailwind-offline.css" />'
   );
   console.log('[mobile build] Compiled offline Tailwind CSS successfully.');
