@@ -8855,10 +8855,11 @@
       }
 
       renderBoardHighlights();
-      renderPlayersAndControls();
-      renderInspector();
-      renderTradeHistory();
       if (state.online.rollOff && state.online.rollOff.active) {
+        if (typeof stopOnlineTurnInactivityTimer === 'function') stopOnlineTurnInactivityTimer();
+        setDiceVisualMode(false);
+        if (dom.btnRollDice) dom.btnRollDice.disabled = true;
+        if (dom.btnEndTurn) dom.btnEndTurn.disabled = true;
         syncOnlineRollOffUI();
         return;
       } else {
@@ -8868,6 +8869,9 @@
           rollModal.classList.add('hidden');
         }
       }
+      renderPlayersAndControls();
+      renderInspector();
+      renderTradeHistory();
       syncOnlinePendingTradeUI();
       syncOnlineAuctionUI();
 
@@ -11887,7 +11891,24 @@
       const current = getCurrentPlayer();
       if (state.online.active && current && isLocalHumanTurn(current) && !current.autoPlay) {
         onlineTurnDeadlineAt = Date.now() + ONLINE_TURN_TIMEOUT_MS;
+        if (dom.onlineTurnCountdownPill) {
+          dom.onlineTurnCountdownPill.classList.add('hidden');
+        }
       }
+    }
+
+    // Any real screen touch, click, slider drag, or keypress resets the 30s inactivity timer!
+    if (typeof window !== 'undefined') {
+      let lastTouchResetMs = 0;
+      const onPlayerTouchActivity = () => {
+        const now = Date.now();
+        if (now - lastTouchResetMs < 400) return;
+        lastTouchResetMs = now;
+        resetOnlineTurnDeadline();
+      };
+      ['pointerdown', 'touchstart', 'keydown', 'input'].forEach(ev => {
+        window.addEventListener(ev, onPlayerTouchActivity, { passive: true, capture: true });
+      });
     }
 
     function triggerOnlineInactivityAutoPlay() {
@@ -11933,6 +11954,7 @@
       if (
         !state.online.active ||
         state.online.status !== 'playing' ||
+        (state.online.rollOff && state.online.rollOff.active) ||
         state.gameOver ||
         state.inAuction ||
         state.online.activeAuction ||
@@ -11961,7 +11983,8 @@
       const remSec = Math.ceil(remMs / 1000);
 
       if (dom.onlineTurnCountdownPill) {
-        if (isMine) {
+        // Show countdown pill only after 10s of untouched inactivity so active play feels calm
+        if (isMine && remSec <= 20) {
           dom.onlineTurnCountdownPill.classList.remove('hidden');
           dom.onlineTurnCountdownPill.textContent = `⏳ ${remSec}${t('secUnit')}`;
           dom.onlineTurnCountdownPill.className = `text-[10px] font-black px-1.5 py-0.5 rounded-full border shrink-0 transition-colors ${
@@ -11985,6 +12008,7 @@
       if (
         !state.online.active ||
         state.online.status !== 'playing' ||
+        (state.online.rollOff && state.online.rollOff.active) ||
         state.gameOver ||
         state.inAuction ||
         state.online.activeAuction ||
@@ -12012,7 +12036,8 @@
       const key = `${state.round}:${current.id}:${state.hasRolled ? 1 : 0}:${state.extraRollPending ? 1 : 0}:${state.inCityCardModal ? 1 : 0}:${state.online.version}`;
       if (forceReset || key !== onlineTurnTimerKey) {
         onlineTurnTimerKey = key;
-        onlineTurnDeadlineAt = Date.now() + (isMine ? ONLINE_TURN_TIMEOUT_MS : ONLINE_TURN_TIMEOUT_MS + 3500);
+        // Active player's own device enforces exact 30s no-touch timeout; Host keeps a generous 75s remote fallback
+        onlineTurnDeadlineAt = Date.now() + (isMine ? ONLINE_TURN_TIMEOUT_MS : ONLINE_TURN_TIMEOUT_MS + 45000);
       }
 
       if (!onlineTurnTimerInterval) {

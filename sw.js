@@ -1,5 +1,5 @@
 // Dar El Mal — Service Worker (Offline Play & Fast Asset Cache)
-const CACHE_NAME = 'darelmal-v3';
+const CACHE_NAME = 'darelmal-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
