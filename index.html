@@ -6245,6 +6245,7 @@
       let adFree = false;
       let lastInterstitialMs = 0;
       let bannerVisible = false;
+      let wantLobbyBanner = false;
       let interstitialReady = false;
       let rewardedReady = false;
       let matchDebtRescueAdsUsed = 0;
@@ -6404,9 +6405,12 @@
 
       async function showLobbyBanner() {
         if (!isNative() || adFree || bannerVisible) return;
+        const setupEl = document.getElementById('setupModal');
+        if (!setupEl || setupEl.classList.contains('hidden')) return;
         const admob = getAdMobPlugin();
         const units = getUnitIds();
         if (!admob || !units.bannerId) return;
+        wantLobbyBanner = true;
         try {
           await admob.showBanner({
             adId: units.bannerId,
@@ -6415,16 +6419,28 @@
             margin: 0,
             isTesting: Boolean(getConfig().testingMode)
           });
+          if (!wantLobbyBanner || adFree || setupEl.classList.contains('hidden')) {
+            bannerVisible = false;
+            await admob.removeBanner().catch(() => admob.hideBanner().catch(() => {}));
+            return;
+          }
           bannerVisible = true;
+          setupEl.style.paddingBottom = '68px';
         } catch (_) { }
       }
 
       async function hideLobbyBanner() {
-        if (!bannerVisible) return;
-        const admob = getAdMobPlugin();
+        wantLobbyBanner = false;
         bannerVisible = false;
+        const setupEl = document.getElementById('setupModal');
+        if (setupEl) setupEl.style.paddingBottom = '';
+        const admob = getAdMobPlugin();
         if (!admob) return;
-        try { await admob.hideBanner(); } catch (_) { }
+        try {
+          await admob.removeBanner();
+        } catch (_) {
+          try { await admob.hideBanner(); } catch (_) { }
+        }
       }
 
       async function showInterstitial(placement = 'match_end') {
@@ -8709,6 +8725,7 @@
       if (g.centerPrompt) dom.centerPrompt.textContent = g.centerPrompt;
 
       if (enteredPlaying) {
+        NativeMonetization.onMatchStart();
         dom.setupModal.classList.add('hidden');
         state.expandedPlayerId = state.online.mySlot >= 0 ? state.online.mySlot : 0;
         if (Array.isArray(g.openingRollOrder) && g.openingRollOrder.length > 0) {
