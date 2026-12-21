@@ -11,7 +11,6 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>دار المال — إمبراطورية المدن المغربية</title>
-  <script src="./monetization-config.js"></script>
   <!-- Google AdSense (Web browsers only; loads on first interaction or idle so PageSpeed stays fast) -->
   <script>
     if (!window.Capacitor && location.protocol !== 'file:' && location.hostname !== 'localhost') {
@@ -2428,7 +2427,7 @@
             <div id="dealSummaryBody" class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 text-[10.5px]"></div>
           </div>
           <div class="board-3d-viewport">
-            <div id="boardSlab3D" class="board-3d-slab">
+            <div id="boardSlab3D" class="board-3d-slab" style="visibility:hidden">
               <div id="boardGrid" class="board-grid">
                 <!-- 36 tiles injected dynamically around the 9x7 central hub -->
                 <div id="boardCenter"
@@ -3740,6 +3739,7 @@
     </form>
   </div>
 
+  <script src="./monetization-config.js"></script>
   <script>
     // =========================================================================
     // COOKIES, LIGHT/DARK THEME, MULTI-LANGUAGE (AR / FR / EN) & TUTORIAL
@@ -15723,6 +15723,7 @@
       setDiceCubeFace(dom.dieCube2, 5);
       buildBoardDOM();
       syncResponsiveLayout(true);
+      if (dom.boardSlab3D) dom.boardSlab3D.style.visibility = '';
       renderInspector();
       renderTradeHistory();
     }
