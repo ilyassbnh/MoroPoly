@@ -39,7 +39,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=optional"
     rel="stylesheet" media="print" onload="this.media='all'" />
   <noscript>
     <link
@@ -326,14 +326,13 @@
       pointer-events: none;
     }
 
-    /* Soft ambient table shadow under board */
+    /* Soft ambient table shadow under board (avoid expensive full-board GPU blur filter) */
     .board-3d-slab::after {
       content: '';
       position: absolute;
-      inset: 12px;
+      inset: 14px;
       transform: translateZ(-22px);
-      background-color: rgba(0, 0, 0, 0.65);
-      filter: blur(22px);
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.52) 0%, rgba(0, 0, 0, 0) 72%);
       border-radius: 28px;
       pointer-events: none;
       z-index: -1;
@@ -496,14 +495,19 @@
         0 4px 8px rgba(0, 0, 0, 0.55),
         inset 0 1px 0 rgba(255, 255, 255, 0.1);
       overflow: visible;
-      transform-style: preserve-3d;
-      transform: translateZ(4px);
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+      transform-style: flat;
+      transform: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
       cursor: pointer;
       user-select: none;
       touch-action: manipulation;
       min-height: 0;
       min-width: 0;
+    }
+
+    html[data-view="3d"] .tile-card {
+      transform-style: preserve-3d;
+      transform: translateZ(4px);
     }
 
     .tile-card:hover {
@@ -544,8 +548,11 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 3px;
-      transform-style: preserve-3d;
       box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-view="3d"] .tile-color-bar {
+      transform-style: preserve-3d;
     }
 
     @media (min-width: 768px) {
@@ -639,9 +646,8 @@
       width: 68%;
       height: 24%;
       border-radius: 9999px;
-      background-color: rgba(0, 0, 0, 0.58);
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 75%);
       transform: translateZ(1px);
-      filter: blur(2px);
     }
 
     /* Shaped 3D Character Figurine — NO circular base, NO circle border around it */
@@ -657,12 +663,13 @@
       transform-origin: bottom center;
       transform: translateZ(7px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-3px);
       line-height: 1;
-      filter:
-        drop-shadow(0 0 1.4px #ffffff) drop-shadow(0 0 2.5px var(--pawn-color, #f59e0b)) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.78));
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.72));
     }
 
     .pawn-3d.pawn-active .pawn-3d-figure {
+      filter: drop-shadow(0 0 2px #fef08a) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.78));
       animation: pawnFloat3D 1.35s ease-in-out infinite;
+      will-change: transform;
     }
 
     .pawn-3d.pawn-spotlight .pawn-3d-figure {
@@ -713,14 +720,10 @@
       0%,
       100% {
         transform: translateZ(8px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-4px) scale(1.08);
-        filter:
-          drop-shadow(0 0 1.6px #fef08a) drop-shadow(0 0 4.5px var(--pawn-color, #f59e0b)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.8));
       }
 
       50% {
         transform: translateZ(15px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-8px) scale(1.16);
-        filter:
-          drop-shadow(0 0 2px #fef08a) drop-shadow(0 0 8px var(--pawn-color, #fbbf24)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.65));
       }
     }
 
@@ -2304,7 +2307,7 @@
   <div id="app" class="flex flex-col max-w-[1680px] mx-auto gap-1.5 sm:gap-2">
 
     <!-- Compact Single-Row Top Header (Mobile-First Clean Fit) -->
-    <header id="appHeader" class="shrink-0 flex items-center justify-between gap-1.5 sm:gap-2 bg-slate-900/88 backdrop-blur-md border border-slate-700/65 rounded-xl sm:rounded-2xl px-2 sm:px-3.5 py-1.5 sm:py-2 shadow-lg overflow-hidden">
+    <header id="appHeader" class="shrink-0 flex items-center justify-between gap-1.5 sm:gap-2 bg-slate-900/95 sm:bg-slate-900/88 sm:backdrop-blur-md border border-slate-700/65 rounded-xl sm:rounded-2xl px-2 sm:px-3.5 py-1.5 sm:py-2 shadow-lg overflow-hidden">
       <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1">
         <div class="hidden sm:flex w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/50 items-center justify-center shrink-0">
           <svg class="w-6 h-6 text-amber-400" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -2568,7 +2571,7 @@
 
         <!-- Phone Portrait Organized Bottom Command Dock (Zero-Scroll Ergonomic Thumb Zone) -->
         <div id="mobileCommandDock"
-          class="hidden shrink-0 bg-slate-900/92 backdrop-blur-md border border-slate-700/75 rounded-2xl p-2 shadow-xl flex-col gap-1.5">
+          class="hidden shrink-0 bg-slate-900/96 sm:bg-slate-900/92 sm:backdrop-blur-md border border-slate-700/75 rounded-2xl p-2 shadow-xl flex-col gap-1.5">
           <div id="mobileDockInspectorSlot" class="w-full"></div>
           <div id="mobileDockActionsSlot" class="w-full empty:hidden"></div>
           <div id="mobileDockPrimarySlot" class="w-full"></div>
@@ -10140,6 +10143,7 @@
       let active = false;
       let dropping = false;
       let dropStartMs = 0;
+      let lastIdleDrawMs = 0;
 
       function compileShader(gl, type, src) {
         const sh = gl.createShader(type);
@@ -10156,7 +10160,7 @@
         if (!shellEl) return false;
         const canvas = document.createElement('canvas');
         canvas.className = 'die-webgl-canvas';
-        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const dpr = Math.min(window.innerWidth < 768 ? 1.5 : 2, window.devicePixelRatio || 1);
         const px = Math.round(78 * dpr);
         canvas.width = px;
         canvas.height = px;
@@ -10243,6 +10247,12 @@
           rafId = null;
           return;
         }
+        // Throttle idle floating dice to ~30fps on mobile to save GPU/battery; full 60fps when dropping
+        if (!dropping && nowMs - lastIdleDrawMs < 32) {
+          rafId = requestAnimationFrame(loop);
+          return;
+        }
+        lastIdleDrawMs = nowMs;
         for (let i = 0; i < instances.length; i++) {
           renderOne(instances[i], nowMs);
         }
