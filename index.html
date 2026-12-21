@@ -733,6 +733,46 @@
         0 0 24px rgba(245, 158, 11, 0.65) !important;
     }
 
+    /* Optional Performance Mode (Settings -> Performance Mode) for older phones & battery saving */
+    html[data-perf="lite"] *,
+    html[data-perf="lite"] *::before,
+    html[data-perf="lite"] *::after {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+
+    html[data-perf="lite"]:not([data-view="3d"]) .board-3d-slab,
+    html[data-perf="lite"]:not([data-view="3d"]) .board-grid,
+    html[data-perf="lite"]:not([data-view="3d"]) .board-center,
+    html[data-perf="lite"]:not([data-view="3d"]) .tile-card,
+    html[data-perf="lite"]:not([data-view="3d"]) .tile-color-bar,
+    html[data-perf="lite"]:not([data-view="3d"]) .tokens-3d-layer,
+    html[data-perf="lite"]:not([data-view="3d"]) .pawn-3d {
+      transform-style: flat !important;
+    }
+
+    html[data-perf="lite"]:not([data-view="3d"]) .tile-card {
+      transform: none !important;
+      box-shadow: 0 1px 0 #070c17 !important;
+    }
+
+    html[data-perf="lite"] .board-3d-slab::after {
+      display: none !important;
+    }
+
+    html[data-perf="lite"] #diceTapArea.dice-mode-3d .die-float-shadow,
+    html[data-perf="lite"] #diceTapArea.dice-mode-3d #die3dShell1,
+    html[data-perf="lite"] #diceTapArea.dice-mode-3d #die3dShell2,
+    html[data-perf="lite"] #diceFloatHint {
+      animation: none !important;
+    }
+
+    html[data-perf="lite"] .pawn-3d.pawn-active .char-svg-icon {
+      animation: none !important;
+      transform: translate3d(0, -4px, 0) scale(1.12);
+      will-change: auto;
+    }
+
     /* Shaped Moroccan Character SVG Icon (fills figurine cleanly) */
     .char-svg-icon {
       width: 100%;
@@ -3419,6 +3459,10 @@
           <span id="lblReduceMotion" data-i18n="settingsReduceMotion">تقليل حركة الكاميرا والزووم</span>
           <input id="chkReduceMotion" type="checkbox" class="w-4 h-4 accent-amber-400 rounded cursor-pointer" />
         </label>
+        <label class="flex items-center justify-between gap-2 text-[11px] font-bold text-emerald-200 cursor-pointer py-1 border-t border-slate-800/80 pt-2">
+          <span id="lblPerfMode" data-i18n="settingsPerfMode">⚡ وضع الأداء (للهواتف الضعيفة والبطارية)</span>
+          <input id="chkPerfMode" type="checkbox" class="w-4 h-4 accent-emerald-400 rounded cursor-pointer" />
+        </label>
       </div>
 
       <!-- Keyboard Shortcuts Quick Reference -->
@@ -4199,6 +4243,7 @@
         settingsShakeStrength: 'قوة اهتزاز الكاميرا',
         settingsReduceFlash: 'تقليل الوميض',
         settingsReduceMotion: 'تقليل حركة الكاميرا والزووم',
+        settingsPerfMode: '⚡ وضع الأداء (للهواتف الضعيفة والبطارية)',
         settingsKeysSection: 'اختصارات لوحة المفاتيح',
         settingsKeyRoll: 'رمي النرد',
         settingsKeyEnd: 'إنهاء الدور',
@@ -4662,6 +4707,7 @@
         settingsShakeStrength: 'Intensité des secousses',
         settingsReduceFlash: 'Réduire les flashs',
         settingsReduceMotion: 'Réduire les mouvements et zooms',
+        settingsPerfMode: '⚡ Mode Performance (téléphones modestes & batterie)',
         settingsKeysSection: 'Raccourcis clavier',
         settingsKeyRoll: 'Lancer les dés',
         settingsKeyEnd: 'Fin du tour',
@@ -5125,6 +5171,7 @@
         settingsShakeStrength: 'Camera Shake Strength',
         settingsReduceFlash: 'Reduce Flashing',
         settingsReduceMotion: 'Reduce Camera Motion & Zoom',
+        settingsPerfMode: '⚡ Performance Mode (low-end phones & battery)',
         settingsKeysSection: 'Keyboard Shortcuts',
         settingsKeyRoll: 'Roll Dice',
         settingsKeyEnd: 'End Turn',
@@ -10242,6 +10289,14 @@
 
       function loop(nowMs) {
         if ((!active && !dropping) || document.hidden) {
+          rafId = null;
+          return;
+        }
+        // In Performance Mode, render one crisp static 3D frame while waiting to roll, and animate full 60fps when dropping
+        if (!dropping && document.documentElement.dataset.perf === 'lite') {
+          for (let i = 0; i < instances.length; i++) {
+            renderOne(instances[i], 1400);
+          }
           rafId = null;
           return;
         }
@@ -15518,7 +15573,23 @@
         const slShake = document.getElementById('sliderShakeStrength');
         const chkFlash = document.getElementById('chkReduceFlash');
         const chkMotion = document.getElementById('chkReduceMotion');
+        const chkPerf = document.getElementById('chkPerfMode');
         if (!btnOpen || !modal) return;
+
+        const applyPerfMode = (enabled, persist = true) => {
+          const on = Boolean(enabled);
+          if (on) document.documentElement.dataset.perf = 'lite';
+          else delete document.documentElement.dataset.perf;
+          if (persist) {
+            try { localStorage.setItem('darelmal_perf_mode', on ? '1' : '0'); } catch (_) { }
+          }
+          if (!on && dom.diceTapArea?.classList.contains('dice-mode-3d') && typeof WebGLDice3D !== 'undefined') {
+            WebGLDice3D.setActive(true, false);
+          }
+        };
+        try {
+          if (localStorage.getItem('darelmal_perf_mode') === '1') applyPerfMode(true, false);
+        } catch (_) { }
 
         let lastFocused = null;
         const syncUI = () => {
@@ -15530,6 +15601,7 @@
           if (slShake) { slShake.value = String(Math.round(fp.shakeStrength * 100)); document.getElementById('valShakeStrength').textContent = `${slShake.value}%`; }
           if (chkFlash) chkFlash.checked = Boolean(fp.reduceFlash);
           if (chkMotion) chkMotion.checked = Boolean(fp.reduceMotion);
+          if (chkPerf) chkPerf.checked = document.documentElement.dataset.perf === 'lite';
         };
 
         const openSettings = () => {
@@ -15590,6 +15662,7 @@
         slShake?.addEventListener('change', () => GameFeel.addTrauma(0.32));
         chkFlash?.addEventListener('change', () => { SoundFX.click(); GameFeel.setReduceFlash(chkFlash.checked); });
         chkMotion?.addEventListener('change', () => { SoundFX.click(); GameFeel.setReduceMotion(chkMotion.checked); });
+        chkPerf?.addEventListener('change', () => { SoundFX.click(); applyPerfMode(chkPerf.checked, true); });
         document.getElementById('btnRemoveAds')?.addEventListener('click', () => {
           SoundFX.click();
           NativeMonetization.purchaseRemoveAds();
