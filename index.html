@@ -289,27 +289,33 @@
       width: 100%;
       max-width: 920px;
       aspect-ratio: 1 / 1;
-      transform-style: preserve-3d;
-      transform: translate3d(var(--cam-tx), var(--cam-ty), 0) rotateX(var(--board-tilt)) rotateZ(var(--board-rot-z)) scale(calc(var(--board-scale) * var(--cam-zoom)));
-      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: transform;
+      transform-style: flat;
+      transform: translate3d(var(--cam-tx), var(--cam-ty), 0) scale(calc(var(--board-scale) * var(--cam-zoom)));
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       border-radius: 20px;
       padding: 7px;
       background-color: #111b30;
       border: 2px solid rgba(245, 158, 11, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+    }
+
+    html[data-view="3d"] .board-3d-slab {
+      transform-style: preserve-3d;
+      transform: translate3d(var(--cam-tx), var(--cam-ty), 0) rotateX(var(--board-tilt)) rotateZ(var(--board-rot-z)) scale(calc(var(--board-scale) * var(--cam-zoom)));
+      will-change: transform;
       box-shadow:
         0 20px 42px rgba(0, 0, 0, 0.78),
         0 8px 16px rgba(0, 0, 0, 0.65),
         inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      flex-shrink: 0;
     }
 
     .board-3d-slab.cam-following {
       transition: transform 0.23s cubic-bezier(0.25, 0.88, 0.35, 1);
     }
 
-    /* 3D Extruded Table Front Lip (Real depth edge) */
-    .board-3d-slab::before {
+    /* 3D Extruded Table Front Lip (Real depth edge — 3D view only) */
+    html[data-view="3d"] .board-3d-slab::before {
       content: '';
       position: absolute;
       left: 6px;
@@ -326,8 +332,8 @@
       pointer-events: none;
     }
 
-    /* Soft ambient table shadow under board (avoid expensive full-board GPU blur filter) */
-    .board-3d-slab::after {
+    /* Soft ambient table shadow under board (3D view only) */
+    html[data-view="3d"] .board-3d-slab::after {
       content: '';
       position: absolute;
       inset: 14px;
@@ -347,6 +353,10 @@
       gap: 2.5px;
       width: 100%;
       height: 100%;
+      transform-style: flat;
+    }
+
+    html[data-view="3d"] .board-grid {
       transform-style: preserve-3d;
     }
 
@@ -362,6 +372,11 @@
       grid-row: 2 / 11;
       border-radius: 14px;
       border: 1.5px solid rgba(245, 158, 11, 0.3);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.45);
+      transform-style: flat;
+    }
+
+    html[data-view="3d"] .board-center {
       box-shadow:
         inset 0 0 36px rgba(0, 0, 0, 0.65),
         0 8px 20px rgba(0, 0, 0, 0.45);
@@ -626,17 +641,25 @@
       gap: 2px;
       padding: 2px 2px 3px;
       pointer-events: none;
-      transform-style: preserve-3d;
+      transform-style: flat;
       z-index: 25;
+    }
+
+    html[data-view="3d"] .tokens-3d-layer {
+      transform-style: preserve-3d;
     }
 
     .pawn-3d {
       position: relative;
-      transform-style: preserve-3d;
+      transform-style: flat;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-view="3d"] .pawn-3d {
+      transform-style: preserve-3d;
     }
 
     /* Subtle ground contact shadow beneath shaped figurine */
@@ -647,6 +670,9 @@
       height: 24%;
       border-radius: 9999px;
       background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 75%);
+    }
+
+    html[data-view="3d"] .pawn-3d-shadow {
       transform: translateZ(1px);
     }
 
@@ -661,14 +687,22 @@
       border-radius: 0 !important;
       box-shadow: none !important;
       transform-origin: bottom center;
-      transform: translateZ(7px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-3px);
+      transform: translateY(-3px);
       line-height: 1;
       filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.72));
     }
 
+    html[data-view="3d"] .pawn-3d-figure {
+      transform: translateZ(7px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-3px);
+    }
+
+    /* Keep --board-tilt static on .pawn-3d-figure; animate ONLY pure GPU transform on .char-svg-icon */
     .pawn-3d.pawn-active .pawn-3d-figure {
       filter: drop-shadow(0 0 2px #fef08a) drop-shadow(0 5px 7px rgba(0, 0, 0, 0.78));
-      animation: pawnFloat3D 1.35s ease-in-out infinite;
+    }
+
+    .pawn-3d.pawn-active .char-svg-icon {
+      animation: pawnFloatPure 1.35s ease-in-out infinite;
       will-change: transform;
     }
 
@@ -678,26 +712,27 @@
         drop-shadow(0 0 2px #fef08a) drop-shadow(0 0 7px var(--pawn-color, #fbbf24)) drop-shadow(0 10px 14px rgba(0, 0, 0, 0.85));
     }
 
-    /* Smooth snappy hop arc for character movement */
-    .pawn-3d.pawn-step .pawn-3d-figure {
-      animation: pawnStepArc 0.16s cubic-bezier(0.25, 0.85, 0.38, 1) forwards;
+    /* Smooth snappy hop arc for character movement (100% GPU composited) */
+    .pawn-3d.pawn-step .char-svg-icon {
+      animation: pawnStepArcPure 0.16s cubic-bezier(0.25, 0.85, 0.38, 1) forwards;
+      will-change: transform;
     }
 
     .pawn-3d.pawn-step .pawn-3d-shadow {
       animation: pawnStepShadow 0.16s ease-in-out forwards;
     }
 
-    @keyframes pawnStepArc {
+    @keyframes pawnStepArcPure {
       0% {
-        transform: translateZ(7px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-3px) scale(1.1, 0.9);
+        transform: translate3d(0, 0, 0) scale(1.1, 0.9);
       }
 
       45% {
-        transform: translateZ(30px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-18px) scale(1.06, 1.18);
+        transform: translate3d(0, -16px, 0) scale(1.06, 1.18);
       }
 
       100% {
-        transform: translateZ(8px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-4px) scale(1.08, 1.08);
+        transform: translate3d(0, -1px, 0) scale(1.06, 1.06);
       }
     }
 
@@ -705,25 +740,25 @@
 
       0%,
       100% {
-        transform: translateZ(1px) scale(1);
+        transform: scale(1);
         opacity: 0.65;
       }
 
       45% {
-        transform: translateZ(1px) scale(0.5);
+        transform: scale(0.5);
         opacity: 0.25;
       }
     }
 
-    @keyframes pawnFloat3D {
+    @keyframes pawnFloatPure {
 
       0%,
       100% {
-        transform: translateZ(8px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-4px) scale(1.08);
+        transform: translate3d(0, -1px, 0) scale(1.05);
       }
 
       50% {
-        transform: translateZ(15px) rotateX(calc(-0.92 * var(--board-tilt))) translateY(-8px) scale(1.16);
+        transform: translate3d(0, -6px, 0) scale(1.13);
       }
     }
 
