@@ -11,6 +11,34 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <title>دار المال — إمبراطورية المدن المغربية</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://darelmal.xyz/" />
+  <meta property="og:title" content="Dar El Mal (دار المال) — Moroccan Cities Board Game" />
+  <meta property="og:description" content="Play Dar El Mal online with friends or offline against smart AI bots. Buy Moroccan cities, build houses and hotels, and negotiate trades." />
+  <meta property="og:image" content="https://darelmal.xyz/icons/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Dar El Mal (دار المال) — Moroccan Cities Board Game" />
+  <meta name="twitter:description" content="Play Dar El Mal online with friends or offline against smart AI bots." />
+  <meta name="twitter:image" content="https://darelmal.xyz/icons/icon-512.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoGame",
+      "name": "Dar El Mal",
+      "alternateName": "دار المال",
+      "url": "https://darelmal.xyz/",
+      "image": "https://darelmal.xyz/icons/icon-512.png",
+      "description": "Moroccan-themed real-estate board game with online multiplayer, AI bots, and 3D dice.",
+      "genre": ["Board Game", "Strategy"],
+      "playMode": ["SinglePlayer", "MultiPlayer"],
+      "inLanguage": ["ar", "fr", "en"],
+      "author": {
+        "@type": "Person",
+        "name": "Ilyass Benhida",
+        "email": "benhida.ilyass@gmail.com"
+      }
+    }
+  </script>
   <!-- Google AdSense (Web browsers only; loads on first interaction or idle so PageSpeed stays fast) -->
   <script>
     if (!window.Capacitor && location.protocol !== 'file:' && location.hostname !== 'localhost') {
@@ -3524,10 +3552,14 @@
             data-i18n="storeRestoreBtn">استعادة</button>
         </div>
         <p id="storeStatusHint" class="hidden text-[10.5px] font-bold text-slate-400"></p>
-        <div class="flex items-center justify-between text-[10.5px] pt-1 border-t border-slate-800/80">
-          <a href="./privacy.html" target="_blank" rel="noopener"
-            class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2"
-            data-i18n="privacyPolicyLink">🔒 سياسة الخصوصية</a>
+        <div class="flex items-center justify-between text-[10.5px] pt-1 border-t border-slate-800/80 gap-2">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <a href="./privacy.html" target="_blank" rel="noopener"
+              class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2"
+              data-i18n="privacyPolicyLink">🔒 سياسة الخصوصية</a>
+            <a href="./terms.html" target="_blank" rel="noopener"
+              class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
+          </div>
           <span class="text-slate-500 font-mono text-[10px]">v1.0 • com.darelmal.app</span>
         </div>
       </div>
