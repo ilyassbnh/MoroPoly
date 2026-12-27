@@ -10349,6 +10349,7 @@
     // --- True Smooth Rounded-Corner 3D Dice Renderer (WebGL SDF Raymarched Solid Ivory Dice) ---
     const WebGLDice3D = (() => {
       const VS_SRC = `
+        precision mediump float;
         attribute vec2 aPos;
         varying vec2 vUv;
         void main() {
@@ -10358,7 +10359,7 @@
       `;
 
       const FS_SRC = `
-        precision highp float;
+        precision mediump float;
         varying vec2 vUv;
         uniform vec3 uRot;
         uniform float uBob;
@@ -10524,7 +10525,7 @@
         canvas.width = px;
         canvas.height = px;
 
-        const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+        const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
         if (!gl) return false;
 
         shellEl.innerHTML = '';
@@ -10532,7 +10533,7 @@
         shellEl.appendChild(canvas);
 
         const existingIdx = instances.findIndex(x => x.shellEl === shellEl);
-        const inst = { shellEl, canvas, gl, prog: null, buf: null, aPos: -1, uRot: null, uBob: null, uScale: null, phase, failed: false };
+        const inst = { shellEl, canvas, gl, prog: null, buf: null, aPos: -1, uRot: null, uBob: null, uScale: null, phase, failed: false, verified: false };
         if (existingIdx >= 0) instances[existingIdx] = inst;
         else instances.push(inst);
         return true;
@@ -10565,8 +10566,19 @@
         return true;
       }
 
+      function fallbackToCSS(inst) {
+        inst.failed = true;
+        inst.shellEl.classList.remove('die-webgl-host');
+        buildCSS3DDieDOM(inst.shellEl);
+        const idx = instances.indexOf(inst);
+        if (idx >= 0) instances.splice(idx, 1);
+      }
+
       function renderOne(inst, nowMs) {
-        if (!ensureCompiled(inst)) return;
+        if (!ensureCompiled(inst)) {
+          fallbackToCSS(inst);
+          return;
+        }
         const { gl, prog, buf, aPos, uRot, uBob, uScale, phase } = inst;
         const t = nowMs * 0.001;
         let rx, ry, rz, bob, scale;
@@ -10599,6 +10611,18 @@
         gl.uniform1f(uBob, bob);
         gl.uniform1f(uScale, scale);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+        // Guard against Android GPU drivers that render a solid opaque quad instead of transparent background
+        if (!inst.verified) {
+          inst.verified = true;
+          try {
+            const corner = new Uint8Array(4);
+            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, corner);
+            if (corner[3] > 15) {
+              fallbackToCSS(inst);
+            }
+          } catch (_) { }
+        }
       }
 
       function loop(nowMs) {
@@ -10640,12 +10664,8 @@
       return { mount, setActive };
     })();
 
-    function build3DDieShellDOM(shellEl, phase = 0) {
+    function buildCSS3DDieDOM(shellEl) {
       if (!shellEl) return;
-      // Use true GPU-raymarched rounded-box 3D dice when WebGL is supported (zero gaps, zero pointy edges!)
-      if (WebGLDice3D.mount(shellEl, phase)) return;
-
-      // Fallback CSS 3D cube if WebGL is unavailable
       shellEl.innerHTML = '';
       ['cx', 'cy', 'cz', 'cd1', 'cd2'].forEach(axis => {
         const core = document.createElement('div');
@@ -10664,6 +10684,15 @@
         populateDiePips(face, faceVal);
         shellEl.appendChild(face);
       }
+    }
+
+    function build3DDieShellDOM(shellEl, phase = 0) {
+      if (!shellEl) return;
+      // Use true GPU-raymarched rounded-box 3D dice when WebGL is supported (zero gaps, zero pointy edges!)
+      if (WebGLDice3D.mount(shellEl, phase)) return;
+
+      // Fallback CSS 3D cube if WebGL is unavailable
+      buildCSS3DDieDOM(shellEl);
     }
 
     function buildDiceCubeDOM(cubeEl) {
