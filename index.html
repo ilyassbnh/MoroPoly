@@ -2819,6 +2819,12 @@
         </button>
       </div>
 
+      <!-- Quick Step-by-Step Interactive Tutorial Trigger -->
+      <button id="btnOpenTutorialSetup" type="button" data-i18n="btnTutorialOpen"
+        class="shrink-0 btn-game w-full py-1.5 px-3 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-200 font-extrabold text-[11.5px] sm:text-xs flex items-center justify-center gap-1.5">
+        🎓 جديد فـ اللعبة؟ تعلّم كيفاش تلعب خطوة بخطوة
+      </button>
+
       <!-- LOCAL MODE SETUP VIEW -->
       <div id="localSetupView" class="flex flex-col gap-2.5 sm:gap-3.5">
         <div class="shrink-0">
@@ -3572,7 +3578,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0.4 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.5 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -3612,9 +3618,70 @@
             class="text-white">3 دورات</strong> 🏷️، رحلة عشوائية لأي مدينة (+200 د.م إلا فتي الانطلاق!) ✈️، درع حماية
           اختياري تستعملو وقت ما بغيتي 🛡️، الإعصار 🌪️، تصريح مرور VIP 🎟️، وصناديق الهدايا 🎁!</li>
       </ul>
-      <button id="btnGotRules" type="button"
-        class="btn-game w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">فهمت، يالاه
-        نلعبو!</button>
+      <div class="flex flex-col gap-2">
+        <button id="btnOpenTutorialFromRules" type="button" data-i18n="tutorialFromRules"
+          class="btn-game w-full py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-black text-xs sm:text-sm">
+          🎓 فتح الشرح المصور خطوة بخطوة (8 خطوات)
+        </button>
+        <button id="btnGotRules" type="button"
+          class="btn-game w-full py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-sm">فهمت، يالاه
+          نلعبو!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 6B: INTERACTIVE STEP-BY-STEP TUTORIAL WIZARD (AR / FR / EN)
+       ======================================================================= -->
+  <div id="tutorialModal" role="dialog" aria-modal="true" aria-labelledby="tutorialModalTitle" style="z-index: 65;"
+    class="fixed inset-0 hidden bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+    <div id="tutorialCard"
+      class="modal-anim bg-slate-900 border border-amber-400/45 rounded-2xl sm:rounded-3xl max-w-lg w-full p-4 sm:p-5 shadow-2xl space-y-3 max-h-[92dvh] flex flex-col overflow-hidden">
+      <div class="shrink-0 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base shrink-0">🎓</span>
+          <div class="min-w-0">
+            <h3 id="tutorialModalTitle" data-i18n="tutorialModalTitle" class="text-sm sm:text-base font-black text-amber-300 truncate">دليل اللعب خطوة بخطوة</h3>
+            <div id="tutorialStepCounter" class="text-[10.5px] font-bold text-slate-400">1 / 8</div>
+          </div>
+        </div>
+        <button id="btnCloseTutorial" type="button" aria-label="Close"
+          class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold shrink-0">✕</button>
+      </div>
+
+      <!-- Progress Bar & Clickable Step Dots -->
+      <div class="shrink-0 space-y-2">
+        <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+          <div id="tutorialProgressBar" class="h-full rounded-full transition-all duration-300" style="width:12.5%; background:linear-gradient(90deg,#fbbf24,#34d399);"></div>
+        </div>
+        <div id="tutorialDots" class="flex items-center justify-center gap-1.5"></div>
+      </div>
+
+      <!-- Scrollable Step Content -->
+      <div class="flex-1 min-h-0 overflow-y-auto space-y-3 pr-0.5">
+        <!-- Interactive Mini-UI Visual Illustration -->
+        <div id="tutorialVisualBox"
+          class="rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 flex flex-col items-center justify-center gap-2 min-h-[120px]"></div>
+
+        <div class="space-y-1.5">
+          <h4 id="tutorialStepHeading" class="text-base sm:text-lg font-black text-white leading-snug"></h4>
+          <p id="tutorialStepDesc" class="text-xs sm:text-[13px] text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <ul id="tutorialBullets" class="space-y-1.5 text-xs text-slate-200"></ul>
+      </div>
+
+      <!-- Navigation Footer -->
+      <div dir="ltr" class="shrink-0 flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+        <button id="btnTutorialPrev" type="button"
+          class="btn-game px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 font-black text-xs sm:text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+          ← السابق
+        </button>
+        <button id="btnTutorialNext" type="button"
+          class="btn-game flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20">
+          التالي →
+        </button>
+      </div>
     </div>
   </div>
 
@@ -4309,6 +4376,13 @@
         settingsReduceFlash: 'تقليل الوميض',
         settingsReduceMotion: 'تقليل حركة الكاميرا والزووم',
         settingsPerfMode: '⚡ وضع الأداء (للهواتف الضعيفة والبطارية)',
+        btnTutorialOpen: '🎓 جديد فـ اللعبة؟ تعلّم كيفاش تلعب خطوة بخطوة',
+        tutorialModalTitle: 'دليل اللعب خطوة بخطوة',
+        tutorialFromRules: '🎓 فتح الشرح المصور خطوة بخطوة (8 خطوات)',
+        tutorialStepOf: 'الخطوة {n} من {total}',
+        tutorialPrev: 'السابق',
+        tutorialNext: 'التالي',
+        tutorialFinish: '🚀 فهمت، يالاه نلعبو!',
         settingsKeysSection: 'اختصارات لوحة المفاتيح',
         settingsKeyRoll: 'رمي النرد',
         settingsKeyEnd: 'إنهاء الدور',
@@ -4774,6 +4848,13 @@
         settingsReduceFlash: 'Réduire les flashs',
         settingsReduceMotion: 'Réduire les mouvements et zooms',
         settingsPerfMode: '⚡ Mode Performance (téléphones modestes & batterie)',
+        btnTutorialOpen: '🎓 Nouveau ? Tutoriel étape par étape',
+        tutorialModalTitle: 'Tutoriel étape par étape',
+        tutorialFromRules: '🎓 Ouvrir le tutoriel visuel (8 étapes)',
+        tutorialStepOf: 'Étape {n} sur {total}',
+        tutorialPrev: 'Précédent',
+        tutorialNext: 'Suivant',
+        tutorialFinish: '🚀 Compris, on joue !',
         settingsKeysSection: 'Raccourcis clavier',
         settingsKeyRoll: 'Lancer les dés',
         settingsKeyEnd: 'Fin du tour',
@@ -5239,6 +5320,13 @@
         settingsReduceFlash: 'Reduce Flashing',
         settingsReduceMotion: 'Reduce Camera Motion & Zoom',
         settingsPerfMode: '⚡ Performance Mode (low-end phones & battery)',
+        btnTutorialOpen: '🎓 New here? Step-by-step Tutorial',
+        tutorialModalTitle: 'Step-by-Step Tutorial',
+        tutorialFromRules: '🎓 Open Visual Step-by-Step Tutorial (8 Steps)',
+        tutorialStepOf: 'Step {n} of {total}',
+        tutorialPrev: 'Previous',
+        tutorialNext: 'Next',
+        tutorialFinish: '🚀 Got it — Let’s Play!',
         settingsKeysSection: 'Keyboard Shortcuts',
         settingsKeyRoll: 'Roll Dice',
         settingsKeyEnd: 'End Turn',
@@ -15493,6 +15581,12 @@
         const typing = tag === 'input' || tag === 'textarea' || e.target?.isContentEditable;
 
         if (e.key === 'Escape') {
+          const tutEl = document.getElementById('tutorialModal');
+          if (tutEl && !tutEl.classList.contains('hidden')) {
+            SoundFX.click();
+            tutEl.classList.add('hidden');
+            return;
+          }
           const settingsEl = document.getElementById('settingsModal');
           if (settingsEl && !settingsEl.classList.contains('hidden')) {
             SoundFX.click();
@@ -15538,7 +15632,8 @@
 
         // Gameplay accelerators when board is active and no modal is open
         const settingsModalEl = document.getElementById('settingsModal');
-        const modalOpen = [dom.setupModal, dom.tradeModal, dom.auctionModal, dom.debtModal, dom.choiceModal, dom.rulesModal, settingsModalEl, dom.eventModal, dom.charPickerModal, dom.cardDrawModal, dom.cityLandingOverlay, document.getElementById('firstPlayerRollModal')]
+        const tutorialModalEl = document.getElementById('tutorialModal');
+        const modalOpen = [dom.setupModal, dom.tradeModal, dom.auctionModal, dom.debtModal, dom.choiceModal, dom.rulesModal, settingsModalEl, tutorialModalEl, dom.eventModal, dom.charPickerModal, dom.cardDrawModal, dom.cityLandingOverlay, document.getElementById('firstPlayerRollModal')]
           .some(m => m && !m.classList.contains('hidden'));
         if (modalOpen) return;
 
@@ -16071,6 +16166,372 @@
       dom.btnRules.addEventListener('click', () => { SoundFX.click(); dom.rulesModal.classList.remove('hidden'); });
       dom.btnCloseRules.addEventListener('click', () => { SoundFX.click(); dom.rulesModal.classList.add('hidden'); });
       dom.btnGotRules.addEventListener('click', () => { SoundFX.click(); dom.rulesModal.classList.add('hidden'); });
+
+      // Hide web-only editorial links inside native Capacitor Android app
+      if (window.Capacitor) {
+        const webNav = document.getElementById('webEditorialNav');
+        if (webNav) webNav.classList.add('hidden');
+      }
+
+      // Interactive 8-Step Onboarding Tutorial Wizard (AR / FR / EN)
+      (() => {
+        const modal = document.getElementById('tutorialModal');
+        const card = document.getElementById('tutorialCard');
+        const btnOpenSetup = document.getElementById('btnOpenTutorialSetup');
+        const btnOpenRules = document.getElementById('btnOpenTutorialFromRules');
+        const btnClose = document.getElementById('btnCloseTutorial');
+        const btnPrev = document.getElementById('btnTutorialPrev');
+        const btnNext = document.getElementById('btnTutorialNext');
+        const stepCounter = document.getElementById('tutorialStepCounter');
+        const progressBar = document.getElementById('tutorialProgressBar');
+        const dotsWrap = document.getElementById('tutorialDots');
+        const visualBox = document.getElementById('tutorialVisualBox');
+        const stepHeading = document.getElementById('tutorialStepHeading');
+        const stepDesc = document.getElementById('tutorialStepDesc');
+        const bulletsEl = document.getElementById('tutorialBullets');
+        if (!modal) return;
+
+        const STEPS = {
+          ar: [
+            {
+              title: '1. اختار نوع اللعب: محلي ولا أونلاين',
+              desc: 'قبل ما تبدا المباراة، اختار واش باغي تلعب فـ نفس الجهاز ولا أونلاين مع صحابك.',
+              bullets: [
+                '🎮 لعب محلي: العب بوحدك ضد روبوتات ذكية أو مع العائلة والصحاب فـ جهاز واحد.',
+                '🌐 أونلاين: أنشئ غرفة خاصة برمز ورابط للمشاركة، أو دخل لـ مباراة سريعة مع لاعبين آخرين.'
+              ],
+              visual: `<div class="grid grid-cols-2 gap-2 w-full max-w-xs"><div class="rounded-xl bg-amber-500/20 border border-amber-400/70 py-2 px-3 text-center text-xs font-black text-amber-200">🎮 لعب محلي</div><div class="rounded-xl bg-sky-500/15 border border-sky-400/50 py-2 px-3 text-center text-xs font-black text-sky-200">🌐 أونلاين</div></div><div class="text-[10.5px] font-bold text-slate-400">تقدر تبدل اللغة (AR / FR / EN) فـ أي وقت من الأعلى</div>`
+            },
+            {
+              title: '2. حدّد عدد اللاعبين والرصيد الابتدائي',
+              desc: 'فـ اللعب المحلي اختار عدد اللاعبين من 2 حتى لـ 8، وحدّد شحال ديال الدراهم كيبدا بها كل لاعب.',
+              bullets: [
+                '👥 اختار من 2 حتى لـ 8 لاعبين حسب عدد المشاركين.',
+                '💰 الرصيد الابتدائي الافتراضي هو 1,500 درهم (وتقدر تختار 1,200 أو 2,000 أو 2,500).'
+              ],
+              visual: `<div class="flex items-center gap-1.5 flex-wrap justify-center"><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">2</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">3</span><span class="px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-xs font-black text-amber-200 shadow">4 ✓</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">5</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">8</span></div><div class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-xs font-black">💰 الرصيد الابتدائي: 1,500 د.م</div>`
+            },
+            {
+              title: '3. اكتب الأسماء واختار الشخصية المغربية',
+              desc: 'كل لاعب يقدر يكتب اسمو، يختار شخصيتو المغربية (البراد، الطاجين، الطربوش...)، ويختار واش إنسان ولا روبوت.',
+              bullets: [
+                '✏️ اضغط على خانة الاسم واكتب اسمك.',
+                '🇲🇦 اضغط على الأيقونة باش تختار شخصيتك المفضلة، واضغط على الزر الجانبي للتحويل بين 👤 إنسان و 🤖 روبوت.'
+              ],
+              visual: `<div class="w-full max-w-xs space-y-1.5"><div class="flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5"><span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base">🫖</span><span class="flex-1 text-xs font-black text-white bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">أمين</span><span class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-black">👤 إنسان</span></div><div class="flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5"><span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-base">🍲</span><span class="flex-1 text-xs font-black text-slate-200 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">ياسين (روبوت)</span><span class="px-2 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[10px] font-black">🤖 روبوت</span></div></div>`
+            },
+            {
+              title: '4. تحديد البادئ ورمي النرد 3D',
+              desc: 'ملي تبدا المباراة، كل لاعب كيرمي النرد مرة واحدة وصاحب أعلى مجموع كيبدا الأول! ومن بعد فـ دورك اضغط على النرد أو زر «ارمي النرد».',
+              bullets: [
+                '🎲 اضغط على النردين العائمين وسط اللوحة أو زر «ارمي النرد» باش تتحرك عكس عقارب الساعة.',
+                '✨ إلا جبتي رقمين متشابهين (دوبل) كتاخد رمية إضافية — ولكن 3 دوبل متتابعين كيدّيوك للتوقيف 🚔!',
+                '🚩 كل مرة تفوت على «الانطلاق» كتربح +200 درهم.'
+              ],
+              visual: `<div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-white text-slate-950 font-black text-lg flex items-center justify-center shadow-lg border-2 border-amber-300">⚅</span><span class="w-11 h-11 rounded-xl bg-white text-red-600 font-black text-lg flex items-center justify-center shadow-lg border-2 border-amber-300">⚀</span></div><div class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs shadow">🎲 ارمي النرد</div>`
+            },
+            {
+              title: '5. شراء المدن المغربية والمزاد العلني',
+              desc: 'ملي تنزل على مدينة ما عندهاش مالك (مثلاً شفشاون أو مراكش)، تقدر تشريها باش تجمع الكراء من الخصوم!',
+              bullets: [
+                '🏙️ شراء فوري: خلّص الثمن وخد سند الملكية مباشرة.',
+                '🔨 المزاد العلني: إلا ما بغيتيش تشريها، كيتحل مزاد علني وكيقدر أي لاعب يربحها بأقل ثمن!'
+              ],
+              visual: `<div class="w-full max-w-xs rounded-xl bg-slate-900 border border-sky-400/50 overflow-hidden"><div class="bg-sky-500/30 border-b border-sky-400/40 px-3 py-1 text-center text-xs font-black text-white">شفشاون — 100 د.م</div><div class="p-2.5 flex items-center justify-center gap-2"><span class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-black">✓ شراء (100 د.م)</span><span class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[11px] font-black">🔨 مزاد</span></div></div>`
+            },
+            {
+              title: '6. إكمال المجموعة وبناء المنازل والفنادق 🏨',
+              desc: 'سرّ الربح الكبير هو تملك جميع المدن اللي عندها نفس اللون! غير تكمل المجموعة، الكراء كيتضاعف وتقدر تبني فيها.',
+              bullets: [
+                '🎨 اجمع كل مدن نفس اللون (مثلاً: شفشاون + تطوان + طنجة).',
+                '🏠 افتح بطاقة اللاعب / قائمة الممتلكات فـ دورك واضغط «بناء» باش تزيد حتى 4 منازل.',
+                '🏨 بعد 4 منازل، التطوير الخامس كيحوّل المدينة لـ فندق فخم بكراء ضخم!'
+              ],
+              visual: `<div class="flex items-center gap-1.5 flex-wrap justify-center"><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">شفشاون 🏠🏠</span><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">تطوان 🏠🏠</span><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">طنجة 🏨</span></div><div class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[11px] font-black">🏠 بناء منزل → 🏨 ترقية لفندق</div>`
+            },
+            {
+              title: '7. المحطات، الماء والكهرباء، وبطاقات البخت',
+              desc: 'اللوحة فيها خانات خاصة كتعطيك مفاجآت ومزايا استراتيجية قوية:',
+              bullets: [
+                '🚆 محطات القطار: إلا ملكتي 2 محطات أو أكثر تقدر تسافر بينهم مجاناً فـ دورك!',
+                '⚡💧 الكهرباء والماء: الكراء هو مجموع النرد × 8 (أو × 20 إلا ملكتيهم بجوج!).',
+                '🎴 البخت ومفاجأة السوق: ربح 🛡️ درع إلغاء الكراء، 🎟️ بطاقة خروج من التوقيف، أو ✈️ رحلة لمدينة عشوائية.'
+              ],
+              visual: `<div class="flex items-center justify-center gap-2 flex-wrap text-xs font-black"><span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200">🚆 سفر سريع</span><span class="px-2.5 py-1 rounded-lg bg-yellow-500/20 border border-yellow-400/50 text-yellow-200">⚡ ×8 / ×20</span><span class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/50 text-purple-200">🛡️ درع كراء</span><span class="px-2.5 py-1 rounded-lg bg-teal-500/20 border border-teal-400/50 text-teal-200">🍵 +50 د.م</span></div>`
+            },
+            {
+              title: '8. الصفقات، الإنقاذ من الدين، والفوز 🏆',
+              desc: 'تفاوض بذكاء باش تكمل مجموعاتك، وما تخافش إلا نقصاتك الفلوس — تقدر تنقذ راسك!',
+              bullets: [
+                '🤝 زر «صفقة»: بادل المدن والدراهم مع صحابك أو الروبوتات، وقدّم عرض مضاد باش تقنعهم.',
+                '🏦 إلا طحتي فـ الدين، بيع المنازل (+50%) أو ارهن مدينة غير مبنية باش تخلص وتكمل اللعب.',
+                '🏆 آخر لاعب كيبقى صامد بلا إفلاس كيربح لقب إمبراطور دار المال!'
+              ],
+              visual: `<div class="flex items-center gap-2 justify-center flex-wrap"><span class="px-3 py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/60 text-indigo-200 text-xs font-black">🤝 صفقة وتفاوض</span><span class="px-3 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-black">🏆 آخر صامد يربح!</span></div>`
+            }
+          ],
+          fr: [
+            {
+              title: '1. Choisir le mode : Local ou En ligne',
+              desc: 'Avant de lancer la partie, choisissez entre jouer sur un seul appareil ou en ligne avec vos amis.',
+              bullets: [
+                '🎮 Mode Local : jouez seul contre des bots IA intelligents ou à plusieurs sur le même écran.',
+                '🌐 Mode En ligne : créez un salon privé avec un code à partager, ou lancez une Partie Rapide.'
+              ],
+              visual: `<div class="grid grid-cols-2 gap-2 w-full max-w-xs"><div class="rounded-xl bg-amber-500/20 border border-amber-400/70 py-2 px-3 text-center text-xs font-black text-amber-200">🎮 Local</div><div class="rounded-xl bg-sky-500/15 border border-sky-400/50 py-2 px-3 text-center text-xs font-black text-sky-200">🌐 En ligne</div></div><div class="text-[10.5px] font-bold text-slate-400">Changez la langue (AR / FR / EN) à tout moment en haut</div>`
+            },
+            {
+              title: '2. Nombre de joueurs & budget de départ',
+              desc: 'Sélectionnez combien de joueurs participent (de 2 à 8) et le capital de départ en dirhams (MAD).',
+              bullets: [
+                '👥 Choisissez entre 2 et 8 joueurs.',
+                '💰 Le budget standard est de 1 500 MAD (réglable de 1 200 à 2 500 MAD).'
+              ],
+              visual: `<div class="flex items-center gap-1.5 flex-wrap justify-center"><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">2</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">3</span><span class="px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-xs font-black text-amber-200 shadow">4 ✓</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">5</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">8</span></div><div class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-xs font-black">💰 Capital initial : 1 500 MAD</div>`
+            },
+            {
+              title: '3. Entrer les noms & choisir son icône',
+              desc: 'Personnalisez chaque joueur : tapez votre prénom, choisissez un pion marocain et réglez Humain ou Bot IA.',
+              bullets: [
+                '✏️ Touchez le champ texte pour écrire le nom de chaque joueur.',
+                '🇲🇦 Touchez l’icône (Théière, Tajine, Tarbouch…) pour changer de pion, et basculez 👤 Humain / 🤖 Bot.'
+              ],
+              visual: `<div class="w-full max-w-xs space-y-1.5"><div class="flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5"><span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base">🫖</span><span class="flex-1 text-xs font-black text-white bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">Amine</span><span class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-black">👤 Humain</span></div><div class="flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5"><span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-base">🍲</span><span class="flex-1 text-xs font-black text-slate-200 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">Yassine (Bot)</span><span class="px-2 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[10px] font-black">🤖 Bot</span></div></div>`
+            },
+            {
+              title: '4. Premier joueur & lancer des dés 3D',
+              desc: 'Au début, chacun lance les dés — le plus haut score commence ! Puis à votre tour, touchez les dés 3D ou le bouton Lancer.',
+              bullets: [
+                '🎲 Les pions avancent dans le sens anti-horaire autour des 40 cases.',
+                '✨ Un double offre un tour bonus — mais 3 doubles de suite vous envoient en Garde à vue 🚔 !',
+                '🚩 Chaque passage sur DÉPART rapporte +200 MAD.'
+              ],
+              visual: `<div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-white text-slate-950 font-black text-lg flex items-center justify-center shadow-lg border-2 border-amber-300">⚅</span><span class="w-11 h-11 rounded-xl bg-white text-red-600 font-black text-lg flex items-center justify-center shadow-lg border-2 border-amber-300">⚀</span></div><div class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs shadow">🎲 Lancer les dés</div>`
+            },
+            {
+              title: '5. Acheter des villes & Enchères',
+              desc: 'Lorsque vous tombez sur une ville libre (Chefchaouen, Marrakech, Casablanca…), achetez-la pour percevoir des loyers !',
+              bullets: [
+                '🏙️ Achat direct : payez le prix indiqué pour devenir propriétaire.',
+                '🔨 Enchères : si vous passez, la ville est mise aux enchères pour tous les joueurs.'
+              ],
+              visual: `<div class="w-full max-w-xs rounded-xl bg-slate-900 border border-sky-400/50 overflow-hidden"><div class="bg-sky-500/30 border-b border-sky-400/40 px-3 py-1 text-center text-xs font-black text-white">Chefchaouen — 100 MAD</div><div class="p-2.5 flex items-center justify-center gap-2"><span class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-black">✓ Acheter (100)</span><span class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[11px] font-black">🔨 Enchères</span></div></div>`
+            },
+            {
+              title: '6. Groupes de couleur, Maisons & Hôtels 🏨',
+              desc: 'Le secret pour gagner : réunir toutes les villes d’une même couleur ! Les loyers doublent et vous débloquez la construction.',
+              bullets: [
+                '🎨 Possédez toute la région (ex. Chefchaouen + Tétouan + Tanger).',
+                '🏠 Ouvrez votre fiche joueur / tiroir Propriétés pendant votre tour et cliquez sur « Construire » jusqu’à 4 maisons.',
+                '🏨 La 5e amélioration transforme vos maisons en Hôtel de luxe au loyer colossal !'
+              ],
+              visual: `<div class="flex items-center gap-1.5 flex-wrap justify-center"><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">Chefchaouen 🏠🏠</span><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">Tétouan 🏠🏠</span><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">Tanger 🏨</span></div><div class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[11px] font-black">🏠 Construire → 🏨 Hôtel</div>`
+            },
+            {
+              title: '7. Gares Al Boraq, Eau/Électricité & Cartes',
+              desc: 'Des cases spéciales offrent de vrais avantages tactiques à chaque tour :',
+              bullets: [
+                '🚆 Gares : avec 2+ gares, voyagez gratuitement entre vos propres gares !',
+                '⚡💧 Électricité & Eau : loyer = dés × 8 (ou × 20 si vous possédez les deux).',
+                '🎴 Cartes Bakht & Souk : gagnez un 🛡️ Bouclier anti-loyer, un 🎟️ Pass VIP prison, ou un ✈️ Vol surprise.'
+              ],
+              visual: `<div class="flex items-center justify-center gap-2 flex-wrap text-xs font-black"><span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200">🚆 Voyage rapide</span><span class="px-2.5 py-1 rounded-lg bg-yellow-500/20 border border-yellow-400/50 text-yellow-200">⚡ ×8 / ×20</span><span class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/50 text-purple-200">🛡️ Bouclier</span><span class="px-2.5 py-1 rounded-lg bg-teal-500/20 border border-teal-400/50 text-teal-200">🍵 +50 MAD</span></div>`
+            },
+            {
+              title: '8. Échanges, Dettes & Victoire 🏆',
+              desc: 'Négociez intelligemment pour compléter vos monopoles et gérez votre trésorerie pour rester en jeu.',
+              bullets: [
+                '🤝 Bouton « Échange » : proposez villes + cash et faites des contre-offres aux joueurs et aux bots.',
+                '🏦 À court de cash ? Vendez des maisons (+50%) ou hypothéquez une ville pour éviter la faillite.',
+                '🏆 Le dernier joueur solvable remporte la partie !'
+              ],
+              visual: `<div class="flex items-center gap-2 justify-center flex-wrap"><span class="px-3 py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/60 text-indigo-200 text-xs font-black">🤝 Négocier</span><span class="px-3 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-black">🏆 Dernier survivant gagne !</span></div>`
+            }
+          ],
+          en: [
+            {
+              title: '1. Choose Your Mode: Local or Online',
+              desc: 'Before starting, decide whether to play on one device or online with friends across web & Android.',
+              bullets: [
+                '🎮 Local Mode: play solo against smart AI bots or pass-and-play with friends on one screen.',
+                '🌐 Online Mode: create a Private Room with a shareable code/link, or join Public Quick Match.'
+              ],
+              visual: `<div class="grid grid-cols-2 gap-2 w-full max-w-xs"><div class="rounded-xl bg-amber-500/20 border border-amber-400/70 py-2 px-3 text-center text-xs font-black text-amber-200">🎮 Local Play</div><div class="rounded-xl bg-sky-500/15 border border-sky-400/50 py-2 px-3 text-center text-xs font-black text-sky-200">🌐 Online</div></div><div class="text-[10.5px] font-bold text-slate-400">Switch language (AR / FR / EN) anytime from the top bar</div>`
+            },
+            {
+              title: '2. Pick Player Count & Starting Cash',
+              desc: 'Choose how many players join the board (2 to 8) and set everyone’s starting Moroccan Dirham (MAD) balance.',
+              bullets: [
+                '👥 Pick anywhere from 2 to 8 players.',
+                '💰 Default starting budget is 1,500 MAD (adjustable from 1,200 to 2,500 MAD).'
+              ],
+              visual: `<div class="flex items-center gap-1.5 flex-wrap justify-center"><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">2</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">3</span><span class="px-2.5 py-1 rounded-lg bg-amber-500/25 border border-amber-400 text-xs font-black text-amber-200 shadow">4 ✓</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">5</span><span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-black text-slate-300">8</span></div><div class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-xs font-black">💰 Starting Cash: 1,500 MAD</div>`
+            },
+            {
+              title: '3. Type Names & Pick Moroccan Icons',
+              desc: 'Customize each seat: type a player name, tap the avatar to choose a Moroccan icon, and toggle Human or AI Bot.',
+              bullets: [
+                '✏️ Tap the name box to enter your name.',
+                '🇲🇦 Tap the icon (Berrad teapot, Tajine, Tarbouch…) to pick your pawn, and toggle 👤 Human vs 🤖 Bot.'
+              ],
+              visual: `<div class="w-full max-w-xs space-y-1.5"><div class="flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5"><span class="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-base">🫖</span><span class="flex-1 text-xs font-black text-white bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">Amine</span><span class="px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[10px] font-black">👤 Human</span></div><div class="flex items-center gap-2 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5"><span class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-base">🍲</span><span class="flex-1 text-xs font-black text-slate-200 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">Yassine (Bot)</span><span class="px-2 py-1 rounded-lg bg-sky-500/20 text-sky-300 text-[10px] font-black">🤖 Bot</span></div></div>`
+            },
+            {
+              title: '4. Who Plays First & Rolling 3D Dice',
+              desc: 'Everyone rolls once to decide turn order — highest total goes first! On your turn, tap the floating 3D dice or Roll Dice.',
+              bullets: [
+                '🎲 Tokens move counter-clockwise across 40 Moroccan tiles.',
+                '✨ Rolling doubles grants an extra roll — but 3 doubles in a row sends you to Jail 🚔!',
+                '🚩 Every lap past GO awards +200 MAD.'
+              ],
+              visual: `<div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-white text-slate-950 font-black text-lg flex items-center justify-center shadow-lg border-2 border-amber-300">⚅</span><span class="w-11 h-11 rounded-xl bg-white text-red-600 font-black text-lg flex items-center justify-center shadow-lg border-2 border-amber-300">⚀</span></div><div class="px-4 py-1.5 rounded-xl bg-emerald-600 text-white font-black text-xs shadow">🎲 Roll Dice</div>`
+            },
+            {
+              title: '5. Buying Moroccan Cities & Auctions',
+              desc: 'Land on an unowned city (like Chefchaouen, Essaouira, or Casablanca) to buy it and collect rent from opponents!',
+              bullets: [
+                '🏙️ Buy directly at the listed price to claim the title deed immediately.',
+                '🔨 Pass to trigger a Live Auction where every player can bid below retail price.'
+              ],
+              visual: `<div class="w-full max-w-xs rounded-xl bg-slate-900 border border-sky-400/50 overflow-hidden"><div class="bg-sky-500/30 border-b border-sky-400/40 px-3 py-1 text-center text-xs font-black text-white">Chefchaouen — 100 MAD</div><div class="p-2.5 flex items-center justify-center gap-2"><span class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-black">✓ Buy (100 MAD)</span><span class="px-3 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/60 text-amber-200 text-[11px] font-black">🔨 Auction</span></div></div>`
+            },
+            {
+              title: '6. Complete Color Sets & Build Hotels 🏨',
+              desc: 'Real wealth comes from owning all cities of the same color! Complete a set to double rent and unlock construction.',
+              bullets: [
+                '🎨 Collect every city in a region (e.g. Chefchaouen + Tetouan + Tangier).',
+                '🏠 Open your Player Card / Properties drawer on your turn and tap Build up to 4 Houses.',
+                '🏨 The 5th upgrade builds a Luxury Hotel (🏨) with massive rent!'
+              ],
+              visual: `<div class="flex items-center gap-1.5 flex-wrap justify-center"><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">Chefchaouen 🏠🏠</span><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">Tetouan 🏠🏠</span><span class="px-2 py-1 rounded-lg bg-sky-500/25 border border-sky-400 text-[10.5px] font-black text-white">Tangier 🏨</span></div><div class="px-3 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-emerald-200 text-[11px] font-black">🏠 Build Houses → 🏨 Upgrade to Hotel</div>`
+            },
+            {
+              title: '7. Train Stations, Utilities & Event Cards',
+              desc: 'Special tiles around the board unlock fast movement and dramatic twists:',
+              bullets: [
+                '🚆 Train Stations: own 2+ stations to Fast Travel for free between your stations!',
+                '⚡💧 Electric & Water: visitors pay dice × 8 (or dice × 20 if you own both!).',
+                '🎴 Bakht & Souk Cards: win 🛡️ Rent Shields, 🎟️ VIP Jail Passes, or ✈️ Random City Flights.'
+              ],
+              visual: `<div class="flex items-center justify-center gap-2 flex-wrap text-xs font-black"><span class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200">🚆 Fast Travel</span><span class="px-2.5 py-1 rounded-lg bg-yellow-500/20 border border-yellow-400/50 text-yellow-200">⚡ ×8 / ×20</span><span class="px-2.5 py-1 rounded-lg bg-purple-500/20 border border-purple-400/50 text-purple-200">🛡️ Rent Shield</span><span class="px-2.5 py-1 rounded-lg bg-teal-500/20 border border-teal-400/50 text-teal-200">🍵 +50 MAD</span></div>`
+            },
+            {
+              title: '8. Trading, Avoiding Debt & Winning 🏆',
+              desc: 'Use smart negotiations to finish your color groups and manage cash reserves to outlast everyone.',
+              bullets: [
+                '🤝 Trade button: swap cities + MAD cash and send counter-offers to friends or AI bots.',
+                '🏦 Low on cash? Sell houses (+50%) or mortgage unbuilt cities in your Properties drawer to stay alive.',
+                '🏆 The last solvent player standing wins the Dar El Mal crown!'
+              ],
+              visual: `<div class="flex items-center gap-2 justify-center flex-wrap"><span class="px-3 py-1.5 rounded-xl bg-indigo-500/25 border border-indigo-400/60 text-indigo-200 text-xs font-black">🤝 Trade &amp; Counter</span><span class="px-3 py-1.5 rounded-xl bg-amber-500/25 border border-amber-400 text-amber-200 text-xs font-black">🏆 Last Tycoon Wins!</span></div>`
+            }
+          ]
+        };
+
+        let curStep = 0;
+
+        function getStepList() {
+          const lang = (document.documentElement.lang || currentLang || 'ar').toLowerCase();
+          return STEPS[lang] || STEPS.en;
+        }
+
+        function renderTutorialStep() {
+          const list = getStepList();
+          const total = list.length;
+          curStep = Math.max(0, Math.min(total - 1, curStep));
+          const item = list[curStep];
+          const isRtl = (document.documentElement.lang || currentLang || 'ar').toLowerCase() === 'ar';
+
+          stepCounter.textContent = t('tutorialStepOf').replace('{n}', String(curStep + 1)).replace('{total}', String(total));
+          progressBar.style.width = `${((curStep + 1) / total) * 100}%`;
+          visualBox.innerHTML = item.visual;
+          stepHeading.textContent = item.title;
+          stepDesc.textContent = item.desc;
+          bulletsEl.innerHTML = item.bullets.map(b =>
+            `<li class="rounded-xl bg-slate-950/75 border border-slate-800/90 px-3 py-2 leading-relaxed">${b}</li>`
+          ).join('');
+
+          dotsWrap.innerHTML = list.map((_, idx) => {
+            const active = idx === curStep;
+            return `<button type="button" data-tut-dot="${idx}" aria-label="Step ${idx + 1}" class="h-2 rounded-full transition-all ${active ? 'w-6 bg-amber-400' : 'w-2 bg-slate-700 hover:bg-slate-500'}"></button>`;
+          }).join('');
+          dotsWrap.querySelectorAll('[data-tut-dot]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              SoundFX.click();
+              curStep = Number(btn.dataset.tutDot) || 0;
+              renderTutorialStep();
+            });
+          });
+
+          btnPrev.disabled = curStep === 0;
+          btnPrev.textContent = `${isRtl ? '→' : '←'} ${t('tutorialPrev')}`;
+          if (curStep === total - 1) {
+            btnNext.textContent = t('tutorialFinish');
+            btnNext.className = 'btn-game flex-1 py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-amber-500/25';
+          } else {
+            btnNext.textContent = `${t('tutorialNext')} ${isRtl ? '←' : '→'}`;
+            btnNext.className = 'btn-game flex-1 py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-emerald-500/20';
+          }
+        }
+
+        function openTutorial(startIdx = 0) {
+          SoundFX.click();
+          curStep = startIdx;
+          renderTutorialStep();
+          modal.classList.remove('hidden');
+          setTimeout(() => btnNext?.focus(), 40);
+        }
+
+        function closeTutorial() {
+          SoundFX.click();
+          modal.classList.add('hidden');
+        }
+
+        btnOpenSetup?.addEventListener('click', () => openTutorial(0));
+        btnOpenRules?.addEventListener('click', () => {
+          dom.rulesModal?.classList.add('hidden');
+          openTutorial(0);
+        });
+        btnClose?.addEventListener('click', closeTutorial);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closeTutorial();
+        });
+        btnPrev?.addEventListener('click', () => {
+          if (curStep > 0) { SoundFX.click(); curStep -= 1; renderTutorialStep(); }
+        });
+        btnNext?.addEventListener('click', () => {
+          const total = getStepList().length;
+          if (curStep < total - 1) {
+            SoundFX.click();
+            curStep += 1;
+            renderTutorialStep();
+          } else {
+            closeTutorial();
+          }
+        });
+
+        // Keyboard left/right navigation while tutorial is open
+        window.addEventListener('keydown', (e) => {
+          if (modal.classList.contains('hidden')) return;
+          if (e.key === 'ArrowRight') { e.preventDefault(); btnNext?.click(); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); if (!btnPrev.disabled) btnPrev?.click(); }
+        });
+
+        // Touch swipe left/right on mobile phones
+        let swipeX = 0;
+        card?.addEventListener('touchstart', (e) => {
+          if (e.touches && e.touches[0]) swipeX = e.touches[0].clientX;
+        }, { passive: true });
+        card?.addEventListener('touchend', (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - swipeX;
+          if (Math.abs(dx) < 48) return;
+          const isRtl = (document.documentElement.lang || currentLang || 'ar').toLowerCase() === 'ar';
+          const goNext = isRtl ? (dx > 0) : (dx < 0);
+          if (goNext) btnNext?.click();
+          else if (!btnPrev.disabled) btnPrev?.click();
+        }, { passive: true });
+      })();
 
       dom.btnSound.addEventListener('click', () => {
         const isOn = SoundFX.toggle();
