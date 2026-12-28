@@ -3560,7 +3560,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.4 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -8851,6 +8851,7 @@
       }
       state.online.pendingTrade = g.pendingTrade || null;
       state.online.activeAuction = g.activeAuction || null;
+      const prevRollOffActive = Boolean(state.online.rollOff && state.online.rollOff.active);
       state.online.rollOff = g.rollOff || null;
 
       setDiceCubeFace(dom.dieCube1, state.lastDie1);
@@ -8858,6 +8859,13 @@
       if (g.centerPrompt) dom.centerPrompt.textContent = g.centerPrompt;
 
       if (enteredPlaying) {
+        state.isAnimating = false;
+        state.inAuction = false;
+        state.inDebtModal = false;
+        state.inBotOffer = false;
+        state.inCityCardModal = false;
+        state.online.rollOffRolling = false;
+        state.online.rollOffFinishing = false;
         NativeMonetization.onMatchStart();
         dom.setupModal.classList.add('hidden');
         state.expandedPlayerId = state.online.mySlot >= 0 ? state.online.mySlot : 0;
@@ -8896,6 +8904,11 @@
         return;
       } else {
         clearTimeout(state.online.rollOffTimer);
+        state.online.rollOffRolling = false;
+        state.online.rollOffFinishing = false;
+        if (prevRollOffActive) {
+          state.isAnimating = false;
+        }
         const rollModal = document.getElementById('firstPlayerRollModal');
         if (rollModal && !rollModal.classList.contains('hidden')) {
           rollModal.classList.add('hidden');
@@ -9603,11 +9616,10 @@
 
       clearTimeout(state.online.rollOffTimer);
       titleEl.textContent = t('rollOffTitle');
-      subEl.textContent = t('rollOffSub');
       btnStart.textContent = t('rollOffStartBtn');
       roundPill.textContent = ro.round > 1
-        ? `${t('rollOffTieRound')} ${ro.round}`
-        : t('rollOffFirstPlayer');
+        ? `${t('rollOffBadge')} #${ro.round}`
+        : t('rollOffBadge');
 
       if (ro.lastRoll) {
         setDiceCubeFace(die1El, ro.lastRoll.d1 || 6);
@@ -9620,6 +9632,9 @@
       const players = state.players || [];
       const contenders = Array.isArray(ro.contenders) ? ro.contenders : players.map((_, i) => i);
       const isFinished = typeof ro.winnerIndex === 'number' && Array.isArray(ro.orderedIndices);
+      subEl.textContent = isFinished
+        ? t('rollOffWinner')
+        : (ro.round > 1 ? t('rollOffTie') : t('rollOffSub'));
       const activeIdx = !isFinished ? contenders[ro.currentPos ?? 0] : -1;
       const activePlayer = activeIdx >= 0 ? players[activeIdx] : null;
       const scores = ro.scores || {};
@@ -9665,112 +9680,156 @@
       modal.classList.remove('hidden');
 
       const finishOnlineRollOff = async () => {
-        if (!state.online.isHost || !state.online.rollOff || !state.online.rollOff.active) return;
+        if (!state.online.isHost || !state.online.rollOff || !state.online.rollOff.active || state.online.rollOffFinishing) return;
+        state.online.rollOffFinishing = true;
         clearTimeout(state.online.rollOffTimer);
-        const curRo = state.online.rollOff;
-        const ord = Array.isArray(curRo.orderedIndices) ? curRo.orderedIndices : state.players.map((_, i) => i);
-        const orderedPlayers = ord.map(i => state.players[i]).filter(Boolean);
-        const winSc = (curRo.scores || {})[ord[0]] || { d1: 6, d2: 5, total: 11 };
-        const first = orderedPlayers[0] || state.players[0];
+        btnStart.disabled = true;
+        try {
+          const curRo = state.online.rollOff;
+          const ord = Array.isArray(curRo.orderedIndices) ? curRo.orderedIndices : state.players.map((_, i) => i);
+          const orderedPlayers = ord.map(i => state.players[i]).filter(Boolean);
+          const winSc = (curRo.scores || {})[ord[0]] || { d1: 6, d2: 5, total: 11 };
+          const first = orderedPlayers[0] || state.players[0];
 
-        state.players = orderedPlayers;
-        state.currentPlayerIndex = 0;
-        state.lastDie1 = winSc.d1;
-        state.lastDie2 = winSc.d2;
-        state.lastDiceTotal = winSc.total;
-        state.online.rollOff = null;
-        modal.classList.add('hidden');
-        dom.centerPrompt.textContent = `🎲 ${first.token} ${first.name} (${winSc.total}) — ${t('rollOffWinner')}`;
-        await pushOnlineState(`🏆 ${first.name} (${winSc.total}) — ${t('rollOffWinner')}`);
+          state.players = orderedPlayers;
+          state.currentPlayerIndex = 0;
+          state.round = 1;
+          state.hasRolled = false;
+          state.doublesCount = 0;
+          state.extraRollPending = false;
+          state.hasUsedTrainThisTurn = false;
+          state.auctionedTileThisTurn = null;
+          state.isAnimating = false;
+          state.inAuction = false;
+          state.inDebtModal = false;
+          state.inBotOffer = false;
+          state.inCityCardModal = false;
+          state.lastMoveAnim = null;
+          state.lastDie1 = winSc.d1;
+          state.lastDie2 = winSc.d2;
+          state.lastDiceTotal = winSc.total;
+          state.online.rollOff = null;
+          modal.classList.add('hidden');
+          setDiceCubeFace(dom.dieCube1, state.lastDie1);
+          setDiceCubeFace(dom.dieCube2, state.lastDie2);
+          dom.centerPrompt.textContent = `🎲 ${first.token} ${first.name} (${winSc.total}) — ${t('rollOffWinner')}`;
+
+          const ok = await pushOnlineState(`🏆 ${first.name} (${winSc.total}) — ${t('rollOffWinner')}`);
+          if (ok || !state.online.rollOff) {
+            renderBoardHighlights();
+            renderPlayersAndControls();
+            renderInspector();
+            renderTradeHistory();
+            syncOnlinePendingTradeUI();
+            syncOnlineAuctionUI();
+            maybeTriggerAutomatedTurn();
+          }
+        } finally {
+          state.online.rollOffFinishing = false;
+          btnStart.disabled = false;
+        }
       };
 
       const performOnlineRollStep = async () => {
         const curRo = state.online.rollOff;
-        if (!curRo || !curRo.active || typeof curRo.winnerIndex === 'number') return;
+        if (!curRo || !curRo.active || typeof curRo.winnerIndex === 'number' || state.online.rollOffRolling) return;
         const cList = curRo.contenders || [];
         const pIdx = cList[curRo.currentPos ?? 0];
         const roller = state.players[pIdx];
         if (!roller) return;
 
+        state.online.rollOffRolling = true;
         btnRoll.disabled = true;
-        die1El.classList.remove('landed');
-        die2El.classList.remove('landed');
-        die1El.classList.add('rolling');
-        die2El.classList.add('rolling');
-        for (const ms of [45, 55, 70, 90]) {
-          SoundFX.diceTick();
-          setDiceCubeFace(die1El, 1 + Math.floor(Math.random() * 6));
-          setDiceCubeFace(die2El, 1 + Math.floor(Math.random() * 6));
-          await delay(ms);
-        }
-        const d1 = 1 + Math.floor(Math.random() * 6);
-        const d2 = 1 + Math.floor(Math.random() * 6);
-        const total = d1 + d2;
-        die1El.classList.remove('rolling');
-        die2El.classList.remove('rolling');
-        setDiceCubeFace(die1El, d1);
-        setDiceCubeFace(die2El, d2);
-        die1El.classList.add('landed');
-        die2El.classList.add('landed');
-        SoundFX.diceLand();
-
-        const nextScores = { ...(curRo.scores || {}), [pIdx]: { d1, d2, total } };
-        const nextHistory = (curRo.history || state.players.map(() => [])).map(arr => [...arr]);
-        if (!nextHistory[pIdx]) nextHistory[pIdx] = [];
-        nextHistory[pIdx].push(total);
-
-        const nextPos = (curRo.currentPos ?? 0) + 1;
-        let nextRo = {
-          ...curRo,
-          scores: nextScores,
-          history: nextHistory,
-          lastRoll: { playerId: roller.id, d1, d2, total }
-        };
-
-        if (nextPos < cList.length) {
-          nextRo.currentPos = nextPos;
-          state.currentPlayerIndex = cList[nextPos];
-        } else {
-          // Round complete — find highest roller(s)
-          let maxTotal = -1;
-          cList.forEach(idx => {
-            const sc = nextScores[idx];
-            if (sc && sc.total > maxTotal) maxTotal = sc.total;
-          });
-          const tied = cList.filter(idx => nextScores[idx] && nextScores[idx].total === maxTotal);
-          if (tied.length > 1 && curRo.round < 4) {
-            // Tie-breaker round!
-            const clearedScores = { ...nextScores };
-            tied.forEach(idx => delete clearedScores[idx]);
-            nextRo.round = (curRo.round || 1) + 1;
-            nextRo.contenders = tied;
-            nextRo.currentPos = 0;
-            nextRo.scores = clearedScores;
-            state.currentPlayerIndex = tied[0];
-          } else {
-            // Winner determined — compute full ranked turn order
-            const winIdx = tied[0] ?? cList[0] ?? 0;
-            const ordered = state.players.map((_, i) => i).sort((a, b) => {
-              if (a === winIdx) return -1;
-              if (b === winIdx) return 1;
-              const ha = nextHistory[a] || [];
-              const hb = nextHistory[b] || [];
-              const maxLen = Math.max(ha.length, hb.length);
-              for (let r = 0; r < maxLen; r++) {
-                const va = ha[r] ?? -1;
-                const vb = hb[r] ?? -1;
-                if (vb !== va) return vb - va;
-              }
-              return a - b;
-            });
-            nextRo.winnerIndex = winIdx;
-            nextRo.orderedIndices = ordered;
-            state.currentPlayerIndex = state.online.room?.hostSlot ?? 0;
+        btnRoll.onclick = null;
+        diceTap.onclick = null;
+        try {
+          die1El.classList.remove('landed');
+          die2El.classList.remove('landed');
+          die1El.classList.add('rolling');
+          die2El.classList.add('rolling');
+          for (const ms of [45, 55, 70, 90]) {
+            SoundFX.diceTick();
+            setDiceCubeFace(die1El, 1 + Math.floor(Math.random() * 6));
+            setDiceCubeFace(die2El, 1 + Math.floor(Math.random() * 6));
+            await delay(ms);
           }
-        }
+          const d1 = 1 + Math.floor(Math.random() * 6);
+          const d2 = 1 + Math.floor(Math.random() * 6);
+          const total = d1 + d2;
+          die1El.classList.remove('rolling');
+          die2El.classList.remove('rolling');
+          setDiceCubeFace(die1El, d1);
+          setDiceCubeFace(die2El, d2);
+          die1El.classList.add('landed');
+          die2El.classList.add('landed');
+          SoundFX.diceLand();
 
-        state.online.rollOff = nextRo;
-        await pushOnlineState();
+          const nextScores = { ...(curRo.scores || {}), [pIdx]: { d1, d2, total } };
+          const nextHistory = (curRo.history || state.players.map(() => [])).map(arr => [...arr]);
+          if (!nextHistory[pIdx]) nextHistory[pIdx] = [];
+          nextHistory[pIdx].push(total);
+
+          const nextPos = (curRo.currentPos ?? 0) + 1;
+          let nextRo = {
+            ...curRo,
+            scores: nextScores,
+            history: nextHistory,
+            lastRoll: { playerId: roller.id, d1, d2, total }
+          };
+
+          if (nextPos < cList.length) {
+            nextRo.currentPos = nextPos;
+            state.currentPlayerIndex = cList[nextPos];
+          } else {
+            // Round complete — find highest roller(s)
+            let maxTotal = -1;
+            cList.forEach(idx => {
+              const sc = nextScores[idx];
+              if (sc && sc.total > maxTotal) maxTotal = sc.total;
+            });
+            const tied = cList.filter(idx => nextScores[idx] && nextScores[idx].total === maxTotal);
+            if (tied.length > 1 && curRo.round < 4) {
+              // Tie-breaker round!
+              const clearedScores = { ...nextScores };
+              tied.forEach(idx => delete clearedScores[idx]);
+              nextRo.round = (curRo.round || 1) + 1;
+              nextRo.contenders = tied;
+              nextRo.currentPos = 0;
+              nextRo.scores = clearedScores;
+              state.currentPlayerIndex = tied[0];
+            } else {
+              // Winner determined — compute full ranked turn order
+              const winIdx = tied[0] ?? cList[0] ?? 0;
+              const ordered = state.players.map((_, i) => i).sort((a, b) => {
+                if (a === winIdx) return -1;
+                if (b === winIdx) return 1;
+                const ha = nextHistory[a] || [];
+                const hb = nextHistory[b] || [];
+                const maxLen = Math.max(ha.length, hb.length);
+                for (let r = 0; r < maxLen; r++) {
+                  const va = ha[r] ?? -1;
+                  const vb = hb[r] ?? -1;
+                  if (vb !== va) return vb - va;
+                }
+                return a - b;
+              });
+              nextRo.winnerIndex = winIdx;
+              nextRo.orderedIndices = ordered;
+              const hostSlot = state.online.room?.hostSlot ?? 0;
+              const hostIdx = state.players.findIndex(p => p.id === hostSlot);
+              state.currentPlayerIndex = hostIdx >= 0 ? hostIdx : 0;
+            }
+          }
+
+          state.online.rollOff = nextRo;
+          const ok = await pushOnlineState();
+          // Own ack skips applyRemoteRoom, so refresh local roll-off UI (and trigger next bot or finish timer on Host!)
+          if (ok && state.online.rollOff && state.online.rollOff.active) {
+            syncOnlineRollOffUI();
+          }
+        } finally {
+          state.online.rollOffRolling = false;
+        }
       };
 
       // Reset click handlers cleanly before binding current turn
@@ -10346,158 +10405,53 @@
       }
     }
 
-    // --- True Smooth Rounded-Corner 3D Dice Renderer (WebGL SDF Raymarched Solid Ivory Dice) ---
+    // --- True Smooth Rounded-Corner 3D Dice Renderer (Pure 2D Canvas 3D Projection — 100% Immune to WebGL/Android GPU Glitches!) ---
     const WebGLDice3D = (() => {
-      const VS_SRC = `
-        precision mediump float;
-        attribute vec2 aPos;
-        varying vec2 vUv;
-        void main() {
-          vUv = aPos;
-          gl_Position = vec4(aPos, 0.0, 1.0);
-        }
-      `;
+      const CSS_SIZE = 80;
+      const HALF = CSS_SIZE * 0.5;
+      const CAM_Z = 4.65;
+      const FOV = 92;
+      const CORE_H = 0.68;
+      const CORNER_R = 0.32;
+      const FACE_HALF = 0.77;
+      const PIP_O = 0.43;
 
-      const FS_SRC = `
-        precision mediump float;
-        varying vec2 vUv;
-        uniform vec3 uRot;
-        uniform float uBob;
-        uniform float uScale;
-
-        mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0,0.0,0.0, 0.0,c,-s, 0.0,s,c); }
-        mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c,0.0,s, 0.0,1.0,0.0, -s,0.0,c); }
-        mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c,-s,0.0, s,c,0.0, 0.0,0.0,1.0); }
-
-        float sdRoundBox(vec3 p, vec3 b, float r) {
-          vec3 q = abs(p) - b;
-          return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - r;
-        }
-
-        // Returns vec2(minDistToPipSphere, isRedPip) for all 6 standard faces (opposite faces sum to 7)
-        vec2 pipSDF(vec3 p) {
-          float pr = 0.125;
-          float f = 0.725;
-          float o = 0.30;
-          float d = 10.0;
-          float isRed = 0.0;
-
-          // +Z: Face 1 (single crimson center pip)
-          float d1 = length(p - vec3(0.0, 0.0, f)) - (pr * 1.15);
-          if (d1 < d) { d = d1; isRed = 1.0; }
-
-          // -Z: Face 6
-          d = min(d, length(p - vec3(-o, -o, -f)) - pr);
-          d = min(d, length(p - vec3( o, -o, -f)) - pr);
-          d = min(d, length(p - vec3(-o, 0.0, -f)) - pr);
-          d = min(d, length(p - vec3( o, 0.0, -f)) - pr);
-          d = min(d, length(p - vec3(-o,  o, -f)) - pr);
-          d = min(d, length(p - vec3( o,  o, -f)) - pr);
-
-          // +X: Face 2
-          d = min(d, length(p - vec3(f, -o, -o)) - pr);
-          d = min(d, length(p - vec3(f,  o,  o)) - pr);
-
-          // -X: Face 5
-          d = min(d, length(p - vec3(-f, 0.0, 0.0)) - pr);
-          d = min(d, length(p - vec3(-f, -o, -o)) - pr);
-          d = min(d, length(p - vec3(-f,  o, -o)) - pr);
-          d = min(d, length(p - vec3(-f, -o,  o)) - pr);
-          d = min(d, length(p - vec3(-f,  o,  o)) - pr);
-
-          // +Y: Face 3
-          d = min(d, length(p - vec3(0.0, f, 0.0)) - pr);
-          d = min(d, length(p - vec3(-o, f, -o)) - pr);
-          d = min(d, length(p - vec3( o, f,  o)) - pr);
-
-          // -Y: Face 4
-          d = min(d, length(p - vec3(-o, -f, -o)) - pr);
-          d = min(d, length(p - vec3( o, -f, -o)) - pr);
-          d = min(d, length(p - vec3(-o, -f,  o)) - pr);
-          d = min(d, length(p - vec3( o, -f,  o)) - pr);
-
-          if (d < d1) isRed = 0.0;
-          return vec2(d, isRed);
-        }
-
-        float mapDie(vec3 p) {
-          float box = sdRoundBox(p, vec3(0.49), 0.19);
-          vec2 pip = pipSDF(p);
-          return max(box, -pip.x);
-        }
-
-        vec3 calcNormal(vec3 p) {
-          vec2 e = vec2(0.0025, 0.0);
-          return normalize(vec3(
-            mapDie(p + e.xyy) - mapDie(p - e.xyy),
-            mapDie(p + e.yxy) - mapDie(p - e.yxy),
-            mapDie(p + e.yyx) - mapDie(p - e.yyx)
-          ));
-        }
-
-        void main() {
-          vec2 uv = vUv;
-          uv.y -= uBob;
-          uv /= max(0.5, uScale);
-
-          mat3 rot = rotZ(uRot.z) * rotY(uRot.y) * rotX(uRot.x);
-          vec3 ro = vec3(0.0, 0.0, 3.1);
-          vec3 rd = normalize(vec3(uv * 0.92, -2.15));
-
-          // Transform ray into die local space
-          vec3 lro = rot * ro;
-          vec3 lrd = rot * rd;
-
-          float t = 0.0;
-          bool hit = false;
-          for (int i = 0; i < 42; i++) {
-            vec3 p = lro + lrd * t;
-            float d = mapDie(p);
-            if (d < 0.0025) { hit = true; break; }
-            if (t > 5.0) break;
-            t += d;
+      // Exact spherical-octant surface points on a true rounded cube (half-size CORE_H + corner radius CORNER_R = 1.0)
+      // Guarantees a mathematically smooth, kink-free rounded silhouette from EVERY 3D rotation angle!
+      const OCTANT_DIRS = [
+        [1, 0, 0], [0, 1, 0], [0, 0, 1],
+        [0.7071, 0.7071, 0], [0.7071, 0, 0.7071], [0, 0.7071, 0.7071],
+        [0.5774, 0.5774, 0.5774]
+      ];
+      const HULL_VERTS = [];
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            for (let k = 0; k < OCTANT_DIRS.length; k++) {
+              const d = OCTANT_DIRS[k];
+              HULL_VERTS.push([
+                sx * (CORE_H + CORNER_R * d[0]),
+                sy * (CORE_H + CORNER_R * d[1]),
+                sz * (CORE_H + CORNER_R * d[2])
+              ]);
+            }
           }
-
-          if (!hit) {
-            gl_FragColor = vec4(0.0);
-            return;
-          }
-
-          vec3 p = lro + lrd * t;
-          vec3 ln = calcNormal(p);
-          // Transform normal back to view space for crisp studio lighting
-          vec3 n = normalize(vec3(
-            dot(rot[0], ln),
-            dot(rot[1], ln),
-            dot(rot[2], ln)
-          ));
-
-          vec3 lightKey = normalize(vec3(-0.48, 0.72, 0.85));
-          vec3 lightRim = normalize(vec3(0.7, -0.35, -0.3));
-          vec3 viewDir = normalize(-rd);
-
-          float diff = max(dot(n, lightKey), 0.0);
-          float spec = pow(max(dot(n, normalize(lightKey + viewDir)), 0.0), 36.0);
-          float rim = pow(1.0 - max(dot(n, viewDir), 0.0), 2.8);
-          float rimWarm = max(dot(n, lightRim), 0.0) * 0.35 + rim * 0.24;
-
-          vec2 pip = pipSDF(p);
-          float pipMask = smoothstep(0.012, -0.008, pip.x);
-
-          // Warm pearl-ivory die body vs crimson red (1) / obsidian ink (2-6) carved pips
-          vec3 ivory = vec3(0.985, 0.988, 0.995);
-          vec3 pipCol = mix(vec3(0.07, 0.11, 0.19), vec3(0.86, 0.15, 0.18), pip.y);
-          vec3 baseCol = mix(ivory, pipCol, pipMask);
-
-          // Soft ambient occlusion inside carved pip dimples
-          float ao = mix(1.0, 0.76, pipMask);
-          vec3 col = baseCol * (0.44 + 0.62 * diff) * ao;
-          col += vec3(1.0, 0.99, 0.97) * spec * mix(0.45, 0.18, pipMask);
-          col += vec3(0.98, 0.74, 0.22) * rimWarm * (1.0 - pipMask * 0.7);
-
-          gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
         }
-      `;
+      }
+
+      // 6 standard casino faces (opposite faces sum to 7; u x v = n in right-handed +X right, +Y up, +Z toward camera)
+      const FACES = [
+        { val: 1, red: true,  n: [0, 0, 1],  u: [1, 0, 0],  v: [0, 1, 0],  pips: [[0, 0]], pipR: 0.205 },
+        { val: 6, red: false, n: [0, 0, -1], u: [-1, 0, 0], v: [0, 1, 0],  pips: [[-PIP_O, -PIP_O], [PIP_O, -PIP_O], [-PIP_O, 0], [PIP_O, 0], [-PIP_O, PIP_O], [PIP_O, PIP_O]], pipR: 0.145 },
+        { val: 2, red: false, n: [1, 0, 0],  u: [0, 0, -1], v: [0, 1, 0],  pips: [[-PIP_O, -PIP_O], [PIP_O, PIP_O]], pipR: 0.155 },
+        { val: 5, red: false, n: [-1, 0, 0], u: [0, 0, 1],  v: [0, 1, 0],  pips: [[0, 0], [-PIP_O, -PIP_O], [PIP_O, -PIP_O], [-PIP_O, PIP_O], [PIP_O, PIP_O]], pipR: 0.148 },
+        { val: 3, red: false, n: [0, 1, 0],  u: [1, 0, 0],  v: [0, 0, -1], pips: [[0, 0], [-PIP_O, -PIP_O], [PIP_O, PIP_O]], pipR: 0.152 },
+        { val: 4, red: false, n: [0, -1, 0], u: [1, 0, 0],  v: [0, 0, 1],  pips: [[-PIP_O, -PIP_O], [PIP_O, -PIP_O], [-PIP_O, PIP_O], [PIP_O, PIP_O]], pipR: 0.152 }
+      ];
+
+      // Normalized studio key light (top-left-front) & warm golden rim light (bottom-right-back)
+      const KEY_L = (() => { const l = Math.hypot(-0.46, 0.68, 0.84); return [-0.46 / l, 0.68 / l, 0.84 / l]; })();
+      const RIM_L = (() => { const l = Math.hypot(0.72, -0.38, -0.24); return [0.72 / l, -0.38 / l, -0.24 / l]; })();
 
       const instances = [];
       let rafId = null;
@@ -10505,15 +10459,69 @@
       let dropping = false;
       let dropStartMs = 0;
 
-      function compileShader(gl, type, src) {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-          gl.deleteShader(sh);
-          return null;
+      function makeRotMatrix(rx, ry, rz) {
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const cz = Math.cos(rz), sz = Math.sin(rz);
+        // R = Rz * Ry * Rx
+        return [
+          cz * cy,  cz * sy * sx - sz * cx,  cz * sy * cx + sz * sx,
+          sz * cy,  sz * sy * sx + cz * cx,  sz * sy * cx - cz * sx,
+          -sy,      cy * sx,                 cy * cx
+        ];
+      }
+
+      function rotVec(m, x, y, z) {
+        return [
+          m[0] * x + m[1] * y + m[2] * z,
+          m[3] * x + m[4] * y + m[5] * z,
+          m[6] * x + m[7] * y + m[8] * z
+        ];
+      }
+
+      function projectPt(v, scale, bobY) {
+        const invZ = (FOV * scale) / (CAM_Z - v[2]);
+        return [HALF + v[0] * invZ, HALF - (v[1] + bobY) * invZ];
+      }
+
+      // Andrew's monotone chain 2D convex hull for smooth beveled body silhouette
+      function convexHull2D(pts) {
+        const sorted = pts.slice().sort((a, b) => (a[0] - b[0]) || (a[1] - b[1]));
+        const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        const lower = [];
+        for (let i = 0; i < sorted.length; i++) {
+          const p = sorted[i];
+          while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+          lower.push(p);
         }
-        return sh;
+        const upper = [];
+        for (let i = sorted.length - 1; i >= 0; i--) {
+          const p = sorted[i];
+          while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+          upper.push(p);
+        }
+        lower.pop();
+        upper.pop();
+        return lower.concat(upper);
+      }
+
+      function traceRoundedPoly(ctx, pts, pullFrac) {
+        const n = pts.length;
+        if (n < 3) return;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const prev = pts[(i - 1 + n) % n];
+          const curr = pts[i];
+          const next = pts[(i + 1) % n];
+          const pInX = curr[0] + (prev[0] - curr[0]) * pullFrac;
+          const pInY = curr[1] + (prev[1] - curr[1]) * pullFrac;
+          const pOutX = curr[0] + (next[0] - curr[0]) * pullFrac;
+          const pOutY = curr[1] + (next[1] - curr[1]) * pullFrac;
+          if (i === 0) ctx.moveTo(pInX, pInY);
+          else ctx.lineTo(pInX, pInY);
+          ctx.quadraticCurveTo(curr[0], curr[1], pOutX, pOutY);
+        }
+        ctx.closePath();
       }
 
       function mount(shellEl, phase) {
@@ -10521,107 +10529,194 @@
         const canvas = document.createElement('canvas');
         canvas.className = 'die-webgl-canvas';
         const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const px = Math.round(78 * dpr);
-        canvas.width = px;
-        canvas.height = px;
+        canvas.width = Math.round(CSS_SIZE * dpr);
+        canvas.height = Math.round(CSS_SIZE * dpr);
 
-        const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
-        if (!gl) return false;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return false;
 
         shellEl.innerHTML = '';
         shellEl.classList.add('die-webgl-host');
         shellEl.appendChild(canvas);
 
         const existingIdx = instances.findIndex(x => x.shellEl === shellEl);
-        const inst = { shellEl, canvas, gl, prog: null, buf: null, aPos: -1, uRot: null, uBob: null, uScale: null, phase, failed: false, verified: false };
+        const inst = { shellEl, canvas, ctx, dpr, phase };
         if (existingIdx >= 0) instances[existingIdx] = inst;
         else instances.push(inst);
+        renderOne(inst, 1400);
         return true;
-      }
-
-      function ensureCompiled(inst) {
-        if (inst.prog) return true;
-        if (inst.failed) return false;
-        const { gl } = inst;
-        const vs = compileShader(gl, gl.VERTEX_SHADER, VS_SRC);
-        const fs = compileShader(gl, gl.FRAGMENT_SHADER, FS_SRC);
-        if (!vs || !fs) { inst.failed = true; return false; }
-
-        const prog = gl.createProgram();
-        gl.attachShader(prog, vs);
-        gl.attachShader(prog, fs);
-        gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { inst.failed = true; return false; }
-
-        const buf = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-        inst.prog = prog;
-        inst.buf = buf;
-        inst.aPos = gl.getAttribLocation(prog, 'aPos');
-        inst.uRot = gl.getUniformLocation(prog, 'uRot');
-        inst.uBob = gl.getUniformLocation(prog, 'uBob');
-        inst.uScale = gl.getUniformLocation(prog, 'uScale');
-        return true;
-      }
-
-      function fallbackToCSS(inst) {
-        inst.failed = true;
-        inst.shellEl.classList.remove('die-webgl-host');
-        buildCSS3DDieDOM(inst.shellEl);
-        const idx = instances.indexOf(inst);
-        if (idx >= 0) instances.splice(idx, 1);
       }
 
       function renderOne(inst, nowMs) {
-        if (!ensureCompiled(inst)) {
-          fallbackToCSS(inst);
-          return;
-        }
-        const { gl, prog, buf, aPos, uRot, uBob, uScale, phase } = inst;
+        const { ctx, dpr, phase } = inst;
         const t = nowMs * 0.001;
-        let rx, ry, rz, bob, scale;
+        let rx, ry, rz, bobY, scale;
 
         if (dropping) {
           const dt = Math.min(0.45, Math.max(0, (nowMs - dropStartMs) * 0.001));
           const p = dt / 0.45;
           rx = phase * 1.4 + p * 10.5;
           ry = -phase * 1.2 + p * 12.2;
-          rz = Math.sin(p * Math.PI * 3) * 0.6;
-          bob = Math.sin(p * Math.PI) * 0.18 - p * 0.08;
-          scale = 1.08 - p * 0.14;
+          rz = Math.sin(p * Math.PI * 3) * 0.55;
+          bobY = Math.sin(p * Math.PI) * 0.36 - p * 0.16;
+          scale = 1.07 - p * 0.13;
         } else {
           const dir = phase === 0 ? 1 : -1;
-          rx = Math.sin(t * 0.85 + phase) * 0.52 + 0.35 * dir;
-          ry = t * 1.15 * dir + phase * 1.1;
+          rx = Math.sin(t * 0.85 + phase) * 0.50 + 0.38 * dir;
+          ry = t * 1.12 * dir + phase * 1.1;
           rz = Math.sin(t * 0.7 + phase) * 0.12;
-          bob = Math.sin(t * 2.1 + phase * 1.7) * 0.055;
+          bobY = Math.sin(t * 2.1 + phase * 1.7) * 0.13;
           scale = 1.0;
         }
 
-        gl.viewport(0, 0, inst.canvas.width, inst.canvas.height);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.useProgram(prog);
-        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-        gl.enableVertexAttribArray(aPos);
-        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-        gl.uniform3f(uRot, rx, ry, rz);
-        gl.uniform1f(uBob, bob);
-        gl.uniform1f(uScale, scale);
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, CSS_SIZE, CSS_SIZE);
 
-        // Guard against Android GPU drivers that render a solid opaque quad instead of transparent background
-        if (!inst.verified) {
-          inst.verified = true;
-          try {
-            const corner = new Uint8Array(4);
-            gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, corner);
-            if (corner[3] > 15) {
-              fallbackToCSS(inst);
+        // 1. Soft floating ambient shadow + warm golden underglow
+        const shadowScale = Math.max(0.74, 1.0 - bobY * 0.55);
+        const shadowAlpha = Math.max(0.20, 0.38 - bobY * 0.35);
+        const shGrad = ctx.createRadialGradient(HALF, CSS_SIZE - 10, 2, HALF, CSS_SIZE - 10, 24 * shadowScale);
+        shGrad.addColorStop(0, `rgba(2, 6, 23, ${shadowAlpha.toFixed(2)})`);
+        shGrad.addColorStop(0.65, `rgba(245, 158, 11, ${(shadowAlpha * 0.28).toFixed(2)})`);
+        shGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+        ctx.save();
+        ctx.translate(HALF, CSS_SIZE - 10);
+        ctx.scale(1.0, 0.36);
+        ctx.beginPath();
+        ctx.arc(0, 0, 25 * shadowScale, 0, Math.PI * 2);
+        ctx.fillStyle = shGrad;
+        ctx.fill();
+        ctx.restore();
+
+        const rot = makeRotMatrix(rx, ry, rz);
+
+        // 2. Smooth beveled solid pearl-ivory body silhouette (zero gaps, zero pointy vertices!)
+        const projectedHullInput = new Array(HULL_VERTS.length);
+        for (let i = 0; i < HULL_VERTS.length; i++) {
+          const v = HULL_VERTS[i];
+          const rv = rotVec(rot, v[0], v[1], v[2]);
+          projectedHullInput[i] = projectPt(rv, scale, bobY);
+        }
+        const hull = convexHull2D(projectedHullInput);
+
+        // Compute hull bounding box for directional bevel studio gradient
+        let minX = CSS_SIZE, minY = CSS_SIZE, maxX = 0, maxY = 0;
+        for (let i = 0; i < hull.length; i++) {
+          const p = hull[i];
+          if (p[0] < minX) minX = p[0];
+          if (p[1] < minY) minY = p[1];
+          if (p[0] > maxX) maxX = p[0];
+          if (p[1] > maxY) maxY = p[1];
+        }
+
+        const bodyGrad = ctx.createLinearGradient(minX, minY, maxX, maxY);
+        bodyGrad.addColorStop(0.0, '#ffffff');
+        bodyGrad.addColorStop(0.32, '#eef2f7');
+        bodyGrad.addColorStop(0.72, '#c8d3e3');
+        bodyGrad.addColorStop(0.92, '#aebbd0');
+        bodyGrad.addColorStop(1.0, '#d8b779'); // subtle warm gold rim catchlight
+
+        traceRoundedPoly(ctx, hull, 0.28);
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+        ctx.lineWidth = 1.0;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+        ctx.stroke();
+
+        // 3. Sort and draw visible inset rounded faces + perspective-exact 3D carved pips
+        const visibleFaces = [];
+        for (let i = 0; i < FACES.length; i++) {
+          const f = FACES[i];
+          const rn = rotVec(rot, f.n[0], f.n[1], f.n[2]);
+          const center3 = [rn[0], rn[1], rn[2]];
+          // Perspective view vector from face center to camera (0, 0, CAM_Z)
+          const vx = -center3[0], vy = -center3[1], vz = CAM_Z - center3[2];
+          const vLen = Math.hypot(vx, vy, vz) || 1;
+          const ndotv = (rn[0] * vx + rn[1] * vy + rn[2] * vz) / vLen;
+          if (ndotv <= 0.04) continue;
+          visibleFaces.push({ f, rn, center3, ndotv });
+        }
+        visibleFaces.sort((a, b) => a.center3[2] - b.center3[2]);
+
+        for (let i = 0; i < visibleFaces.length; i++) {
+          const { f, rn, center3, ndotv } = visibleFaces[i];
+          const ru = rotVec(rot, f.u[0], f.u[1], f.u[2]);
+          const rv = rotVec(rot, f.v[0], f.v[1], f.v[2]);
+
+          // Project the 4 inset face corners
+          const c0 = projectPt([center3[0] - FACE_HALF * ru[0] + FACE_HALF * rv[0], center3[1] - FACE_HALF * ru[1] + FACE_HALF * rv[1], center3[2] - FACE_HALF * ru[2] + FACE_HALF * rv[2]], scale, bobY);
+          const c1 = projectPt([center3[0] + FACE_HALF * ru[0] + FACE_HALF * rv[0], center3[1] + FACE_HALF * ru[1] + FACE_HALF * rv[1], center3[2] + FACE_HALF * ru[2] + FACE_HALF * rv[2]], scale, bobY);
+          const c2 = projectPt([center3[0] + FACE_HALF * ru[0] - FACE_HALF * rv[0], center3[1] + FACE_HALF * ru[1] - FACE_HALF * rv[1], center3[2] + FACE_HALF * ru[2] - FACE_HALF * rv[2]], scale, bobY);
+          const c3 = projectPt([center3[0] - FACE_HALF * ru[0] - FACE_HALF * rv[0], center3[1] - FACE_HALF * ru[1] - FACE_HALF * rv[1], center3[2] - FACE_HALF * ru[2] - FACE_HALF * rv[2]], scale, bobY);
+
+          // Studio diffuse + specular + warm golden rim lighting per face
+          const diff = Math.max(0, rn[0] * KEY_L[0] + rn[1] * KEY_L[1] + rn[2] * KEY_L[2]);
+          const rim = Math.max(0, rn[0] * RIM_L[0] + rn[1] * RIM_L[1] + rn[2] * RIM_L[2]);
+          const lum = 0.72 + 0.28 * diff;
+          const rHi = Math.min(255, Math.round(252 * lum + rim * 26));
+          const gHi = Math.min(255, Math.round(253 * lum + rim * 16));
+          const bHi = Math.min(255, Math.round(255 * lum - rim * 8));
+          const rLo = Math.min(255, Math.round(226 * lum + rim * 28));
+          const gLo = Math.min(255, Math.round(233 * lum + rim * 16));
+          const bLo = Math.min(255, Math.round(244 * lum - rim * 10));
+
+          const faceGrad = ctx.createLinearGradient(c0[0], c0[1], c2[0], c2[1]);
+          faceGrad.addColorStop(0, `rgb(${rHi},${gHi},${bHi})`);
+          faceGrad.addColorStop(1, `rgb(${rLo},${gLo},${bLo})`);
+
+          traceRoundedPoly(ctx, [c0, c1, c2, c3], 0.24);
+          ctx.fillStyle = faceGrad;
+          ctx.fill();
+
+          // Soft specular bezel highlight separating face from curved bevel
+          ctx.lineWidth = 0.85;
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.22 + 0.42 * diff).toFixed(2)})`;
+          ctx.stroke();
+
+          // Perspective-accurate foreshortened carved dimple pips
+          const pipAlpha = Math.min(1, ndotv * 3.4);
+          for (let j = 0; j < f.pips.length; j++) {
+            const pu = f.pips[j][0];
+            const pv = f.pips[j][1];
+            const p3x = center3[0] + pu * ru[0] + pv * rv[0];
+            const p3y = center3[1] + pu * ru[1] + pv * rv[1];
+            const p3z = center3[2] + pu * ru[2] + pv * rv[2];
+            const pc = projectPt([p3x, p3y, p3z], scale, bobY);
+            const pU = projectPt([p3x + f.pipR * ru[0], p3y + f.pipR * ru[1], p3z + f.pipR * ru[2]], scale, bobY);
+            const pV = projectPt([p3x + f.pipR * rv[0], p3y + f.pipR * rv[1], p3z + f.pipR * rv[2]], scale, bobY);
+
+            const ux = pU[0] - pc[0], uy = pU[1] - pc[1];
+            const vx = pV[0] - pc[0], vy = pV[1] - pc[1];
+            // Skip degenerate grazing pips
+            if (Math.abs(ux * vy - uy * vx) < 0.08) continue;
+
+            ctx.save();
+            ctx.globalAlpha = pipAlpha;
+            ctx.transform(ux, uy, vx, vy, pc[0], pc[1]);
+
+            // Subtle lower-right rim catchlight for recessed dimple feel
+            ctx.beginPath();
+            ctx.arc(0.14, 0.14, 1.0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            ctx.fill();
+
+            // Deep carved pip body (crimson for 1, obsidian ink for 2-6)
+            const pGrad = ctx.createRadialGradient(-0.22, -0.22, 0.08, 0, 0, 1.05);
+            if (f.red) {
+              pGrad.addColorStop(0, '#991b1b');
+              pGrad.addColorStop(0.55, '#dc2626');
+              pGrad.addColorStop(1, '#ef4444');
+            } else {
+              pGrad.addColorStop(0, '#020617');
+              pGrad.addColorStop(0.6, '#0f172a');
+              pGrad.addColorStop(1, '#263449');
             }
-          } catch (_) { }
+            ctx.beginPath();
+            ctx.arc(0, 0, 1.0, 0, Math.PI * 2);
+            ctx.fillStyle = pGrad;
+            ctx.fill();
+            ctx.restore();
+          }
         }
       }
 
@@ -14538,7 +14633,7 @@
     async function rollDiceForCurrentPlayer() {
       const player = getCurrentPlayer();
       const canRollNow = !state.hasRolled || state.extraRollPending;
-      if (!player || !canRollNow || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.online.pendingTrade || state.online.activeAuction || state.gameOver) return;
+      if (!player || !canRollNow || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.online.pendingTrade || state.online.activeAuction || (state.online.rollOff && state.online.rollOff.active) || state.gameOver) return;
       if (state.online.active && !isLocalHumanTurn(player) && !(isAutomated(player) && canRunBotsLocally())) return;
 
       // Failsafe: if current player is somehow already bankrupt, advance cleanly!
