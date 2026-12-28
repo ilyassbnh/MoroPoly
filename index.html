@@ -3578,7 +3578,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0.5 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.6 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -15584,6 +15584,7 @@
           const tutEl = document.getElementById('tutorialModal');
           if (tutEl && !tutEl.classList.contains('hidden')) {
             SoundFX.click();
+            try { localStorage.setItem('darelmal_tutorial_seen_v106', '1'); } catch (_) { }
             tutEl.classList.add('hidden');
             return;
           }
@@ -16474,8 +16475,14 @@
           }
         }
 
-        function openTutorial(startIdx = 0) {
-          SoundFX.click();
+        const TUTORIAL_SEEN_KEY = 'darelmal_tutorial_seen_v106';
+
+        function markTutorialSeen() {
+          try { localStorage.setItem(TUTORIAL_SEEN_KEY, '1'); } catch (_) { }
+        }
+
+        function openTutorial(startIdx = 0, silent = false) {
+          if (!silent) SoundFX.click();
           curStep = startIdx;
           renderTutorialStep();
           modal.classList.remove('hidden');
@@ -16484,8 +16491,24 @@
 
         function closeTutorial() {
           SoundFX.click();
+          markTutorialSeen();
           modal.classList.add('hidden');
         }
+
+        // Auto-open tutorial once for every new & existing player on first launch of v1.0.6
+        // (skipped on direct ?room= invite links and automated search/Lighthouse crawlers)
+        try {
+          const hasSeen = localStorage.getItem(TUTORIAL_SEEN_KEY) === '1';
+          const hasInviteRoom = Boolean(new URLSearchParams(window.location.search).get('room'));
+          const isCrawler = /Lighthouse|Chrome-Lighthouse|Googlebot/i.test(navigator.userAgent || '');
+          if (!hasSeen && !hasInviteRoom && !isCrawler) {
+            setTimeout(() => {
+              if (dom.setupModal && !dom.setupModal.classList.contains('hidden') && modal.classList.contains('hidden')) {
+                openTutorial(0, true);
+              }
+            }, 350);
+          }
+        } catch (_) { }
 
         btnOpenSetup?.addEventListener('click', () => openTutorial(0));
         btnOpenRules?.addEventListener('click', () => {
