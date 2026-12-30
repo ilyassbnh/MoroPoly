@@ -2397,8 +2397,8 @@
       pointer-events: none;
       border-radius: 14px;
       border: 2.5px solid #fbbf24;
-      animation: coachPulseRing 1.5s ease-in-out infinite;
-      transition: top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease, opacity 0.18s ease;
+      box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 22px rgba(251, 191, 36, 0.7);
+      transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease, opacity 0.18s ease;
     }
     #coachPointer {
       position: absolute;
@@ -3650,7 +3650,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0.9 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.10 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -14072,10 +14072,12 @@
         dom.auctionTurnLabel.textContent = `${t('auctionTurnLbl')} ${entry.player.token} ${entry.player.name}`;
         dom.auctionBidderCash.textContent = `${t('auctionCashLbl')} ${formatMAD(entry.player.cash)}`;
 
+        if (state.gameOver) break;
         if (isAutomated(entry.player)) {
           dom.auctionHumanControls.classList.add('hidden');
           dom.auctionBotThinking.classList.remove('hidden');
           await delay(280);
+          if (state.gameOver) break;
 
           if (minNextBid <= entry.aiMax) {
             const bump = entry.aiMax - minNextBid >= 40 ? 20 : 10;
@@ -14100,6 +14102,7 @@
 
           const decision = await new Promise(resolve => {
             const cleanup = () => {
+              state.abortAuctionFn = null;
               dom.btnAuctionBid.removeEventListener('click', onBid);
               dom.btnAuctionFold.removeEventListener('click', onFold);
               dom.auctionBidSlider.removeEventListener('input', onSlide);
@@ -14108,6 +14111,7 @@
               dom.btnAucQuick50.removeEventListener('click', q50);
               dom.btnAucQuick100.removeEventListener('click', q100);
             };
+            state.abortAuctionFn = () => { cleanup(); resolve({ action: 'abort' }); };
             const onSlide = () => updateVolumeSliderVisual(dom.auctionBidSlider, dom.auctionBidSliderLabel, null, '#f59e0b');
             const bumpBy = (amt) => {
               SoundFX.click();
@@ -14139,6 +14143,7 @@
             dom.btnAuctionFold.addEventListener('click', onFold);
           });
 
+          if (decision.action === 'abort' || state.gameOver) break;
           if (decision.action === 'bid') {
             currentBid = decision.amount;
             highestBidder = entry.player;
@@ -14152,9 +14157,10 @@
         }
       }
 
-      await delay(350);
+      if (!state.gameOver) await delay(350);
       dom.auctionModal.classList.add('hidden');
       state.inAuction = false;
+      if (state.gameOver) return;
 
       if (highestBidder && currentBid > 0) {
         handleBuyProperty(highestBidder, tile, currentBid);
@@ -15308,7 +15314,7 @@
 
     function maybeTriggerAutomatedTurn() {
       clearTimeout(state.botTimer);
-      if (state.gameOver || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.online.pendingTrade || state.online.activeAuction) return;
+      if (state.gameOver || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.online.pendingTrade || state.online.activeAuction || (dom.setupModal && !dom.setupModal.classList.contains('hidden'))) return;
       if (!canRunBotsLocally()) return;
 
       const current = getCurrentPlayer();
@@ -16531,11 +16537,27 @@
           }
         }
 
+        // Hard-stop any running match, bots, animations, auctions, and pending modals!
+        state.gameOver = true;
+        state.isAnimating = false;
+        state.inAuction = false;
+        state.inDebtModal = false;
+        state.inBotOffer = false;
+        state.inCityCardModal = false;
+        clearTimeout(state.botTimer);
+        clearTimeout(state.online.botAuctionTimer);
+        clearTimeout(state.online.rollOffTimer);
+        if (typeof stopOnlineTurnInactivityTimer === 'function') stopOnlineTurnInactivityTimer();
+        WebGLDice3D.setActive(false, false);
+        if (typeof window.stopInteractiveCoach === 'function') window.stopInteractiveCoach(false, false);
+        if (typeof state.abortAuctionFn === 'function') { try { state.abortAuctionFn(); } catch (_) { } state.abortAuctionFn = null; }
+        if (typeof state.resolveCityCardModal === 'function') { try { state.resolveCityCardModal('cancel'); } catch (_) { } state.resolveCityCardModal = null; }
         if (state.online.active) {
           leaveOnlineRoom();
         }
-        clearTimeout(state.botTimer);
-        if (state.trade.open) closeTradeModal();
+        if (state.trade.open) closeTradeModal(false);
+        [dom.auctionModal, dom.debtModal, dom.eventModal, dom.cardDrawModal, dom.cityLandingOverlay, dom.rulesModal, dom.charPickerModal, document.getElementById('firstPlayerRollModal')]
+          .forEach(m => { if (m) m.classList.add('hidden'); });
         renderSetupPlayerInputs();
         setSetupMode('local');
         dom.setupModal.classList.remove('hidden');
@@ -16668,6 +16690,7 @@
           tickTimer = null;
           unbindTarget();
           hideOverlayOnly();
+          try { window.scrollTo(0, 0); } catch (_) { }
           if (markSeen) {
             try { localStorage.setItem(COACH_SEEN_KEY, '1'); } catch (_) { }
           }
@@ -16828,10 +16851,12 @@
               return;
             }
 
-            // Scroll target into view once per step
+            // Scroll target into view ONLY inside scrollable #setupModal (never shift fixed 100dvh board/bottom dock!)
             if (lastScrolledTarget !== res.el) {
               lastScrolledTarget = res.el;
-              try { res.el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }); } catch (_) { }
+              if (dom.setupModal && dom.setupModal.contains(res.el)) {
+                try { res.el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' }); } catch (_) { }
+              }
             }
 
             // Render tooltip text
