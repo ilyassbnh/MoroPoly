@@ -2421,6 +2421,38 @@
       color: #f8fafc;
       transition: top 0.22s ease, left 0.22s ease, opacity 0.18s ease;
     }
+    html[data-theme="light"] #coachSpotlight {
+      border-color: #d97706 !important;
+      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.56), 0 0 0 3px rgba(217, 119, 6, 0.9), 0 0 24px rgba(245, 158, 11, 0.65) !important;
+    }
+    html[data-theme="light"] #coachTooltip {
+      background: linear-gradient(180deg, #fffdf8 0%, #f8f3e8 100%) !important;
+      border: 2px solid rgba(217, 119, 6, 0.72) !important;
+      color: #0f172a !important;
+      box-shadow: 0 20px 48px rgba(15, 23, 42, 0.28) !important;
+    }
+    html[data-theme="light"] #coachTitle {
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #coachBody {
+      color: #334155 !important;
+    }
+    html[data-theme="light"] #coachStepBadge {
+      background: rgba(245, 158, 11, 0.18) !important;
+      border-color: rgba(217, 119, 6, 0.5) !important;
+      color: #92400e !important;
+    }
+    html[data-theme="light"] #coachActionHint {
+      color: #b45309 !important;
+    }
+    html[data-theme="light"] #btnCoachSkip {
+      background: #e8e2d5 !important;
+      color: #0f172a !important;
+    }
+    html[data-theme="light"] #btnCoachNext {
+      background: #10b981 !important;
+      color: #ffffff !important;
+    }
   </style>
 </head>
 
@@ -6125,9 +6157,147 @@
           playTone(880, 0.16, 'triangle', 0.085, 0.18);
         },
         train() {
-          playNoise(0.11, 1400, 0.04, 0, 'bandpass');
-          playTone(310, 0.14, 'sawtooth', 0.045, 0, { filterFreq: 1200 });
-          playTone(465, 0.2, 'triangle', 0.065, 0.09);
+          const audio = ensureCtx();
+          if (!audio || !buses) return;
+          duckAmbience(1300, 0.22);
+          try {
+            const now = audio.currentTime;
+            // 1. Twin-chime Al Boraq high-speed train horn
+            [392, 493.88].forEach((freq, idx) => {
+              const osc = audio.createOscillator();
+              osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+              const flt = audio.createBiquadFilter();
+              flt.type = 'lowpass';
+              flt.frequency.setValueAtTime(1150, now);
+              const g = audio.createGain();
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(idx === 0 ? 0.055 : 0.065, now + 0.04);
+              g.gain.setValueAtTime(idx === 0 ? 0.05 : 0.06, now + 0.30);
+              g.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+              osc.frequency.setValueAtTime(freq, now);
+              osc.connect(flt);
+              flt.connect(g);
+              g.connect(buses.sfx);
+              osc.start(now);
+              osc.stop(now + 0.48);
+            });
+            // 2. High-speed rail air whoosh
+            const src = audio.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+            const bp = audio.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.setValueAtTime(2.2, now);
+            bp.frequency.setValueAtTime(360, now + 0.12);
+            bp.frequency.exponentialRampToValueAtTime(1650, now + 0.56);
+            bp.frequency.exponentialRampToValueAtTime(320, now + 1.05);
+            const wg = audio.createGain();
+            wg.gain.setValueAtTime(0.001, now + 0.12);
+            wg.gain.linearRampToValueAtTime(0.14, now + 0.46);
+            wg.gain.exponentialRampToValueAtTime(0.001, now + 1.08);
+            src.connect(bp);
+            bp.connect(wg);
+            wg.connect(buses.sfx);
+            src.start(now + 0.12);
+            src.stop(now + 1.10);
+            // 3. Rhythmic track clack-clack
+            [0.36, 0.46, 0.68, 0.78].forEach((dt) => {
+              playNoise(0.032, 1350, 0.075, dt, 'bandpass');
+              playTone(170, 0.035, 'triangle', 0.045, dt, { slideTo: 95 });
+            });
+          } catch (_) { }
+        },
+        fly() {
+          const audio = ensureCtx();
+          if (!audio || !buses) return;
+          duckAmbience(1450, 0.20);
+          try {
+            const now = audio.currentTime;
+            // 1. Jet air flyby whoosh (sweeping bandpass noise)
+            const src = audio.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+            const bp = audio.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.setValueAtTime(2.4, now);
+            bp.frequency.setValueAtTime(320, now);
+            bp.frequency.exponentialRampToValueAtTime(1850, now + 0.52);
+            bp.frequency.exponentialRampToValueAtTime(380, now + 1.18);
+            const wg = audio.createGain();
+            wg.gain.setValueAtTime(0.001, now);
+            wg.gain.linearRampToValueAtTime(0.19, now + 0.35);
+            wg.gain.exponentialRampToValueAtTime(0.001, now + 1.22);
+            src.connect(bp);
+            bp.connect(wg);
+            wg.connect(buses.sfx);
+            src.start(now);
+            src.stop(now + 1.24);
+            // 2. Jet turbine Doppler spool-up & flyover
+            const jet = audio.createOscillator();
+            jet.type = 'triangle';
+            jet.frequency.setValueAtTime(260, now);
+            jet.frequency.exponentialRampToValueAtTime(760, now + 0.48);
+            jet.frequency.exponentialRampToValueAtTime(390, now + 1.12);
+            const jg = audio.createGain();
+            jg.gain.setValueAtTime(0.001, now);
+            jg.gain.linearRampToValueAtTime(0.06, now + 0.30);
+            jg.gain.exponentialRampToValueAtTime(0.001, now + 1.15);
+            jet.connect(jg);
+            jg.connect(buses.sfx);
+            jet.start(now);
+            jet.stop(now + 1.18);
+            // 3. Soft airline cabin chime on landing ("ding-dong")
+            playTone(880, 0.16, 'sine', 0.065, 0.86);
+            playTone(659.25, 0.24, 'sine', 0.065, 1.02);
+          } catch (_) { }
+        },
+        travel() {
+          const audio = ensureCtx();
+          if (!audio || !buses) return;
+          duckAmbience(1250, 0.24);
+          try {
+            const now = audio.currentTime;
+            // 1. Friendly double-beep tour bus horn
+            [[0, 0.14], [0.19, 0.22]].forEach(([offset, dur]) => {
+              [349.23, 440].forEach((freq) => {
+                const osc = audio.createOscillator();
+                osc.type = 'sawtooth';
+                const flt = audio.createBiquadFilter();
+                flt.type = 'lowpass';
+                flt.frequency.setValueAtTime(1050, now + offset);
+                const g = audio.createGain();
+                g.gain.setValueAtTime(0.001, now + offset);
+                g.gain.linearRampToValueAtTime(0.042, now + offset + 0.02);
+                g.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+                osc.frequency.setValueAtTime(freq, now + offset);
+                osc.connect(flt);
+                flt.connect(g);
+                g.connect(buses.sfx);
+                osc.start(now + offset);
+                osc.stop(now + offset + dur + 0.02);
+              });
+            });
+            // 2. Smooth road travel whoosh + warm engine hum
+            const src = audio.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+            const bp = audio.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.setValueAtTime(1.8, now + 0.15);
+            bp.frequency.setValueAtTime(240, now + 0.15);
+            bp.frequency.exponentialRampToValueAtTime(920, now + 0.62);
+            bp.frequency.exponentialRampToValueAtTime(250, now + 1.05);
+            const wg = audio.createGain();
+            wg.gain.setValueAtTime(0.001, now + 0.15);
+            wg.gain.linearRampToValueAtTime(0.14, now + 0.45);
+            wg.gain.exponentialRampToValueAtTime(0.001, now + 1.08);
+            src.connect(bp);
+            bp.connect(wg);
+            wg.connect(buses.sfx);
+            src.start(now + 0.15);
+            src.stop(now + 1.10);
+            playTone(105, 0.72, 'triangle', 0.055, 0.22, { slideTo: 145 });
+          } catch (_) { }
         },
         shield() {
           playTone(660, 0.1, 'sine', 0.085, 0);
@@ -6135,10 +6305,70 @@
           playTone(1320, 0.22, 'triangle', 0.05, 0.14);
         },
         tornado() {
-          duckAmbience(1100, 0.2);
-          playNoise(0.24, 520, 0.095, 0, 'bandpass');
-          playTone(260, 0.18, 'sawtooth', 0.06, 0, { slideTo: 120, filterFreq: 900 });
-          playTone(185, 0.24, 'sawtooth', 0.06, 0.1, { slideTo: 85, filterFreq: 750 });
+          const audio = ensureCtx();
+          if (!audio || !buses) return;
+          duckAmbience(1750, 0.16);
+          try {
+            const now = audio.currentTime;
+            // 1. Swirling resonant howling wind (looping noise through sweeping bandpass)
+            const windSrc = audio.createBufferSource();
+            windSrc.buffer = noiseBuffer;
+            windSrc.loop = true;
+            const bp = audio.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.setValueAtTime(5.2, now);
+            bp.frequency.setValueAtTime(240, now);
+            bp.frequency.exponentialRampToValueAtTime(860, now + 0.38);
+            bp.frequency.exponentialRampToValueAtTime(360, now + 0.72);
+            bp.frequency.exponentialRampToValueAtTime(1180, now + 1.12);
+            bp.frequency.exponentialRampToValueAtTime(190, now + 1.62);
+            const windGain = audio.createGain();
+            windGain.gain.setValueAtTime(0.001, now);
+            windGain.gain.linearRampToValueAtTime(0.24, now + 0.22);
+            windGain.gain.setValueAtTime(0.26, now + 1.05);
+            windGain.gain.exponentialRampToValueAtTime(0.001, now + 1.65);
+            windSrc.connect(bp);
+            bp.connect(windGain);
+            windGain.connect(buses.sfx);
+            windSrc.start(now);
+            windSrc.stop(now + 1.68);
+
+            // 2. Deep low-end storm rumble
+            const rumbleSrc = audio.createBufferSource();
+            rumbleSrc.buffer = noiseBuffer;
+            rumbleSrc.loop = true;
+            const lp = audio.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.setValueAtTime(180, now);
+            lp.frequency.linearRampToValueAtTime(340, now + 0.85);
+            lp.frequency.exponentialRampToValueAtTime(95, now + 1.6);
+            const rumbleGain = audio.createGain();
+            rumbleGain.gain.setValueAtTime(0.001, now);
+            rumbleGain.gain.linearRampToValueAtTime(0.18, now + 0.25);
+            rumbleGain.gain.exponentialRampToValueAtTime(0.001, now + 1.62);
+            rumbleSrc.connect(lp);
+            lp.connect(rumbleGain);
+            rumbleGain.connect(buses.sfx);
+            rumbleSrc.start(now);
+            rumbleSrc.stop(now + 1.65);
+
+            // 3. Eerie howling cyclone whistle harmonic
+            const whistle = audio.createOscillator();
+            whistle.type = 'sine';
+            whistle.frequency.setValueAtTime(440, now);
+            whistle.frequency.exponentialRampToValueAtTime(790, now + 0.42);
+            whistle.frequency.exponentialRampToValueAtTime(410, now + 0.80);
+            whistle.frequency.exponentialRampToValueAtTime(720, now + 1.18);
+            whistle.frequency.exponentialRampToValueAtTime(280, now + 1.58);
+            const wGain = audio.createGain();
+            wGain.gain.setValueAtTime(0.001, now);
+            wGain.gain.linearRampToValueAtTime(0.055, now + 0.30);
+            wGain.gain.exponentialRampToValueAtTime(0.001, now + 1.60);
+            whistle.connect(wGain);
+            wGain.connect(buses.sfx);
+            whistle.start(now);
+            whistle.stop(now + 1.62);
+          } catch (_) { }
         },
         auction() {
           duckAmbience(700, 0.35);
@@ -6151,10 +6381,79 @@
           playTone(310, 0.16, 'sawtooth', 0.048, 0.08, { filterFreq: 900, slideTo: 240 });
         },
         jail() {
-          duckAmbience(950, 0.25);
-          playNoise(0.06, 800, 0.07, 0, 'bandpass');
-          playTone(220, 0.16, 'sawtooth', 0.06, 0, { filterFreq: 850, slideTo: 165 });
-          playTone(155, 0.24, 'triangle', 0.075, 0.12, { slideTo: 110 });
+          const audio = ensureCtx();
+          if (!audio || !buses) return;
+          duckAmbience(1650, 0.18);
+          try {
+            const now = audio.currentTime;
+            // 1. Police Siren ("WEE-WOO WEE-WOO") as the player heads to prison (0.00s -> 1.02s)
+            const sOsc1 = audio.createOscillator();
+            const sOsc2 = audio.createOscillator();
+            sOsc1.type = 'sawtooth';
+            sOsc2.type = 'triangle';
+            const sirenFilter = audio.createBiquadFilter();
+            sirenFilter.type = 'bandpass';
+            sirenFilter.frequency.setValueAtTime(1150, now);
+            sirenFilter.Q.setValueAtTime(1.6, now);
+            const sirenGain = audio.createGain();
+            sirenGain.gain.setValueAtTime(0.001, now);
+            sirenGain.gain.linearRampToValueAtTime(0.11, now + 0.05);
+            sirenGain.gain.setValueAtTime(0.11, now + 0.90);
+            sirenGain.gain.exponentialRampToValueAtTime(0.001, now + 1.04);
+
+            // Two crisp siren sweeps
+            [sOsc1, sOsc2].forEach((osc, idx) => {
+              const det = idx === 0 ? 1.0 : 1.006;
+              osc.frequency.setValueAtTime(610 * det, now);
+              osc.frequency.linearRampToValueAtTime(960 * det, now + 0.25);
+              osc.frequency.linearRampToValueAtTime(610 * det, now + 0.50);
+              osc.frequency.linearRampToValueAtTime(960 * det, now + 0.75);
+              osc.frequency.linearRampToValueAtTime(580 * det, now + 1.02);
+              osc.connect(sirenFilter);
+              osc.start(now);
+              osc.stop(now + 1.06);
+            });
+            sirenFilter.connect(sirenGain);
+            sirenGain.connect(buses.sfx);
+
+            // 2. Heavy Iron Cell Door Slam (1.04s)
+            const slamAt = now + 1.04;
+            const thud = audio.createOscillator();
+            thud.type = 'sine';
+            thud.frequency.setValueAtTime(140, slamAt);
+            thud.frequency.exponentialRampToValueAtTime(36, slamAt + 0.22);
+            const thudGain = audio.createGain();
+            thudGain.gain.setValueAtTime(0.001, slamAt);
+            thudGain.gain.linearRampToValueAtTime(0.28, slamAt + 0.012);
+            thudGain.gain.exponentialRampToValueAtTime(0.001, slamAt + 0.26);
+            thud.connect(thudGain);
+            thudGain.connect(buses.sfx);
+            thud.start(slamAt);
+            thud.stop(slamAt + 0.28);
+
+            // Metallic iron bar rattle/clang partials
+            [620, 965, 1480].forEach((f, i) => {
+              const bar = audio.createOscillator();
+              bar.type = i === 0 ? 'square' : 'triangle';
+              bar.frequency.setValueAtTime(f, slamAt);
+              bar.frequency.exponentialRampToValueAtTime(f * 0.92, slamAt + 0.24);
+              const bg = audio.createGain();
+              bg.gain.setValueAtTime(0.001, slamAt);
+              bg.gain.linearRampToValueAtTime(0.055 / (i + 1), slamAt + 0.008);
+              bg.gain.exponentialRampToValueAtTime(0.001, slamAt + 0.26);
+              bar.connect(bg);
+              bg.connect(buses.sfx);
+              bar.start(slamAt);
+              bar.stop(slamAt + 0.28);
+            });
+            playNoise(0.14, 950, 0.14, 1.04, 'bandpass');
+
+            // 3. Sharp Metallic Deadbolt Lock Click-Clack (1.28s & 1.37s)
+            playNoise(0.032, 2400, 0.11, 1.28, 'highpass');
+            playTone(1880, 0.048, 'square', 0.055, 1.28, { slideTo: 1240, filterFreq: 2600 });
+            playNoise(0.038, 2900, 0.12, 1.37, 'highpass');
+            playTone(2350, 0.065, 'triangle', 0.075, 1.37, { slideTo: 1620 });
+          } catch (_) { }
         },
         chance() {
           duckAmbience(900, 0.3);
@@ -10141,162 +10440,6 @@
       return null;
     }
 
-    async function startOnlineAuction(tile, triggerPlayerId, advanceTurnAfter = false) {
-      if (!isBuyableTile(tile) || state.tileOwnership[tile.id] || state.online.activeAuction || state.gameOver) return;
-      const eligible = state.players.filter(p => !p.bankrupt && p.cash >= 10);
-      if (eligible.length === 0) {
-        if (advanceTurnAfter) advanceToNextAlivePlayer();
-        return;
-      }
-
-      const startPrice = Math.max(10, Math.floor((tile.price * 0.3) / 10) * 10);
-      let bidders = eligible.map(p => ({
-        playerId: p.id,
-        folded: false,
-        aiMax: isAutomated(p) ? computeAIBidLimit(p, tile) : 0
-      }));
-
-      const startIdx = bidders.findIndex(b => b.playerId === triggerPlayerId);
-      if (startIdx >= 0 && bidders.length > 1) {
-        bidders = [...bidders.slice(startIdx + 1), ...bidders.slice(0, startIdx + 1)];
-      }
-
-      const auc = {
-        id: `auc_${Date.now()}`,
-        tileId: tile.id,
-        startPrice,
-        currentBid: 0,
-        highestBidderId: null,
-        bidders,
-        turnPtr: 0,
-        currentBidderId: null,
-        advanceTurnAfter: Boolean(advanceTurnAfter),
-        logs: [t('aucStartedLog').replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(startPrice))]
-      };
-
-      auc.currentBidderId = findNextOnlineAuctionBidder(auc);
-      state.auctionedTileThisTurn = tile.id;
-      state.online.activeAuction = auc;
-      SoundFX.auction();
-
-      if (auc.currentBidderId === null) {
-        await finishOnlineAuction();
-        return;
-      }
-
-      syncOnlineAuctionUI();
-      await pushOnlineState(t('aucStartedToast').replace('{city}', getTileName(tile)));
-    }
-
-    async function finishOnlineAuction() {
-      const auc = state.online.activeAuction;
-      if (!auc) return;
-      const tile = BOARD_TILES[auc.tileId];
-      const shouldAdvance = Boolean(auc.advanceTurnAfter);
-      const winner = auc.highestBidderId !== null ? state.players.find(p => p.id === auc.highestBidderId) : null;
-      const winBid = auc.currentBid;
-
-      state.online.activeAuction = null;
-      state.inAuction = false;
-      dom.auctionModal.classList.add('hidden');
-
-      let toastMsg = t('aucNoBuyerToast').replace('{city}', getTileName(tile));
-      if (winner && winBid > 0) {
-        handleBuyProperty(winner, tile, winBid, true);
-        toastMsg = t('aucWonToast').replace('{name}', winner.name).replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(winBid));
-        dom.centerPrompt.textContent = toastMsg;
-      }
-
-      if (shouldAdvance) {
-        advanceToNextAlivePlayer();
-      } else {
-        renderPlayersAndControls();
-        renderBoardHighlights();
-        renderInspector();
-        await pushOnlineState(toastMsg);
-        maybeTriggerAutomatedTurn();
-      }
-    }
-
-    async function submitOnlineAuctionAction(action, amount = 0) {
-      const auc = state.online.activeAuction;
-      if (!auc) return;
-      const bidderId = auc.currentBidderId;
-      const entry = auc.bidders.find(b => b.playerId === bidderId);
-      const player = state.players.find(p => p.id === bidderId);
-      if (!entry || !player) return;
-
-      const minNextBid = auc.currentBid === 0 ? auc.startPrice : auc.currentBid + 10;
-
-      if (action === 'bid') {
-        const chosen = Math.max(minNextBid, Math.min(player.cash, amount));
-        auc.currentBid = chosen;
-        auc.highestBidderId = player.id;
-        auc.logs.unshift(t('aucBidLog').replace('{name}', player.name).replace('{cash}', formatMAD(chosen)));
-        SoundFX.auction();
-      } else {
-        entry.folded = true;
-        auc.logs.unshift(t('aucFoldLog').replace('{name}', player.name));
-        SoundFX.click();
-      }
-
-      auc.logs = auc.logs.slice(0, 12);
-      auc.currentBidderId = findNextOnlineAuctionBidder(auc);
-
-      if (auc.currentBidderId === null) {
-        await finishOnlineAuction();
-      } else {
-        syncOnlineAuctionUI();
-        await pushOnlineState();
-      }
-    }
-
-    let onlineAuctionControlsBound = false;
-    function syncOnlineAuctionUI() {
-      if (!state.online.active) return;
-      clearTimeout(state.online.botAuctionTimer);
-      const auc = state.online.activeAuction;
-      if (!auc) {
-        if (state.inAuction) {
-          state.inAuction = false;
-          dom.auctionModal.classList.add('hidden');
-        }
-        return;
-      }
-
-      const tile = BOARD_TILES[auc.tileId];
-      if (!tile) return;
-
-      setPlayersDrawer(false);
-      state.inAuction = true;
-      dom.auctionModal.classList.remove('hidden');
-
-      dom.auctionOrigPrice.textContent = `${t('auctionOrigPriceLbl')} ${formatMAD(tile.price)}`;
-      dom.auctionTileColor.style.backgroundColor = tile.color;
-      dom.auctionTileBanner.style.borderColor = tile.color;
-      dom.auctionTileName.textContent = getTileName(tile);
-      dom.auctionTileMeta.textContent = tile.type === 'property'
-        ? t('auctionGroupMeta').replace('{group}', getGroupName(tile.groupId)).replace('{rent}', formatMAD(tile.rent))
-        : tile.type === 'station'
-          ? t('auctionStationMeta')
-          : t('auctionUtilityMeta');
-
-      const highestBidder = auc.highestBidderId !== null ? state.players.find(p => p.id === auc.highestBidderId) : null;
-      dom.auctionHighestBid.textContent = auc.currentBid > 0 ? formatMAD(auc.currentBid) : `${t('auctionStartLbl')} ${formatMAD(auc.startPrice)}`;
-      dom.auctionHighestBidder.textContent = highestBidder ? `${t('auctionHighestLbl')} ${highestBidder.token} ${highestBidder.name}` : t('auctionNoneYet');
-
-      dom.auctionBiddersList.innerHTML = '';
-      auc.bidders.forEach(entry => {
-        const pl = state.players.find(p => p.id === entry.playerId);
-        if (!pl) return;
-        const isHigh = auc.highestBidderId === pl.id;
-        const isNow = auc.currentBidderId === pl.id;
-        const pill = document.createElement('span');
-        pill.className = `px-2 py-1 rounded-xl text-[10.5px] font-bold border flex items-center gap-1 ${entry.folded
-          ? 'bg-slate-900 border-slate-800 text-slate-500 line-through opacity-55'
-          : isHigh
-            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
-            : isNow
               ? 'bg-amber-500/20 border-amber-400 text-amber-200'
               : 'bg-slate-800 border-slate-700 text-slate-300'
           }`;
@@ -12506,6 +12649,75 @@
       await executeTrainTransport(player, fromStation, BOARD_TILES[destId]);
     }
 
+    // Smart AI Bot Fast-Travel: evaluates 2d6 landing risk/reward from each owned train station!
+    async function automatedConsiderTrainTravel(player) {
+      if (!player || player.bankrupt || player.inJail || state.gameOver || state.hasUsedTrainThisTurn) return false;
+      const currentStation = BOARD_TILES[player.position];
+      if (!canPlayerTravelFromStation(player, currentStation)) return false;
+
+      const myStations = STATION_TILE_IDS
+        .filter(id => {
+          const p = state.tileOwnership[id];
+          return p && p.ownerId === player.id && !p.mortgaged;
+        })
+        .map(id => BOARD_TILES[id]);
+      if (myStations.length < 2) return false;
+
+      const PROB_2D6 = [0, 0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
+      const scoreStationOutlook = (stationTile) => {
+        let score = 0;
+        for (let steps = 2; steps <= 12; steps++) {
+          const w = PROB_2D6[steps] / 36;
+          const destId = (stationTile.id + steps) % BOARD_TILES.length;
+          const dest = BOARD_TILES[destId];
+          if (stationTile.id + steps >= BOARD_TILES.length) score += w * 180; // Passing GO (+200 MAD)
+          if (!dest) continue;
+          if (dest.type === 'rest') score += w * 55;
+          else if (dest.type === 'tax') score -= w * (dest.taxAmount || 150);
+          else if (dest.type === 'go_to_jail') score -= w * 110;
+          else if (isBuyableTile(dest)) {
+            const info = state.tileOwnership[dest.id];
+            if (!info) {
+              if (player.cash >= dest.price + 120) {
+                let bonus = 75;
+                if (dest.type === 'property') {
+                  const prog = getGroupProgress(player.id, dest.groupId);
+                  if (prog.owned === prog.total - 1) bonus = 240; // Monopoly completion!
+                }
+                score += w * bonus;
+              }
+            } else if (info.ownerId !== player.id && !info.mortgaged) {
+              const rent = computeTileRent(dest, info);
+              score -= w * rent * 1.35; // Avoid rival rent/hotels!
+            }
+          }
+        }
+        return score;
+      };
+
+      const curScore = scoreStationOutlook(currentStation);
+      let bestStation = null;
+      let bestScore = curScore;
+      for (const st of myStations) {
+        if (st.id === currentStation.id) continue;
+        const sc = scoreStationOutlook(st);
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestStation = st;
+        }
+      }
+
+      if (bestStation && bestScore > curScore + 18) {
+        await delay(460);
+        if (!isAutomated(player) || player.bankrupt || state.gameOver) return false;
+        await executeTrainTransport(player, currentStation, bestStation);
+        addLog(`🚆 ${player.name} استعمل القطار السريع وانتقل إلى "${bestStation.name}"!`, 'train');
+        await delay(480);
+        return true;
+      }
+      return false;
+    }
+
     async function executeTrainTransport(player, fromStation, destStation) {
       if (!canPlayerTravelFromStation(player, fromStation)) return;
       const destProp = state.tileOwnership[destStation.id];
@@ -14508,11 +14720,13 @@
           const oldPos = player.position;
           const passedStart = targetCity.id < oldPos;
           player.position = targetCity.id;
+          if (card.id === 'random_city_flight') {
+            SoundFX.fly();
+          } else {
+            SoundFX.travel();
+          }
           if (passedStart) {
             player.cash += 200;
-            SoundFX.buy();
-          } else {
-            SoundFX.train();
           }
           state.selectedTileId = targetCity.id;
           dom.centerPrompt.textContent = (passedStart ? t('randCityGoPrompt') : t('randCityPrompt')).replace('{icon}', card.icon).replace('{name}', player.name).replace('{city}', getTileName(targetCity));
@@ -14631,7 +14845,7 @@
       } else if (card.kind === 'move_start') {
         player.position = 0;
         player.cash += 200;
-        SoundFX.buy();
+        SoundFX.travel();
         dom.centerPrompt.textContent = t('cardGoStartPrompt').replace('{name}', player.name);
         addLog(`🚀 ${player.name} تقدم مباشرة للانطلاق وخدا +200 درهم!`, 'money');
       } else if (card.kind === 'nearest_station') {
@@ -14652,7 +14866,7 @@
         player.position = JAIL_TILE_ID;
         player.inJail = true;
         player.jailTurns = 0;
-        SoundFX.rent();
+        SoundFX.jail();
         dom.centerPrompt.textContent = t('cardJailPrompt').replace('{name}', player.name);
         addLog(`🚧 ${player.name} دخل للتوقيف بسبب البطاقة.`, 'danger');
       }
@@ -14959,11 +15173,14 @@
             if (!active || state.isAnimating || state.inAuction || state.inDebtModal || state.inBotOffer || state.gameOver) return;
             if (active.bankrupt) { advanceToNextAlivePlayer(); return; }
             if (!isAutomated(active)) return;
-            // If playing again after doubles, resolve unbought tile before rolling again
+            // If playing again after doubles, resolve unbought tile or station fast-travel before rolling again
             if (state.extraRollPending) {
               const tile = BOARD_TILES[active.position];
               if (isBuyableTile(tile) && !state.tileOwnership[tile.id] && state.auctionedTileThisTurn !== tile.id) {
                 await automatedTryBuyOrAuction(active, tile);
+              }
+              if (!active.bankrupt && !state.gameOver) {
+                await automatedConsiderTrainTravel(active);
               }
             }
             if (!active.bankrupt && !state.gameOver && isAutomated(getCurrentPlayer())) {
@@ -14991,6 +15208,10 @@
             }
             if (!active.bankrupt && !state.gameOver) {
               await automatedTryUpgradeAndUnmortgage(active);
+            }
+            // Bots with 2+ train stations can fast-travel to a safer/better station!
+            if (!active.bankrupt && !state.gameOver) {
+              await automatedConsiderTrainTravel(active);
             }
             // Bots can proactively propose strategic deals (with price negotiation!)
             if (!active.bankrupt && !state.gameOver && !state.online.activeAuction) {
