@@ -2462,6 +2462,27 @@
       background: #10b981 !important;
       color: #ffffff !important;
     }
+
+    /* Compact Phone-Portrait Bottom Command Dock: guarantees all 4 buttons fit inside 360px-384px in AR/FR/EN with zero right-edge overflow */
+    [data-layout="phone-portrait"] #primaryActionsRow {
+      gap: 5px !important;
+    }
+    [data-layout="phone-portrait"] #primaryActionsRow > button {
+      padding-left: 7px !important;
+      padding-right: 7px !important;
+      font-size: 11px !important;
+      min-width: 0 !important;
+      max-width: 100%;
+    }
+    [data-layout="phone-portrait"] #btnOpenPlayersDrawer {
+      padding-left: 7px !important;
+      padding-right: 7px !important;
+    }
+    [data-layout="phone-portrait"] #btnRollDice {
+      flex: 1 1 0% !important;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+    }
   </style>
 </head>
 
@@ -3659,7 +3680,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0.12 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.13 • com.darelmal.app</span>
         </div>
       </div>
 
