@@ -2384,8 +2384,8 @@
 
     /* Interactive In-Game Spotlight Coach-Mark Tutorial */
     @keyframes coachHandBob {
-      0%, 100% { transform: translate(-50%, 0); }
-      50% { transform: translate(-50%, -7px); }
+      0%, 100% { transform: translate3d(-50%, 0, 0); }
+      50% { transform: translate3d(-50%, -6px, 0); }
     }
     @keyframes coachPulseRing {
       0%, 100% { box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 24px rgba(251, 191, 36, 0.75); }
@@ -2413,8 +2413,8 @@
       z-index: 96;
       font-size: 24px;
       line-height: 1;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
-      animation: coachHandBob 0.95s ease-in-out infinite;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+      animation: coachHandBob 1.1s ease-in-out infinite;
       pointer-events: none;
       will-change: transform;
     }
@@ -3680,7 +3680,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0.13 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.14 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -3736,7 +3736,13 @@
        INTERACTIVE IN-GAME SPOTLIGHT COACH-MARK TUTORIAL (AR / FR / EN)
        ======================================================================= -->
   <svg id="coachBackdrop" class="hidden" aria-hidden="true">
-    <path id="coachBackdropPath" fill-rule="evenodd" fill="rgba(2, 6, 23, 0.72)"></path>
+    <defs>
+      <mask id="coachCutoutMask">
+        <rect x="0" y="0" width="100%" height="100%" fill="white"></rect>
+        <rect id="coachCutoutRect" x="0" y="0" width="0" height="0" rx="14" ry="14" fill="black"></rect>
+      </mask>
+    </defs>
+    <rect id="coachBackdropFill" x="0" y="0" width="100%" height="100%" fill="rgba(2, 6, 23, 0.72)" mask="url(#coachCutoutMask)"></rect>
   </svg>
   <div id="coachSpotlight" class="hidden" aria-hidden="true"></div>
   <div id="coachPointer" class="hidden" aria-hidden="true">👇</div>
@@ -16609,7 +16615,8 @@
       // Interactive Live In-Game Spotlight Coach-Mark Walkthrough (AR / FR / EN)
       (() => {
         const backdrop = document.getElementById('coachBackdrop');
-        const backdropPath = document.getElementById('coachBackdropPath');
+        const backdropFill = document.getElementById('coachBackdropFill');
+        const cutoutRect = document.getElementById('coachCutoutRect');
         const spotlight = document.getElementById('coachSpotlight');
         const pointer = document.getElementById('coachPointer');
         const tooltip = document.getElementById('coachTooltip');
@@ -16841,13 +16848,13 @@
           const width = Math.min(window.innerWidth - 8, r.width + pad * 2);
           const height = Math.min(window.innerHeight - 8, r.height + pad * 2);
 
-          if (backdrop && backdropPath) {
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
+          if (backdrop && backdropFill && cutoutRect) {
             const isLight = document.documentElement.dataset.theme === 'light';
-            backdrop.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
-            backdropPath.setAttribute('fill', isLight ? 'rgba(15, 23, 42, 0.56)' : 'rgba(2, 6, 23, 0.72)');
-            backdropPath.setAttribute('d', 'M0 0 H' + vw + ' V' + vh + ' H0 Z M' + left + ' ' + top + ' H' + (left + width) + ' V' + (top + height) + ' H' + left + ' Z');
+            backdropFill.setAttribute('fill', isLight ? 'rgba(15, 23, 42, 0.56)' : 'rgba(2, 6, 23, 0.72)');
+            cutoutRect.setAttribute('x', String(left));
+            cutoutRect.setAttribute('y', String(top));
+            cutoutRect.setAttribute('width', String(width));
+            cutoutRect.setAttribute('height', String(height));
             backdrop.classList.remove('hidden');
           }
           spotlight.style.top = top + 'px';
