@@ -3650,7 +3650,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0.10 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.11 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -16598,6 +16598,8 @@
         let boundAltEl = null;
         let boundAltHandler = null;
         let lastScrolledTarget = null;
+        let lastRenderSig = '';
+        let lockedPlaceBelow = null;
 
         const L = {
           ar: {
@@ -16682,6 +16684,7 @@
         function hideOverlayOnly() {
           spotlight.classList.add('hidden');
           tooltip.classList.add('hidden');
+          lastRenderSig = '';
         }
 
         function stopCoach(markSeen = true, showToast = false) {
@@ -16706,6 +16709,8 @@
           const total = getPack().steps.length;
           unbindTarget();
           lastScrolledTarget = null;
+          lastRenderSig = '';
+          lockedPlaceBelow = null;
           stepIdx += 1;
           if (stepIdx >= total) {
             stopCoach(true, true);
@@ -16812,7 +16817,10 @@
           const tipW = tipRect.width || 310;
           const spaceBelow = window.innerHeight - (top + height);
           const spaceAbove = top;
-          const placeBelow = spaceBelow >= tipH + 34 || spaceBelow >= spaceAbove;
+          if (lockedPlaceBelow === null) {
+            lockedPlaceBelow = spaceBelow >= tipH + 26 || spaceBelow >= spaceAbove;
+          }
+          const placeBelow = lockedPlaceBelow;
 
           let tipTop = placeBelow ? (top + height + 30) : (top - tipH - 30);
           tipTop = Math.max(10, Math.min(window.innerHeight - tipH - 10, tipTop));
@@ -16859,23 +16867,42 @@
               }
             }
 
-            // Render tooltip text
-            const isRtl = (document.documentElement.lang || currentLang || 'ar').toLowerCase() === 'ar';
-            tooltip.dir = isRtl ? 'rtl' : 'ltr';
-            badgeEl.textContent = '🎓 ' + (stepIdx + 1) + ' / ' + total;
-            btnSkip.textContent = pack.skip;
-            titleEl.textContent = step.title;
-            bodyEl.textContent = step.body;
-            hintEl.textContent = pack.tapHint;
-            hintEl.classList.toggle('hidden', !res.clickAdvances);
-            if (res.allowNext) {
-              btnNext.classList.remove('hidden');
-              btnNext.textContent = res.isLast ? pack.done : pack.next;
-            } else {
-              btnNext.classList.add('hidden');
-            }
+            // Quantize target rect to 4px grid so 1px subpixel jitter never triggers a repaint or jump!
+            const tr = res.el.getBoundingClientRect();
+            const langKey = (document.documentElement.lang || currentLang || 'ar').toLowerCase();
+            const sig = [
+              stepIdx,
+              langKey,
+              res.el.id || res.el.tagName,
+              Math.round(tr.top / 4),
+              Math.round(tr.left / 4),
+              Math.round(tr.width / 4),
+              Math.round(tr.height / 4),
+              window.innerWidth,
+              window.innerHeight
+            ].join('|');
 
-            positionSpotlightAndTooltip(res.el);
+            if (sig !== lastRenderSig) {
+              if (!lastRenderSig.startsWith(stepIdx + '|')) {
+                lockedPlaceBelow = null;
+              }
+              lastRenderSig = sig;
+              const isRtl = langKey === 'ar';
+              tooltip.dir = isRtl ? 'rtl' : 'ltr';
+              badgeEl.textContent = '🎓 ' + (stepIdx + 1) + ' / ' + total;
+              btnSkip.textContent = pack.skip;
+              titleEl.textContent = step.title;
+              bodyEl.textContent = step.body;
+              hintEl.textContent = pack.tapHint;
+              hintEl.classList.toggle('hidden', !res.clickAdvances);
+              if (res.allowNext) {
+                btnNext.classList.remove('hidden');
+                btnNext.textContent = res.isLast ? pack.done : pack.next;
+              } else {
+                btnNext.classList.add('hidden');
+              }
+              positionSpotlightAndTooltip(res.el);
+            }
 
             // Bind real click listener so clicking the actual highlighted control auto-advances!
             if (res.clickAdvances && boundEl !== res.el) {
@@ -16929,7 +16956,7 @@
           dom.rulesModal?.classList.add('hidden');
           startCoach(false);
         });
-        window.addEventListener('resize', () => { if (active) updateCoachView(); });
+        window.addEventListener('resize', () => { if (active) { lastRenderSig = ''; lockedPlaceBelow = null; updateCoachView(); } });
 
         // Auto-launch interactive walkthrough once for every new & existing player on v1.0.7
         try {
