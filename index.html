@@ -2391,27 +2391,36 @@
       0%, 100% { box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 24px rgba(251, 191, 36, 0.75); }
       50% { box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 5px rgba(251, 191, 36, 0.65), 0 0 34px rgba(251, 191, 36, 0.95); }
     }
+    #coachBackdrop {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 89;
+      pointer-events: none;
+    }
     #coachSpotlight {
       position: fixed;
-      z-index: 90;
+      z-index: 91;
       pointer-events: none;
       border-radius: 14px;
       border: 2.5px solid #fbbf24;
-      box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.72), 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 22px rgba(251, 191, 36, 0.7);
-      transition: top 0.2s ease, left 0.2s ease, width 0.2s ease, height 0.2s ease, opacity 0.18s ease;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.95), 0 0 18px rgba(251, 191, 36, 0.72);
+      transform: translateZ(0);
     }
     #coachPointer {
-      position: absolute;
-      left: 50%;
+      position: fixed;
+      z-index: 96;
       font-size: 24px;
       line-height: 1;
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85));
       animation: coachHandBob 0.95s ease-in-out infinite;
       pointer-events: none;
+      will-change: transform;
     }
     #coachTooltip {
       position: fixed;
-      z-index: 95;
+      z-index: 97;
       width: min(332px, calc(100vw - 24px));
       background: #0f172a;
       border: 1.5px solid rgba(251, 191, 36, 0.8);
@@ -2419,11 +2428,11 @@
       padding: 13px 15px;
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.82);
       color: #f8fafc;
-      transition: top 0.22s ease, left 0.22s ease, opacity 0.18s ease;
+      transform: translateZ(0);
     }
     html[data-theme="light"] #coachSpotlight {
       border-color: #d97706 !important;
-      box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.56), 0 0 0 3px rgba(217, 119, 6, 0.9), 0 0 24px rgba(245, 158, 11, 0.65) !important;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.9), 0 0 18px rgba(245, 158, 11, 0.65) !important;
     }
     html[data-theme="light"] #coachTooltip {
       background: linear-gradient(180deg, #fffdf8 0%, #f8f3e8 100%) !important;
@@ -3650,7 +3659,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0.11 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.12 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -3705,9 +3714,11 @@
   <!-- =======================================================================
        INTERACTIVE IN-GAME SPOTLIGHT COACH-MARK TUTORIAL (AR / FR / EN)
        ======================================================================= -->
-  <div id="coachSpotlight" class="hidden" aria-hidden="true">
-    <div id="coachPointer" style="top:-32px;">👇</div>
-  </div>
+  <svg id="coachBackdrop" class="hidden" aria-hidden="true">
+    <path id="coachBackdropPath" fill-rule="evenodd" fill="rgba(2, 6, 23, 0.72)"></path>
+  </svg>
+  <div id="coachSpotlight" class="hidden" aria-hidden="true"></div>
+  <div id="coachPointer" class="hidden" aria-hidden="true">👇</div>
   <div id="coachTooltip" role="dialog" aria-live="polite" class="hidden">
     <div class="flex items-center justify-between gap-2 mb-1.5">
       <span id="coachStepBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10.5px] font-black">🎓 1 / 10</span>
@@ -16576,6 +16587,8 @@
 
       // Interactive Live In-Game Spotlight Coach-Mark Walkthrough (AR / FR / EN)
       (() => {
+        const backdrop = document.getElementById('coachBackdrop');
+        const backdropPath = document.getElementById('coachBackdropPath');
         const spotlight = document.getElementById('coachSpotlight');
         const pointer = document.getElementById('coachPointer');
         const tooltip = document.getElementById('coachTooltip');
@@ -16682,7 +16695,9 @@
         }
 
         function hideOverlayOnly() {
+          if (backdrop) backdrop.classList.add('hidden');
           spotlight.classList.add('hidden');
+          pointer.classList.add('hidden');
           tooltip.classList.add('hidden');
           lastRenderSig = '';
         }
@@ -16805,6 +16820,15 @@
           const width = Math.min(window.innerWidth - 8, r.width + pad * 2);
           const height = Math.min(window.innerHeight - 8, r.height + pad * 2);
 
+          if (backdrop && backdropPath) {
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const isLight = document.documentElement.dataset.theme === 'light';
+            backdrop.setAttribute('viewBox', '0 0 ' + vw + ' ' + vh);
+            backdropPath.setAttribute('fill', isLight ? 'rgba(15, 23, 42, 0.56)' : 'rgba(2, 6, 23, 0.72)');
+            backdropPath.setAttribute('d', 'M0 0 H' + vw + ' V' + vh + ' H0 Z M' + left + ' ' + top + ' H' + (left + width) + ' V' + (top + height) + ' H' + left + ' Z');
+            backdrop.classList.remove('hidden');
+          }
           spotlight.style.top = top + 'px';
           spotlight.style.left = left + 'px';
           spotlight.style.width = width + 'px';
@@ -16830,15 +16854,15 @@
           tooltip.style.top = tipTop + 'px';
           tooltip.style.left = tipLeft + 'px';
 
+          pointer.style.left = (left + width / 2) + 'px';
           if (placeBelow) {
             pointer.textContent = '👆';
-            pointer.style.top = (height + 4) + 'px';
-            pointer.style.bottom = '';
+            pointer.style.top = (top + height + 4) + 'px';
           } else {
             pointer.textContent = '👇';
-            pointer.style.top = '-30px';
-            pointer.style.bottom = '';
+            pointer.style.top = Math.max(4, top - 30) + 'px';
           }
+          pointer.classList.remove('hidden');
         }
 
         function updateCoachView() {
