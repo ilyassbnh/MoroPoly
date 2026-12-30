@@ -3650,7 +3650,7 @@
             <a href="./terms.html" target="_blank" rel="noopener"
               class="text-sky-300 hover:text-sky-200 font-bold underline underline-offset-2">📜 Terms</a>
           </div>
-          <span class="text-slate-500 font-mono text-[10px]">v1.0.8 • com.darelmal.app</span>
+          <span class="text-slate-500 font-mono text-[10px]">v1.0.9 • com.darelmal.app</span>
         </div>
       </div>
 
@@ -10440,6 +10440,162 @@
       return null;
     }
 
+    async function startOnlineAuction(tile, triggerPlayerId, advanceTurnAfter = false) {
+      if (!isBuyableTile(tile) || state.tileOwnership[tile.id] || state.online.activeAuction || state.gameOver) return;
+      const eligible = state.players.filter(p => !p.bankrupt && p.cash >= 10);
+      if (eligible.length === 0) {
+        if (advanceTurnAfter) advanceToNextAlivePlayer();
+        return;
+      }
+
+      const startPrice = Math.max(10, Math.floor((tile.price * 0.3) / 10) * 10);
+      let bidders = eligible.map(p => ({
+        playerId: p.id,
+        folded: false,
+        aiMax: isAutomated(p) ? computeAIBidLimit(p, tile) : 0
+      }));
+
+      const startIdx = bidders.findIndex(b => b.playerId === triggerPlayerId);
+      if (startIdx >= 0 && bidders.length > 1) {
+        bidders = [...bidders.slice(startIdx + 1), ...bidders.slice(0, startIdx + 1)];
+      }
+
+      const auc = {
+        id: `auc_${Date.now()}`,
+        tileId: tile.id,
+        startPrice,
+        currentBid: 0,
+        highestBidderId: null,
+        bidders,
+        turnPtr: 0,
+        currentBidderId: null,
+        advanceTurnAfter: Boolean(advanceTurnAfter),
+        logs: [t('aucStartedLog').replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(startPrice))]
+      };
+
+      auc.currentBidderId = findNextOnlineAuctionBidder(auc);
+      state.auctionedTileThisTurn = tile.id;
+      state.online.activeAuction = auc;
+      SoundFX.auction();
+
+      if (auc.currentBidderId === null) {
+        await finishOnlineAuction();
+        return;
+      }
+
+      syncOnlineAuctionUI();
+      await pushOnlineState(t('aucStartedToast').replace('{city}', getTileName(tile)));
+    }
+
+    async function finishOnlineAuction() {
+      const auc = state.online.activeAuction;
+      if (!auc) return;
+      const tile = BOARD_TILES[auc.tileId];
+      const shouldAdvance = Boolean(auc.advanceTurnAfter);
+      const winner = auc.highestBidderId !== null ? state.players.find(p => p.id === auc.highestBidderId) : null;
+      const winBid = auc.currentBid;
+
+      state.online.activeAuction = null;
+      state.inAuction = false;
+      dom.auctionModal.classList.add('hidden');
+
+      let toastMsg = t('aucNoBuyerToast').replace('{city}', getTileName(tile));
+      if (winner && winBid > 0) {
+        handleBuyProperty(winner, tile, winBid, true);
+        toastMsg = t('aucWonToast').replace('{name}', winner.name).replace('{city}', getTileName(tile)).replace('{cash}', formatMAD(winBid));
+        dom.centerPrompt.textContent = toastMsg;
+      }
+
+      if (shouldAdvance) {
+        advanceToNextAlivePlayer();
+      } else {
+        renderPlayersAndControls();
+        renderBoardHighlights();
+        renderInspector();
+        await pushOnlineState(toastMsg);
+        maybeTriggerAutomatedTurn();
+      }
+    }
+
+    async function submitOnlineAuctionAction(action, amount = 0) {
+      const auc = state.online.activeAuction;
+      if (!auc) return;
+      const bidderId = auc.currentBidderId;
+      const entry = auc.bidders.find(b => b.playerId === bidderId);
+      const player = state.players.find(p => p.id === bidderId);
+      if (!entry || !player) return;
+
+      const minNextBid = auc.currentBid === 0 ? auc.startPrice : auc.currentBid + 10;
+
+      if (action === 'bid') {
+        const chosen = Math.max(minNextBid, Math.min(player.cash, amount));
+        auc.currentBid = chosen;
+        auc.highestBidderId = player.id;
+        auc.logs.unshift(t('aucBidLog').replace('{name}', player.name).replace('{cash}', formatMAD(chosen)));
+        SoundFX.auction();
+      } else {
+        entry.folded = true;
+        auc.logs.unshift(t('aucFoldLog').replace('{name}', player.name));
+        SoundFX.click();
+      }
+
+      auc.logs = auc.logs.slice(0, 12);
+      auc.currentBidderId = findNextOnlineAuctionBidder(auc);
+
+      if (auc.currentBidderId === null) {
+        await finishOnlineAuction();
+      } else {
+        syncOnlineAuctionUI();
+        await pushOnlineState();
+      }
+    }
+
+    let onlineAuctionControlsBound = false;
+    function syncOnlineAuctionUI() {
+      if (!state.online.active) return;
+      clearTimeout(state.online.botAuctionTimer);
+      const auc = state.online.activeAuction;
+      if (!auc) {
+        if (state.inAuction) {
+          state.inAuction = false;
+          dom.auctionModal.classList.add('hidden');
+        }
+        return;
+      }
+
+      const tile = BOARD_TILES[auc.tileId];
+      if (!tile) return;
+
+      setPlayersDrawer(false);
+      state.inAuction = true;
+      dom.auctionModal.classList.remove('hidden');
+
+      dom.auctionOrigPrice.textContent = `${t('auctionOrigPriceLbl')} ${formatMAD(tile.price)}`;
+      dom.auctionTileColor.style.backgroundColor = tile.color;
+      dom.auctionTileBanner.style.borderColor = tile.color;
+      dom.auctionTileName.textContent = getTileName(tile);
+      dom.auctionTileMeta.textContent = tile.type === 'property'
+        ? t('auctionGroupMeta').replace('{group}', getGroupName(tile.groupId)).replace('{rent}', formatMAD(tile.rent))
+        : tile.type === 'station'
+          ? t('auctionStationMeta')
+          : t('auctionUtilityMeta');
+
+      const highestBidder = auc.highestBidderId !== null ? state.players.find(p => p.id === auc.highestBidderId) : null;
+      dom.auctionHighestBid.textContent = auc.currentBid > 0 ? formatMAD(auc.currentBid) : `${t('auctionStartLbl')} ${formatMAD(auc.startPrice)}`;
+      dom.auctionHighestBidder.textContent = highestBidder ? `${t('auctionHighestLbl')} ${highestBidder.token} ${highestBidder.name}` : t('auctionNoneYet');
+
+      dom.auctionBiddersList.innerHTML = '';
+      auc.bidders.forEach(entry => {
+        const pl = state.players.find(p => p.id === entry.playerId);
+        if (!pl) return;
+        const isHigh = auc.highestBidderId === pl.id;
+        const isNow = auc.currentBidderId === pl.id;
+        const pill = document.createElement('span');
+        pill.className = `px-2 py-1 rounded-xl text-[10.5px] font-bold border flex items-center gap-1 ${entry.folded
+          ? 'bg-slate-900 border-slate-800 text-slate-500 line-through opacity-55'
+          : isHigh
+            ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200'
+            : isNow
               ? 'bg-amber-500/20 border-amber-400 text-amber-200'
               : 'bg-slate-800 border-slate-700 text-slate-300'
           }`;
